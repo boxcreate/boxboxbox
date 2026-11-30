@@ -7,8 +7,8 @@
     "publishedAt": "2026-11-29T20:13:35Z",
     "channelTitle": "TwinFormula1",
     "channelScore": 0.5,
-    "viewCount": "5369",
-    "likeCount": "33",
+    "viewCount": "10681",
+    "likeCount": "53",
     "durationSec": 544,
     "tags": [
       "ANALYSIS"
@@ -23,7 +23,7 @@
     "publishedAt": "2026-11-29T13:00:32Z",
     "channelTitle": "F1 NewsLab Reloaded",
     "channelScore": 0.5,
-    "viewCount": "97",
+    "viewCount": "185",
     "likeCount": "2",
     "durationSec": 918,
     "tags": [
@@ -56,8 +56,8 @@
     "publishedAt": "2026-11-27T21:40:13Z",
     "channelTitle": "TwinFormula1",
     "channelScore": 0.5,
-    "viewCount": "3367",
-    "likeCount": "14",
+    "viewCount": "3884",
+    "likeCount": "15",
     "durationSec": 295,
     "tags": [
       "ANALYSIS"
@@ -72,8 +72,8 @@
     "publishedAt": "2026-11-24T18:03:52Z",
     "channelTitle": "FORMULA 1",
     "channelScore": 1,
-    "viewCount": "548918",
-    "likeCount": "5700",
+    "viewCount": "549553",
+    "likeCount": "5703",
     "durationSec": 867,
     "tags": [
       "ANALYSIS"
@@ -88,7 +88,7 @@
     "publishedAt": "2026-11-22T11:25:50Z",
     "channelTitle": "Peter Windsor",
     "channelScore": 0.5,
-    "viewCount": "173657",
+    "viewCount": "173716",
     "likeCount": "3558",
     "durationSec": 1559,
     "tags": [
@@ -104,7 +104,7 @@
     "publishedAt": "2026-11-22T06:52:15Z",
     "channelTitle": "lowerlaptime",
     "channelScore": 0.5,
-    "viewCount": "24063",
+    "viewCount": "24072",
     "likeCount": "405",
     "durationSec": 975,
     "tags": [
@@ -120,7 +120,7 @@
     "publishedAt": "2026-11-21T11:14:08Z",
     "channelTitle": "Peter Windsor",
     "channelScore": 0.5,
-    "viewCount": "66110",
+    "viewCount": "66121",
     "likeCount": "1087",
     "durationSec": 1159,
     "tags": [
@@ -137,29 +137,13 @@
     "publishedAt": "2026-11-16T12:18:04Z",
     "channelTitle": "The Race F1 Podcast",
     "channelScore": 0.5,
-    "viewCount": "48580",
+    "viewCount": "48605",
     "likeCount": "513",
     "durationSec": 4336,
     "tags": [
       "ANALYSIS"
     ],
     "url": "https://www.youtube.com/watch?v=6ComOzvQ31g"
-  },
-  {
-    "id": "t8KeteuVwFQ",
-    "title": "Confusion Matrix Explained: Precision, Recall & F1 Score",
-    "description": "Confusion Matrix, Precision, Recall, and F1 Score explained visually! Learn how to evaluate machine learning classification models, why 95% accuracy can be misleading, and how to calculate precision, recall, and F1 score using real examples.\n\nCan a machine learning model achieve 95% accuracy and still be a poor classifier?\n\nAbsolutely. Accuracy alone can hide serious classification errors, especially when your dataset contains many more examples of one class than another.\n\nIn this step-by-step m",
-    "thumbnail": "https://i.ytimg.com/vi/t8KeteuVwFQ/maxresdefault.jpg",
-    "publishedAt": "2026-11-16T03:56:27Z",
-    "channelTitle": "Softmaxedd",
-    "channelScore": 0.5,
-    "viewCount": "141",
-    "likeCount": "2",
-    "durationSec": 483,
-    "tags": [
-      "ANALYSIS"
-    ],
-    "url": "https://www.youtube.com/watch?v=t8KeteuVwFQ"
   },
   {
     "id": "NW_DV7MWfpM",
@@ -186,29 +170,13 @@
     "publishedAt": "2026-11-03T17:30:08Z",
     "channelTitle": "FORMULA 1",
     "channelScore": 1,
-    "viewCount": "522842",
-    "likeCount": "5491",
+    "viewCount": "522955",
+    "likeCount": "5492",
     "durationSec": 861,
     "tags": [
       "ANALYSIS"
     ],
     "url": "https://www.youtube.com/watch?v=wKV4OT-JWYg"
-  },
-  {
-    "id": "5j0TQxXXNdY",
-    "title": "2026 F1 United States GP RACE Analysis (Austin)",
-    "description": "2026 F1 United States GP RACE Analysis (Austin)\n\nCHAPTERS:\n00:00 Introduction\n00:20 Start & Kimi's Drive\n01:28 Max V Charles Lap 1  \n02:41 NOR v PIA\n03:40 Track Discussion\n07:00 What happened to RB Strategy\n10:27 Lap 46 Battle - NOR VER LEC\n12:03 Lap 49 LEC v VER & Ferrari Strategy\n14:34 Summary & Next Livestream\n-------------------------------------------------------------------------\n❓ Have a question or thought? Drop it in the comments for me!\n👍 Like the video? Give it a thumbs up!\n🔔 Like t",
-    "thumbnail": "https://i.ytimg.com/vi/5j0TQxXXNdY/maxresdefault.jpg",
-    "publishedAt": "2026-10-26T03:22:08Z",
-    "channelTitle": "lowerlaptime",
-    "channelScore": 0.5,
-    "viewCount": "8180",
-    "likeCount": "139",
-    "durationSec": 943,
-    "tags": [
-      "ANALYSIS"
-    ],
-    "url": "https://www.youtube.com/watch?v=5j0TQxXXNdY"
   },
   {
     "id": "mimS5PUEKJU",
@@ -234,13 +202,29 @@
     "publishedAt": "2026-11-02T02:09:33Z",
     "channelTitle": "Peter Windsor",
     "channelScore": 0.5,
-    "viewCount": "132447",
+    "viewCount": "132449",
     "likeCount": "2739",
     "durationSec": 1706,
     "tags": [
       "ANALYSIS"
     ],
     "url": "https://www.youtube.com/watch?v=WViE8T1aRQo"
+  },
+  {
+    "id": "5j0TQxXXNdY",
+    "title": "2026 F1 United States GP RACE Analysis (Austin)",
+    "description": "2026 F1 United States GP RACE Analysis (Austin)\n\nCHAPTERS:\n00:00 Introduction\n00:20 Start & Kimi's Drive\n01:28 Max V Charles Lap 1  \n02:41 NOR v PIA\n03:40 Track Discussion\n07:00 What happened to RB Strategy\n10:27 Lap 46 Battle - NOR VER LEC\n12:03 Lap 49 LEC v VER & Ferrari Strategy\n14:34 Summary & Next Livestream\n-------------------------------------------------------------------------\n❓ Have a question or thought? Drop it in the comments for me!\n👍 Like the video? Give it a thumbs up!\n🔔 Like t",
+    "thumbnail": "https://i.ytimg.com/vi/5j0TQxXXNdY/maxresdefault.jpg",
+    "publishedAt": "2026-10-26T03:22:08Z",
+    "channelTitle": "lowerlaptime",
+    "channelScore": 0.5,
+    "viewCount": "8180",
+    "likeCount": "139",
+    "durationSec": 943,
+    "tags": [
+      "ANALYSIS"
+    ],
+    "url": "https://www.youtube.com/watch?v=5j0TQxXXNdY"
   },
   {
     "id": "gVjKUVNzCGc",
@@ -250,7 +234,7 @@
     "publishedAt": "2026-11-01T00:54:40Z",
     "channelTitle": "Peter Windsor",
     "channelScore": 0.5,
-    "viewCount": "75922",
+    "viewCount": "75923",
     "likeCount": "1329",
     "durationSec": 929,
     "tags": [
@@ -258,5 +242,37 @@
       "ANALYSIS"
     ],
     "url": "https://www.youtube.com/watch?v=gVjKUVNzCGc"
+  },
+  {
+    "id": "UjVcLXIrlkY",
+    "title": "A Closer Look At The Race Start & Strategies In Singapore | F1 TV Palmer's Analysis",
+    "description": "Join Jolyon Palmer as he breaks down the mega race start from Max Verstappen to maintain the lead into Turn 1, and takes a closer look at the team strategies across the grid.\n\nFor more F1® videos, visit: https://www.Formula1.com\n\nVisit our store: https://f1store.formula1.com/\n\nFollow F1®:\nhttps://www.instagram.com/F1\nhttps://www.facebook.com/Formula1/\nhttps://www.twitter.com/F1\nhttps://www.twitch.tv/formula1\nhttps://www.tiktok.com/@f1\n\n#F1 #SingaporeGP",
+    "thumbnail": "https://i.ytimg.com/vi/UjVcLXIrlkY/maxresdefault.jpg",
+    "publishedAt": "2026-10-13T16:00:10Z",
+    "channelTitle": "FORMULA 1",
+    "channelScore": 1,
+    "viewCount": "405034",
+    "likeCount": "3033",
+    "durationSec": 959,
+    "tags": [
+      "ANALYSIS"
+    ],
+    "url": "https://www.youtube.com/watch?v=UjVcLXIrlkY"
+  },
+  {
+    "id": "0B_7ZA_t0Ns",
+    "title": "2026 F1 Singapore GP race analysis by Peter Windsor",
+    "description": "SPOILER ALERT: Peter looks behind the results of the Singapore GP at the Marina Bay circuit.  \nWatch our live race chats and other premium content:\nhttps://www.youtube.com/@UCPwy2q7BNjdLYu1kM_OEJVw/join\nWith thanks to Jetcraft, the world's largest buyer and seller of executive jets:\nhttps://jetcraft.com\nTo TrackNinja, a lap-timer and data app designed to help users improve their on-track car and driver performance through analysis and an innovative Data Garage. A lite version is free; the loaded",
+    "thumbnail": "https://i.ytimg.com/vi/0B_7ZA_t0Ns/maxresdefault.jpg",
+    "publishedAt": "2026-10-11T19:14:54Z",
+    "channelTitle": "Peter Windsor",
+    "channelScore": 0.5,
+    "viewCount": "120377",
+    "likeCount": "2251",
+    "durationSec": 1240,
+    "tags": [
+      "ANALYSIS"
+    ],
+    "url": "https://www.youtube.com/watch?v=0B_7ZA_t0Ns"
   }
 ]
