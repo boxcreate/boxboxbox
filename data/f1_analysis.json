@@ -1,5 +1,37 @@
 [
   {
+    "id": "kr50GCfRpbA",
+    "title": "How AI Agents Decide F1 Race Strategy | F1 StratLab, Explained",
+    "description": "How do AI agents decide F1 race strategy? A visual, code-level walkthrough of F1 StratLab, an open-source system that replays real Formula 1 races and, on every lap, decides whether to stay out, pit now, undercut or overcut, and explains why.\n\nQatar 2025, lap 7: the safety car comes out and most of the field dives into the pits. Do you follow them? By the end of this video you can trace that exact call through the whole system, from raw timing data to the final recommendation.\n\nWhat you'll learn",
+    "thumbnail": "https://i.ytimg.com/vi/kr50GCfRpbA/maxresdefault.jpg",
+    "publishedAt": "2026-12-01T17:22:47Z",
+    "channelTitle": "SameerVGS",
+    "channelScore": 0.5,
+    "viewCount": "79",
+    "likeCount": "0",
+    "durationSec": 2983,
+    "tags": [
+      "ANALYSIS"
+    ],
+    "url": "https://www.youtube.com/watch?v=kr50GCfRpbA"
+  },
+  {
+    "id": "30lOm7R332E",
+    "title": "Kimi Antonelli's Driving Style EXPLAINED — What Makes Him So Fast?",
+    "description": "Kimi Antonelli is the youngest world champion in Formula One history, but what actually makes him so fast? In this F1 News Lab breakdown we go through his driving style corner by corner, using telemetry analysis, the head-to-head numbers and what Russell, Norris, Wolff and his race engineer Peter Bonnington have said about him.\nWe explain why his late, trail-braked corner entry and sharp steering suit the 2026 cars, how his high minimum speed helps him harvest more energy under braking, and why ",
+    "thumbnail": "https://i.ytimg.com/vi/30lOm7R332E/hqdefault.jpg",
+    "publishedAt": "2026-12-01T15:00:04Z",
+    "channelTitle": "F1 NewsLab Reloaded",
+    "channelScore": 0.5,
+    "viewCount": "1527",
+    "likeCount": "8",
+    "durationSec": 880,
+    "tags": [
+      "ANALYSIS"
+    ],
+    "url": "https://www.youtube.com/watch?v=30lOm7R332E"
+  },
+  {
     "id": "GEOWBpoJ-l4",
     "title": "Ferrari’s costly strategy mistakes at the Qatar GP explained 📊 #F1 #Ferrari #Leclerc #Hamilton",
     "description": "Ferrari’s 2026 Qatar Grand Prix race pace tells a less encouraging story than the assessment offered by Fred Vasseur following the race.\n\nDespite showing improved competitiveness on Hard tyres, the SF-26 struggled to establish a clear performance advantage over McLaren and Red Bull. Tyre management difficulties, a missed Virtual Safety Car opportunity and a costly pit-stop error further compromised the performances of Charles Leclerc and Lewis Hamilton.\n\nScuderiaFans.com examines the race timing",
@@ -7,7 +39,7 @@
     "publishedAt": "2026-11-30T15:01:47Z",
     "channelTitle": "ScuderiaFans",
     "channelScore": 0.5,
-    "viewCount": "421",
+    "viewCount": "462",
     "likeCount": "12",
     "durationSec": 115,
     "tags": [
@@ -23,7 +55,7 @@
     "publishedAt": "2026-11-29T13:00:32Z",
     "channelTitle": "F1 NewsLab Reloaded",
     "channelScore": 0.5,
-    "viewCount": "217",
+    "viewCount": "223",
     "likeCount": "2",
     "durationSec": 918,
     "tags": [
@@ -31,22 +63,6 @@
       "ANALYSIS"
     ],
     "url": "https://www.youtube.com/watch?v=QwmRotM5xz4"
-  },
-  {
-    "id": "95Fk5PCMYvo",
-    "title": "Williams F1 cost cap overspend explained",
-    "description": "🏎️ Welcome to F1REVIEW123 - your home for Formula 1 news, race analysis, driver stories, team updates, rumours, predictions, history, standings, and everything happening in the world of F1.\n\n🔥 Subscribe for regular Formula 1 content, race weekend coverage, breaking news, and in-depth analysis from across the grid.\n\n#formula1 #f1 #f1news #motorsport #formulaone #grandprix #f1fans #racing #f1review123",
-    "thumbnail": "https://i.ytimg.com/vi/95Fk5PCMYvo/maxresdefault.jpg",
-    "publishedAt": "2026-11-28T01:44:08Z",
-    "channelTitle": "F1Review123",
-    "channelScore": 0.5,
-    "viewCount": "5",
-    "likeCount": "0",
-    "durationSec": 88,
-    "tags": [
-      "ANALYSIS"
-    ],
-    "url": "https://www.youtube.com/watch?v=95Fk5PCMYvo"
   },
   {
     "id": "pbAMlykiWH8",
@@ -72,8 +88,8 @@
     "publishedAt": "2026-11-24T18:03:52Z",
     "channelTitle": "FORMULA 1",
     "channelScore": 1,
-    "viewCount": "553213",
-    "likeCount": "5718",
+    "viewCount": "555127",
+    "likeCount": "5730",
     "durationSec": 867,
     "tags": [
       "ANALYSIS"
@@ -88,8 +104,8 @@
     "publishedAt": "2026-11-22T11:25:50Z",
     "channelTitle": "Peter Windsor",
     "channelScore": 0.5,
-    "viewCount": "173966",
-    "likeCount": "3556",
+    "viewCount": "174061",
+    "likeCount": "3557",
     "durationSec": 1559,
     "tags": [
       "ANALYSIS"
@@ -104,7 +120,7 @@
     "publishedAt": "2026-11-22T06:52:15Z",
     "channelTitle": "lowerlaptime",
     "channelScore": 0.5,
-    "viewCount": "24143",
+    "viewCount": "24166",
     "likeCount": "404",
     "durationSec": 975,
     "tags": [
@@ -120,8 +136,8 @@
     "publishedAt": "2026-11-21T11:14:08Z",
     "channelTitle": "Peter Windsor",
     "channelScore": 0.5,
-    "viewCount": "66149",
-    "likeCount": "1087",
+    "viewCount": "66163",
+    "likeCount": "1088",
     "durationSec": 1159,
     "tags": [
       "QUALI",
@@ -137,13 +153,46 @@
     "publishedAt": "2026-11-16T12:18:04Z",
     "channelTitle": "The Race F1 Podcast",
     "channelScore": 0.5,
-    "viewCount": "48722",
+    "viewCount": "48796",
     "likeCount": "514",
     "durationSec": 4336,
     "tags": [
       "ANALYSIS"
     ],
     "url": "https://www.youtube.com/watch?v=6ComOzvQ31g"
+  },
+  {
+    "id": "x5sCtf2NHQA",
+    "title": "Accuracy, Precision, Recall and F1 Explained with Football Data",
+    "description": "Accuracy, precision, recall, specificity and the F1 score explained with football data: the numbers that summarize a confusion matrix.\nWe compute each of them from the four cells, add balanced accuracy, and see why accuracy can mislead when a class is rare.\n\nChapters\n0:00 Six players and their confusion matrix\n2:15 Accuracy and error rate\n2:54 Precision, recall and specificity\n4:12 F1 score and balanced accuracy\n5:21 A lower threshold changes the numbers\n7:52 All players, and the base rate\n9:56 ",
+    "thumbnail": "https://i.ytimg.com/vi/x5sCtf2NHQA/maxresdefault.jpg",
+    "publishedAt": "2026-11-09T13:20:55Z",
+    "channelTitle": "Prof. Markus Weinmann",
+    "channelScore": 0.5,
+    "viewCount": "37",
+    "likeCount": "2",
+    "durationSec": 641,
+    "tags": [
+      "ANALYSIS"
+    ],
+    "url": "https://www.youtube.com/watch?v=x5sCtf2NHQA"
+  },
+  {
+    "id": "NW_DV7MWfpM",
+    "title": "2026 F1 Brazilian GP QUALIFYING Analysis",
+    "description": "2026 F1 Brazilian GP QUALIFYING Analysis \n\nCHAPTERS:\n00:00 Introduction & Thoughts\n00:18 FP3 Insights \n05:00 Wet Quali Q1 Discussion\n06:46 Wet Lines\n09:51 Camara Crash & BB\n11:00 Mercedes Q3 & RUS v NOR\n14:33 Your Comments\n-------------------------------------------------------------------------\n❓ Have a question or thought? Drop it in the comments for me!\n👍 Like the video? Give it a thumbs up!\n🔔 Like this content and insight? Subscribe to my channel and turn the bell icon on!\n----------------",
+    "thumbnail": "https://i.ytimg.com/vi/NW_DV7MWfpM/maxresdefault.jpg",
+    "publishedAt": "2026-11-08T00:29:33Z",
+    "channelTitle": "lowerlaptime",
+    "channelScore": 0.5,
+    "viewCount": "7569",
+    "likeCount": "175",
+    "durationSec": 898,
+    "tags": [
+      "QUALI",
+      "ANALYSIS"
+    ],
+    "url": "https://www.youtube.com/watch?v=NW_DV7MWfpM"
   },
   {
     "id": "wKV4OT-JWYg",
@@ -153,8 +202,8 @@
     "publishedAt": "2026-11-03T17:30:08Z",
     "channelTitle": "FORMULA 1",
     "channelScore": 1,
-    "viewCount": "523369",
-    "likeCount": "5492",
+    "viewCount": "523612",
+    "likeCount": "5493",
     "durationSec": 861,
     "tags": [
       "ANALYSIS"
@@ -185,8 +234,8 @@
     "publishedAt": "2026-10-13T16:00:10Z",
     "channelTitle": "FORMULA 1",
     "channelScore": 1,
-    "viewCount": "405017",
-    "likeCount": "3034",
+    "viewCount": "405036",
+    "likeCount": "3035",
     "durationSec": 959,
     "tags": [
       "ANALYSIS"
@@ -201,7 +250,7 @@
     "publishedAt": "2026-10-11T19:14:54Z",
     "channelTitle": "Peter Windsor",
     "channelScore": 0.5,
-    "viewCount": "120384",
+    "viewCount": "120386",
     "likeCount": "2251",
     "durationSec": 1240,
     "tags": [
@@ -224,21 +273,5 @@
       "ANALYSIS"
     ],
     "url": "https://www.youtube.com/watch?v=WQ9GYFGQUz4"
-  },
-  {
-    "id": "x5sCtf2NHQA",
-    "title": "Accuracy, Precision, Recall and F1 Explained with Football Data",
-    "description": "Accuracy, precision, recall, specificity and the F1 score explained with football data: the numbers that summarize a confusion matrix.\nWe compute each of them from the four cells, add balanced accuracy, and see why accuracy can mislead when a class is rare.\n\nChapters\n0:00 Six players and their confusion matrix\n2:15 Accuracy and error rate\n2:54 Precision, recall and specificity\n4:12 F1 score and balanced accuracy\n5:21 A lower threshold changes the numbers\n7:52 All players, and the base rate\n9:56 ",
-    "thumbnail": "https://i.ytimg.com/vi/x5sCtf2NHQA/maxresdefault.jpg",
-    "publishedAt": "2026-11-09T13:20:55Z",
-    "channelTitle": "Prof. Markus Weinmann",
-    "channelScore": 0.5,
-    "viewCount": "36",
-    "likeCount": "2",
-    "durationSec": 641,
-    "tags": [
-      "ANALYSIS"
-    ],
-    "url": "https://www.youtube.com/watch?v=x5sCtf2NHQA"
   }
 ]
