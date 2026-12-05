@@ -1,36 +1,35 @@
 const fs = require('fs');
 const https = require('https');
 
-// CONFIG
-// CONFIG
-const MAX_FEED_POSTS = 300;  // Increased to 300 for more content
+// Configuration
+const MAX_FEED_POSTS = 300;
 const FEED_FILE = 'data/f1_feed.json';        // Mixed content (images + videos)
 const REELS_FILE = 'data/f1_reels.json';      // Videos only
 const ARCHIVE_FILE = 'data/f1_archive.json';  // Full history
 
-// ACCOUNT LISTS (BRD Section 2.1)
+// Account lists
 const OFFICIAL_ACCOUNTS = [
     'f1', 'motorsportcom'
 ];
 
 const MEME_ACCOUNTS = [
     'lollipopmancomics', 'f1troll', 'racingvacing',
-    'f1_no_context', 'boxboxnightmares', '5secondpenalty', 'f1humor.official',
-    'dailyf1center', 'f1memesig', 'f1wow', 'f1_edit33', 'shaaaarl', 'racingballsf1'
+    'f1_no_context', '5secondpenalty', 'f1humor.official',
+    'dailyf1center', 'f1memesig', 'f1wow', 'shaaaarl', 'racingballsf1'
 ];
 
 const ALL_ACCOUNTS = [...OFFICIAL_ACCOUNTS, ...MEME_ACCOUNTS];
 
-// SECRETS
+// Credentials
 const token = process.env.IG_ACCESS_TOKEN;
 const userId = process.env.IG_USER_ID;
 
 if (!token || !userId) {
-    console.error("❌ Error: Secrets missing (IG_ACCESS_TOKEN or IG_USER_ID).");
+    console.error("[ERROR] Secrets missing (IG_ACCESS_TOKEN or IG_USER_ID).");
     process.exit(1);
 }
 
-// Helper: HTTP GET Promise (Returns Data + Headers)
+// Performs an HTTPS GET request and resolves with the parsed JSON body and response headers.
 function fetchJson(url) {
     return new Promise((resolve, reject) => {
         https.get(url, (res) => {
@@ -39,7 +38,12 @@ function fetchJson(url) {
             res.on('end', () => {
                 try {
                     const json = JSON.parse(data);
-                    if (json.error) reject(new Error(json.error.message));
+                    if (json.error) {
+                        const err = new Error(json.error.message);
+                        err.code = json.error.code;
+                        err.subcode = json.error.error_subcode;
+                        reject(err);
+                    }
                     else resolve({ json, headers: res.headers });
                 } catch (e) {
                     reject(e);
@@ -49,7 +53,7 @@ function fetchJson(url) {
     });
 }
 
-// Language Detection (Zero-dependency heuristic)
+// Detects the caption language with a dependency-free heuristic.
 function detectLanguage(text) {
     if (!text) return 'en'; // Default to English if no caption
 
@@ -89,12 +93,12 @@ function detectLanguage(text) {
 
 async function run() {
     try {
-        console.log(`📡 Fetching from ${ALL_ACCOUNTS.length} accounts...`);
+        console.log(`[INFO] Fetching from ${ALL_ACCOUNTS.length} accounts...`);
 
-        // 1. SEQUENTIAL FETCH FROM ALL ACCOUNTS (Rate Limit Safe)
-        // Increased to 25 to get more fresh URLs - prevents stale content
+        // 1. Fetch accounts sequentially to stay within rate limits.
         const fields = 'media.limit(25){id,caption,media_url,thumbnail_url,permalink,media_type,timestamp,like_count,comments_count,children{id,media_type,media_url,thumbnail_url,timestamp}}';
         let allPosts = [];
+        const failedAccounts = [];
 
         for (const username of ALL_ACCOUNTS) {
             try {
@@ -113,8 +117,8 @@ async function run() {
 
                 allPosts = allPosts.concat(processedPosts);
 
-                // --- DYNAMIC BACKOFF LOGIC (Step 3) ---
-                let delay = 2000; // Default 2s (Step 2)
+                // Back off based on the business use case usage header.
+                let delay = 2000;
 
                 // Check 'x-business-use-case-usage' header
                 // Format: [{"id":"...","call_count":10,"total_cputime":15,"total_time":15,"type":"business_discovery"}]
@@ -124,13 +128,13 @@ async function run() {
                         const usageData = JSON.parse(usageHeader);
                         if (usageData && usageData.length > 0) {
                             const cpuTime = usageData[0].total_cputime; // Percentage used
-                            console.log(`     📊 API Usage: ${cpuTime}%`);
+                            console.log(`     [INFO] API Usage: ${cpuTime}%`);
 
                             if (cpuTime > 90) {
-                                console.warn(`     🔥 HIGH LOAD (>90%). Cooling down for 2 minutes...`);
+                                console.warn(`     [WARN] API usage above 90%. Pausing for 2 minutes.`);
                                 delay = 120000; // 2 minutes
                             } else if (cpuTime > 80) {
-                                console.warn(`     ⚠️ WARN LOAD (>80%). Cooling down for 30 seconds...`);
+                                console.warn(`     [WARN] API usage above 80%. Pausing for 30 seconds.`);
                                 delay = 30000; // 30 seconds
                             }
                         }
@@ -144,36 +148,57 @@ async function run() {
                 await new Promise(r => setTimeout(r, delay));
 
             } catch (error) {
-                console.warn(`⚠️  Failed to fetch @${username}:`, error.message);
+                // Error code 190 means the access token is expired or revoked. All remaining
+                // requests would fail, so exit with an error without modifying the feed files.
+                if (error.code === 190) {
+                    console.error(`[ERROR] Instagram access token is no longer valid: ${error.message}`);
+                    console.error('[ERROR] Feed files were not modified. Replace the IG_ACCESS_TOKEN secret and re-run the workflow.');
+                    process.exit(1);
+                }
+                const hint = /invalid user id/i.test(error.message)
+                    ? ' (account renamed, deleted or not a business or creator account)'
+                    : '';
+                console.warn(`[WARN] Failed to fetch @${username}: ${error.message}${hint}`);
+                failedAccounts.push(username);
                 // Continue to next account
             }
         }
 
-        console.log(`✅ Fetched ${allPosts.length} total posts from ${ALL_ACCOUNTS.length} accounts.`);
+        console.log(`[INFO] Fetched ${allPosts.length} total posts from ${ALL_ACCOUNTS.length} accounts.`);
+        if (failedAccounts.length > 0) {
+            console.warn(`[WARN] ${failedAccounts.length} account(s) failed: ${failedAccounts.join(', ')}`);
+        }
 
-        // 2. LANGUAGE FILTERING (English only)
+        // An empty result means the API is unavailable or every account failed. Keep the
+        // existing feed files and exit with an error.
+        if (allPosts.length === 0) {
+            console.error('[ERROR] No posts fetched from any account. Keeping the existing feed files.');
+            process.exit(1);
+        }
+
+        // 2. Keep English posts only.
         const englishPosts = allPosts.filter(p => p.language === 'en');
-        console.log(`🌍 Language filtered: ${englishPosts.length} English posts (${allPosts.length - englishPosts.length} filtered out)`);
+        console.log(`[INFO] Language filtered: ${englishPosts.length} English posts (${allPosts.length - englishPosts.length} filtered out)`);
 
         allPosts = englishPosts;
 
-        // 3. LOAD EXISTING DATA
+        // 3. Load existing data.
         let existingFeed = [];
         let existingArchive = [];
 
         if (fs.existsSync(FEED_FILE)) {
             try {
                 existingFeed = JSON.parse(fs.readFileSync(FEED_FILE, 'utf8'));
-            } catch (e) { console.warn("⚠️  Corrupt feed file, starting fresh."); }
+            } catch (e) { console.warn("[WARN] Corrupt feed file, starting fresh."); }
         }
 
         if (fs.existsSync(ARCHIVE_FILE)) {
             try {
                 existingArchive = JSON.parse(fs.readFileSync(ARCHIVE_FILE, 'utf8'));
-            } catch (e) { console.warn("⚠️  Corrupt archive file, starting fresh."); }
+            } catch (e) { console.warn("[WARN] Corrupt archive file, starting fresh."); }
         }
 
-        // 4. MERGE & DEDUPLICATE
+        // 4. Merge new and existing posts.
         const feedMap = new Map();
         const archiveMap = new Map();
         const freshPostIds = new Set(); // Track posts with fresh URLs
@@ -189,7 +214,7 @@ async function run() {
             freshPostIds.add(p.id); // Mark as having fresh URLs
         });
 
-        // 5. DEDUPLICATE & MERGE (Audio Workaround)
+        // 5. Deduplicate, and attach audio from video duplicates to image posts.
         const groupedPosts = new Map();
         const ungroupedPosts = []; // Posts with null/empty captions - can't be grouped reliably
 
@@ -225,12 +250,12 @@ async function run() {
 
                 if (videoPost && imagePost) {
                     // Case 1: VIDEO + IMAGE/CAROUSEL - merge audio
-                    console.log(`🔀 Merging audio from Video ${videoPost.id} to ${imagePost.media_type} ${imagePost.id}`);
+                    console.log(`[INFO] Merging audio from Video ${videoPost.id} to ${imagePost.media_type} ${imagePost.id}`);
                     imagePost.audio_url = videoPost.media_url;
                     finalFeedList.push(imagePost);
                 } else {
                     // Case 2: Same-type duplicates - keep only the newest one
-                    console.log(`🔄 Deduplicating ${group.length} posts for "${key.substring(0, 50)}..." - keeping newest`);
+                    console.log(`[INFO] Deduplicating ${group.length} posts for "${key.substring(0, 50)}..." - keeping newest`);
                     finalFeedList.push(group[0]); // Already sorted, so first is newest
                 }
             } else {
@@ -242,21 +267,21 @@ async function run() {
         // Add back ungrouped posts (those with null/empty captions)
         ungroupedPosts.forEach(post => finalFeedList.push(post));
 
-        // 6. SORT & SLICE (Newest First)
+        // 6. Sort newest first.
         const sortedFeed = finalFeedList
             .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
 
         const sortedArchive = Array.from(archiveMap.values())
             .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
 
-        // 7. GENERATE DUAL-FILE OUTPUT
+        // 7. Write the output files.
 
-        // A) MIXED FEED (f1_feed.json) - Images + Videos
-        // CRITICAL: Instagram CDN URLs expire in 4-6 hours. ONLY include posts with fresh URLs.
+        // A) Mixed feed (f1_feed.json): images and videos.
+        // Instagram CDN URLs expire after several hours, so only posts fetched in this run are included.
         const staleCount = { images: 0, videos: 0, carousels: 0 };
         const finalFeed = sortedFeed
             .filter(p => {
-                // REQUIRE fresh URLs for ALL post types - stale URLs will 404
+                // Exclude posts whose media URLs were not refreshed in this run.
                 if (!freshPostIds.has(p.id)) {
                     if (p.media_type === 'VIDEO') staleCount.videos++;
                     else if (p.media_type === 'CAROUSEL_ALBUM') staleCount.carousels++;
@@ -271,21 +296,21 @@ async function run() {
             console.log(`   ⏭️ Filtered stale posts: ${staleCount.images} images, ${staleCount.videos} videos, ${staleCount.carousels} carousels`);
         }
         fs.writeFileSync(FEED_FILE, JSON.stringify(finalFeed, null, 2));
-        console.log(`💾 Saved ${finalFeed.length} posts to ${FEED_FILE}`);
+        console.log(`[INFO] Saved ${finalFeed.length} posts to ${FEED_FILE}`);
 
-        // B) REELS FEED (f1_reels.json) - Only posts with actual video content AND fresh URLs
+        // B) Reels feed (f1_reels.json): posts with video content and refreshed URLs.
         const videoFeed = sortedFeed
             .filter(p => {
-                // CRITICAL: Only include posts with fresh URLs (fetched in this run)
+                // Exclude posts whose media URLs were not refreshed in this run.
                 if (!freshPostIds.has(p.id)) {
                     console.log(`   ⏭️ Skipping stale URL post: ${p.id}`);
                     return false;
                 }
 
-                // Pure video posts - always include
+                // Video posts are always included.
                 if (p.media_type === 'VIDEO') return true;
 
-                // Carousel posts - only include if they have at least one VIDEO child
+                // Carousels are included only when they contain at least one video.
                 if (p.media_type === 'CAROUSEL_ALBUM') {
                     const hasVideoChild = p.children?.data?.some(child => child.media_type === 'VIDEO');
                     if (!hasVideoChild) {
@@ -298,21 +323,21 @@ async function run() {
             })
             .slice(0, MAX_FEED_POSTS);
         fs.writeFileSync(REELS_FILE, JSON.stringify(videoFeed, null, 2));
-        console.log(`🎬 Saved ${videoFeed.length} reels (videos only) to ${REELS_FILE}`);
+        console.log(`[INFO] Saved ${videoFeed.length} reels (videos only) to ${REELS_FILE}`);
 
-        // C) FULL ARCHIVE (f1_archive.json) - Everything, unlimited
+        // C) Full archive (f1_archive.json).
         fs.writeFileSync(ARCHIVE_FILE, JSON.stringify(sortedArchive, null, 2));
-        console.log(`📚 Saved ${sortedArchive.length} posts to ${ARCHIVE_FILE}`);
+        console.log(`[INFO] Saved ${sortedArchive.length} posts to ${ARCHIVE_FILE}`);
 
-        // 8. SUMMARY
-        console.log(`\n✨ Success! Summary:`);
+        // 8. Summary.
+        console.log(`\n[INFO] Summary:`);
         console.log(`   - Total accounts: ${ALL_ACCOUNTS.length}`);
         console.log(`   - Mixed feed: ${finalFeed.length} posts`);
         console.log(`   - Reels feed: ${videoFeed.length} videos`);
         console.log(`   - Archive: ${sortedArchive.length} items`);
 
     } catch (error) {
-        console.error("❌ Failed:", error.message);
+        console.error("[ERROR] Failed:", error.message);
         process.exit(1);
     }
 }
