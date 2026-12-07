@@ -163,6 +163,9 @@ class StrategyRace(val setup: RaceSetup, playerStart: Compound) {
     private var playerLastCondition = 1.0
     private var playerWarnedRule = false
 
+    /** The stint (by stops made) in which the pit window was last called. */
+    private var playerWindowStint = -1
+
     init {
         // Grid: the cars cross the line a little apart, in grid order.
         cars.forEach { car -> car.time = (car.entrant.slot - 1) * GridSpacing }
@@ -251,6 +254,8 @@ class StrategyRace(val setup: RaceSetup, playerStart: Compound) {
             }
         }
 
+        val startTimes = before.map { it.id to it.time }
+
         // Apply: times, tyres, stops.
         val stopped = mutableListOf<Int>()
         var playerStopTime: Double? = null
@@ -279,6 +284,8 @@ class StrategyRace(val setup: RaceSetup, playerStart: Compound) {
         }
         lap = lapNo
         boxCall = null
+        lastStart = startTimes
+        lastStopped = stopped.toSet()
 
         val after = order
         after.forEachIndexed { index, car -> car.position = index + 1 }
@@ -301,11 +308,11 @@ class StrategyRace(val setup: RaceSetup, playerStart: Compound) {
         if (compound.dry) {
             if (w >= traits.rainCall) return if (w >= traits.wetCall) Compound.Wet else Compound.Intermediate
         } else if (compound == Compound.Intermediate) {
-            if (w >= traits.wetCall + 0.05 && remaining >= 3) return Compound.Wet
+            if (w >= traits.wetCall && worthSwapping(Compound.Intermediate, Compound.Wet, w, remaining)) return Compound.Wet
             if (w <= traits.dryCall && !rainingSoon(lapNo)) return replan(car, lapNo, traits)
         } else {
             if (w <= traits.dryCall && !rainingSoon(lapNo)) return replan(car, lapNo, traits)
-            if (w < traits.wetCall - 0.18) return Compound.Intermediate
+            if (w < traits.wetCall - 0.1 && worthSwapping(Compound.Wet, Compound.Intermediate, w, remaining)) return Compound.Intermediate
         }
         if (!compound.dry) {
             return if (car.used >= traits.cliffCall && remaining >= 3) compound else null
@@ -314,9 +321,15 @@ class StrategyRace(val setup: RaceSetup, playerStart: Compound) {
         if (car.used >= traits.cliffCall && remaining >= 2) return replan(car, lapNo, traits)
         // A cheap stop under the safety car.
         val sc = setup.safetyCarOn(lapNo)
-        if (sc != null && traits.safetyCarCall && car.pittedLap < sc.startLap - 1 && remaining >= 3) {
+        if (sc != null && traits.safetyCarCall && car.pittedLap < sc.startLap - 1 && remaining >= 3 && !rainingSoon(lapNo, 4)) {
             val next = car.plan.firstOrNull()
-            if ((next != null && next.lap - lapNo <= 10) || car.used >= 0.4 || !car.ruleMet) return replan(car, lapNo, traits)
+            if ((next != null && next.lap - lapNo <= 12) || car.used >= 0.3 || !car.ruleMet) return replan(car, lapNo, traits)
+        }
+        // Cover an undercut: a car just behind stopped last lap, and our own stop is near.
+        if (sc == null && remaining >= 4 && car.pittedLap < lapNo - 3) {
+            val next = car.plan.firstOrNull()
+            val stopNear = (next != null && next.lap - lapNo <= 6) || car.used >= 0.5
+            if (stopNear && undercutBy(car) != null) return replan(car, lapNo, traits)
         }
         // The plan.
         val next = car.plan.firstOrNull() ?: return null
@@ -331,9 +344,29 @@ class StrategyRace(val setup: RaceSetup, playerStart: Compound) {
         return null
     }
 
-    private fun rainingSoon(lapNo: Int): Boolean {
+    /** The order and race times at the start of the last lap run, and who stopped at its end. */
+    private var lastStart: List<Pair<Int, Double>> = emptyList()
+    private var lastStopped: Set<Int> = emptySet()
+
+    /** A car up to two places behind [car], within four seconds, that stopped last lap: an undercut to cover. */
+    private fun undercutBy(car: RaceCar): Int? {
+        val index = lastStart.indexOfFirst { it.first == car.id }
+        if (index < 0) return null
+        val mine = lastStart[index].second
+        return lastStart.drop(index + 1).take(2)
+            .firstOrNull { (id, time) -> id in lastStopped && time - mine < UndercutRange }
+            ?.first
+    }
+
+    private fun rainingSoon(lapNo: Int, within: Int = 2): Boolean {
         val weather = setup.weather
-        return (lapNo + 1..min(laps, lapNo + 2)).any { weather.raining(it) && weather.wet(it) > weather.wet(lapNo) }
+        return (lapNo + 1..min(laps, lapNo + within)).any { weather.raining(it) && weather.wet(it) > weather.wet(lapNo) }
+    }
+
+    /** Whether swapping one wet-weather tyre for the other pays back a stop in the laps left. */
+    private fun worthSwapping(from: Compound, to: Compound, wetness: Double, remaining: Int): Boolean {
+        val gain = TyreModel.pace(from, wetness) - TyreModel.pace(to, wetness)
+        return gain * remaining * 0.6 > circuit.pitLoss
     }
 
     /** A new plan for [car] stopping at the end of [lapNo]; returns the compound for that stop. */
@@ -397,7 +430,12 @@ class StrategyRace(val setup: RaceSetup, playerStart: Compound) {
         random: Random,
         preference: (Compound) -> Double = { 0.0 },
     ): Plan {
-        val remaining = laps - fromLap
+        // With rain forecast, the walls plan their slicks only as far as the rain, where wet
+        // tyres will lift the rule of two compounds.
+        val rainAt = setup.weather.forecastLap?.takeIf { it > fromLap + 1 }
+        val horizon = rainAt ?: laps
+        val wetAhead = usedWet || rainAt != null
+        val remaining = horizon - fromLap
         val options = mutableListOf<Plan>()
         val slicks = Compound.Slicks
         val firsts = if (current != null) listOf(current) else slicks
@@ -409,7 +447,7 @@ class StrategyRace(val setup: RaceSetup, playerStart: Compound) {
             }
             for (sequence in sequences) {
                 val used = usedDry + sequence
-                if (!usedWet && used.size < 2) continue
+                if (!wetAhead && used.size < 2) continue
                 val firstWear = if (current != null) currentWear else 0.0
                 val capacities = sequence.mapIndexed { i, compound -> tyreLife(compound) * (if (i == 0) 1.0 - firstWear else 1.0) }
                 val total = capacities.sum()
@@ -433,7 +471,7 @@ class StrategyRace(val setup: RaceSetup, playerStart: Compound) {
                         cost += circuit.pitLoss
                     }
                 }
-                cost += random.nextGaussian() * 6.0 + preference(first)
+                cost += random.nextGaussian() * PlanNoise + preference(first)
                 // A fresh set fitted now is the first entry; its stop is the call itself.
                 options += Plan(first, stops, cost)
             }
@@ -564,6 +602,17 @@ class StrategyRace(val setup: RaceSetup, playerStart: Compound) {
         }
         playerLastCondition = condition
 
+        // The pit window: from now a single stop reaches the flag.
+        if (me.compound.dry && wNext < Crossover && scNext == null && playerWindowStint != me.stops) {
+            val remainingAfter = laps - next
+            val options = Compound.Slicks.filter { me.ruleMet || it !in me.usedDry }
+            val fits = options.firstOrNull { tyreLife(it) * 0.97 >= remainingAfter }
+            if (fits != null && remainingAfter >= 3 && me.condition < 0.75) {
+                playerWindowStint = me.stops
+                calls += RadioCall("Strategy", "Pit window open. ${fits.label}s would reach the flag from here.", RadioCall.Tone.Caution, 83)
+            }
+        }
+
         // The rule.
         if (!playerWarnedRule && !me.ruleMet && laps - lapNo <= 6) {
             playerWarnedRule = true
@@ -611,21 +660,11 @@ class StrategyRace(val setup: RaceSetup, playerStart: Compound) {
         // Dirty air.
         if (me.heldLaps == 2 && myPos > 1) {
             val ahead = order[myPos - 2].entrant.code
-            calls += RadioCall("Driver", "Stuck behind $ahead. I cannot pass him on track.", RadioCall.Tone.Caution, 50)
+            calls += RadioCall("Driver", "Stuck in $ahead's dirty air. I need a big pace gap to pass: try the undercut.", RadioCall.Tone.Caution, 70)
         }
 
         if (next == laps) calls += RadioCall("Race control", "Final lap.", RadioCall.Tone.Info, 45)
 
-        // The gaps around us, now and then.
-        if (lapNo % 3 == 0 && scNow == null && scNext == null) {
-            val ahead = order.getOrNull(myPos - 2)
-            val behind = order.getOrNull(myPos)
-            val parts = listOfNotNull(
-                ahead?.let { "%s ahead %.1f s".format(it.entrant.code, me.time - it.time) },
-                behind?.let { "%s behind %.1f s".format(it.entrant.code, it.time - me.time) },
-            )
-            if (parts.isNotEmpty()) calls += RadioCall("Pit wall", "Gaps: ${parts.joinToString(", ")}.", RadioCall.Tone.Info, 20)
-        }
         if (calls.isEmpty() && lapNo == 1) {
             calls += RadioCall("Driver", "P$myPos after lap one.", if (myPos <= setup.playerSlot) RadioCall.Tone.Good else RadioCall.Tone.Info, 30)
         }
@@ -640,6 +679,12 @@ class StrategyRace(val setup: RaceSetup, playerStart: Compound) {
         const val StandingStart = 2.0
         const val FuelPerLap = 0.06
         const val DirtyAirRange = Traffic.DirtyAirRange
+
+        /** Personal preference in an AI wall's plan costing, in seconds: small, so walls stop near their best windows. */
+        const val PlanNoise = 2.0
+
+        /** How close behind a car that stops must be for the car ahead to cover the undercut. */
+        const val UndercutRange = 4.0
 
         /** Extra pace a pass needs on the first two laps, before DRS is enabled. */
         const val NoDrsMargin = 0.4

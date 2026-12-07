@@ -46,6 +46,8 @@ fun StrategyGame(onExit: () -> Unit) {
     var result by remember { mutableStateOf<RaceResult?>(null) }
     var submit by remember { mutableStateOf<SubmitState>(SubmitState.Saving) }
     var showBoard by remember { mutableStateOf(false) }
+    val prefs = remember { context.applicationContext.getSharedPreferences(Prefs, android.content.Context.MODE_PRIVATE) }
+    var guideSeen by remember { mutableStateOf(prefs.getBoolean(GuideSeenKey, false)) }
     var askName by remember { mutableStateOf(false) }
 
     fun send(race: RaceResult, profile: GamePlayer.Profile) {
@@ -91,10 +93,21 @@ fun StrategyGame(onExit: () -> Unit) {
                     },
                     onClose = onExit,
                     onLeaderboard = { showBoard = true },
+                    onShowGuide = {
+                        guideSeen = false
+                        prefs.edit().putBoolean(GuideSeenKey, false).apply()
+                        session = RaceSession(setup, start)
+                        stage = Stage.Race
+                    },
                 )
                 Stage.Race -> session?.let { running ->
                     RaceScreen(
                         session = running,
+                        showGuide = !guideSeen,
+                        onGuideDone = {
+                            guideSeen = true
+                            prefs.edit().putBoolean(GuideSeenKey, true).apply()
+                        },
                         onLeave = {
                             session = null
                             stage = Stage.Briefing
@@ -150,3 +163,7 @@ fun StrategyGame(onExit: () -> Unit) {
 
 /** Entries loaded from today's board: enough to place the player well outside the top 50. */
 private const val BoardLimit = 1000
+
+/** The game's own preferences, and whether the first-race guide has been seen. */
+private const val Prefs = "strategy_game"
+private const val GuideSeenKey = "guide_seen"

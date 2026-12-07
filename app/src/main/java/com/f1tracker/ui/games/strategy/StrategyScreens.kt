@@ -1,6 +1,19 @@
 package com.f1tracker.ui.games.strategy
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.offset
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.zIndex
+import kotlinx.coroutines.delay
+import kotlin.math.roundToInt
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -71,7 +84,7 @@ import java.util.Locale
  */
 
 /** Height of the race image at the top of the briefing and result cards. */
-private val RaceArtHeight = 156.dp
+private val RaceArtHeight = 112.dp
 
 /** Space between cards. */
 private val CardGap = 12.dp
@@ -89,6 +102,7 @@ internal fun BriefingScreen(
     onStart: () -> Unit,
     onClose: () -> Unit,
     onLeaderboard: () -> Unit,
+    onShowGuide: () -> Unit,
 ) {
     val colors = BoxTheme.colors
     Column(Modifier.fillMaxSize()) {
@@ -107,7 +121,7 @@ internal fun BriefingScreen(
             ForecastCard(setup, inset)
             CardSectionHeader(title = "Starting tyre", first = true)
             StartTyres(setup = setup, selected = start, onSelect = onStartTyre, modifier = inset)
-            CardSectionHeader(title = "How to play", first = true)
+            CardSectionHeader(title = "How to play", action = "Show me in the race", onAction = onShowGuide, first = true)
             HowToPlay(inset)
             CardSectionHeader(title = "Today's board", action = "Leaderboard", onAction = onLeaderboard, first = true)
             BoardSummary(board = board, player = player, onClick = onLeaderboard, modifier = inset)
@@ -131,7 +145,7 @@ private fun RaceCardBlock(setup: RaceSetup, modifier: Modifier = Modifier) {
     val circuit = setup.circuit
     val date = setup.day?.format(DateTimeFormatter.ofPattern("d MMMM", Locale.ENGLISH))
     PhotoCard(modifier = modifier, photoHeight = RaceArtHeight, photo = { RaceArt(circuit) }) {
-        Column(Modifier.padding(start = 18.dp, end = 18.dp, top = 16.dp, bottom = 18.dp)) {
+        Column(Modifier.padding(start = 18.dp, end = 18.dp, top = 14.dp, bottom = 16.dp)) {
             Text(
                 text = if (date != null) "Today's race · $date" else "Today's race",
                 style = type.label,
@@ -148,7 +162,7 @@ private fun RaceCardBlock(setup: RaceSetup, modifier: Modifier = Modifier) {
             )
             Spacer(Modifier.height(8.dp))
             Text(text = "${circuit.track}, ${circuit.country}", style = type.label, color = colors.textSoft, maxLines = 1)
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(12.dp))
             Row(Modifier.fillMaxWidth()) {
                 Stat("P${setup.playerSlot}", "Grid slot", Modifier.weight(1f))
                 Stat("${setup.laps}", "Laps", Modifier.weight(1f))
@@ -177,7 +191,7 @@ private fun ForecastCard(setup: RaceSetup, modifier: Modifier = Modifier) {
             .fillMaxWidth()
             .clip(CardShape)
             .background(colors.card)
-            .padding(start = 18.dp, end = 18.dp, top = 16.dp, bottom = 18.dp),
+            .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 12.dp),
     ) {
         ConditionLine(
             icon = if (rain != null) BoxIcons.Rain else if (weather.rainRisk >= 20) BoxIcons.Cloud else BoxIcons.Sun,
@@ -189,15 +203,15 @@ private fun ForecastCard(setup: RaceSetup, modifier: Modifier = Modifier) {
             },
             detail = "Forecast · rain risk ${weather.rainRisk} %",
         )
-        Spacer(Modifier.height(14.dp))
+        Spacer(Modifier.height(10.dp))
         ConditionLine(
             icon = BoxIcons.Flag,
             tint = colors.yellow,
             title = "Safety car chance ${setup.safetyCarChance} %",
-            detail = "Under the safety car a stop costs about half",
+            detail = "A stop under it costs about half",
         )
         if (rain != null) {
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(12.dp))
             ForecastStrip(setup)
         }
     }
@@ -208,14 +222,14 @@ private fun ConditionLine(icon: androidx.compose.ui.graphics.vector.ImageVector,
     Row(verticalAlignment = Alignment.CenterVertically) {
         Box(
             Modifier
-                .size(40.dp)
-                .clip(RoundedCornerShape(12.dp))
+                .size(36.dp)
+                .clip(RoundedCornerShape(11.dp))
                 .background(BoxTheme.colors.tile),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(22.dp))
+            Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(20.dp))
         }
-        Spacer(Modifier.width(14.dp))
+        Spacer(Modifier.width(12.dp))
         Column {
             Text(title, style = BoxTheme.type.cardTitle, color = BoxTheme.colors.text, maxLines = 1)
             Text(detail, style = BoxTheme.type.label, color = BoxTheme.colors.text2, maxLines = 1)
@@ -290,24 +304,21 @@ private fun StartTyreTile(compound: Compound, note: String, life: Int, selected:
             .background(colors.card)
             .then(if (selected) Modifier.border(2.dp, colors.pink, CardShape) else Modifier)
             .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
-            .padding(start = 14.dp, end = 10.dp, top = 14.dp, bottom = 14.dp),
+            .padding(start = 10.dp, end = 6.dp, top = 12.dp, bottom = 12.dp),
     ) {
-        TyreMark(compound, size = 34.dp)
-        Spacer(Modifier.height(12.dp))
-        Text(compound.label, style = type.cardTitle, color = colors.text, maxLines = 1)
-        Text(note, style = type.caption, color = colors.text2, maxLines = 1)
+        // The mark sits above the name so the name has the tile's full width on narrow phones.
+        TyreMark(compound, size = 24.dp)
         Spacer(Modifier.height(8.dp))
+        Text(compound.label, style = type.cardTitle.copy(fontSize = 15.sp), color = colors.text, maxLines = 1, softWrap = false)
+        Spacer(Modifier.height(4.dp))
+        Text(note, style = type.caption, color = colors.text2, maxLines = 1)
         Text("About ${laps(life)}", style = type.labelStrong, color = colors.textSoft, maxLines = 1)
     }
 }
 
 @Composable
 private fun HowToPlay(modifier: Modifier = Modifier) {
-    val lines = listOf(
-        "Laps run on their own. Read the timing tower and the radio.",
-        "Tap Box this lap to stop, and fit tyres for the weather.",
-        "Run two dry compounds. The fastest race time leads the day.",
-    )
+    val lines = HowToPlay
     Column(
         modifier
             .fillMaxWidth()
@@ -445,39 +456,41 @@ private fun ResultHero(result: RaceResult, modifier: Modifier = Modifier) {
     val colors = BoxTheme.colors
     val type = BoxTheme.type
     val me = result.player
+    val startSlot = result.setup.playerSlot
+    val moved = startSlot - me.position
     val headline = when (me.position) {
         1 -> "Race winner"
         2, 3 -> "On the podium"
         in 4..10 -> "In the points"
         else -> "Out of the points"
     }
-    val startSlot = result.setup.playerSlot
-    val moved = startSlot - me.position
-    PhotoCard(modifier = modifier, photoHeight = 120.dp, photo = { RaceArt(result.setup.circuit) }) {
-        Column(Modifier.padding(start = 18.dp, end = 18.dp, top = 16.dp, bottom = 18.dp)) {
+    // The position counts from the grid slot to the finish.
+    val shown = remember { androidx.compose.animation.core.Animatable(startSlot.toFloat()) }
+    LaunchedEffect(me.position) {
+        delay(350)
+        shown.animateTo(me.position.toFloat(), tween(durationMillis = 300 + 120 * kotlin.math.abs(moved), easing = androidx.compose.animation.core.FastOutSlowInEasing))
+    }
+    PhotoCard(modifier = modifier, photoHeight = 112.dp, photo = { RaceArt(result.setup.circuit) }) {
+        Column(Modifier.padding(start = 18.dp, end = 18.dp, top = 14.dp, bottom = 18.dp)) {
             Text(result.setup.circuit.grandPrix, style = type.label, color = colors.textSoft, maxLines = 1)
-            Spacer(Modifier.height(10.dp))
-            Row(verticalAlignment = Alignment.Bottom) {
+            Spacer(Modifier.height(8.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    text = "P${me.position}",
-                    style = type.displayLarge.copy(fontSize = 64.sp, lineHeight = 64.sp),
+                    text = "P${shown.value.roundToInt()}",
+                    style = type.displayLarge.copy(fontSize = 60.sp, lineHeight = 62.sp),
                     color = colors.text,
-                    modifier = Modifier.clearAndSetSemantics { contentDescription = "Finished P${me.position}" },
+                    modifier = Modifier.clearAndSetSemantics { contentDescription = "Finished P${me.position}, from P$startSlot" },
                 )
-                Spacer(Modifier.width(14.dp))
-                Column(Modifier.padding(bottom = 6.dp)) {
-                    Text(headline.uppercase(), style = type.code.copy(fontSize = 14.sp, lineHeight = 17.sp), color = colors.text, maxLines = 1)
-                    val from = when {
-                        moved > 0 -> "Up ${moved} from P$startSlot"
-                        moved < 0 -> "Down ${-moved} from P$startSlot"
-                        else -> "Held P$startSlot"
-                    }
-                    Text(from, style = type.label, color = if (moved > 0) colors.green else if (moved < 0) colors.lost else colors.text2, maxLines = 1)
-                }
-                Spacer(Modifier.weight(1f))
-                Column(horizontalAlignment = Alignment.End, modifier = Modifier.padding(bottom = 4.dp)) {
-                    Text("${me.points}", style = cardDisplayFigure(), color = colors.text, maxLines = 1)
-                    Text(if (me.points == 1) "point" else "points", style = type.label, color = colors.text2, maxLines = 1)
+                Spacer(Modifier.width(16.dp))
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(headline.uppercase(), style = type.code.copy(fontSize = 13.sp, lineHeight = 16.sp), color = colors.text, maxLines = 1)
+                    GainPill(moved = moved, from = startSlot)
+                    Text(
+                        text = if (me.points == 1) "1 point" else "${me.points} points",
+                        style = type.labelStrong,
+                        color = colors.textSoft,
+                        maxLines = 1,
+                    )
                 }
             }
             Spacer(Modifier.height(16.dp))
@@ -494,6 +507,25 @@ private fun ResultHero(result: RaceResult, modifier: Modifier = Modifier) {
                 )
             }
         }
+    }
+}
+
+/** Places gained or lost from the grid, as a filled pill: green up, red down. */
+@Composable
+private fun GainPill(moved: Int, from: Int) {
+    val colors = BoxTheme.colors
+    val (text, container, content) = when {
+        moved > 0 -> Triple("Up $moved from P$from", colors.green, Color.Black)
+        moved < 0 -> Triple("Down ${-moved} from P$from", colors.lost, Color.Black)
+        else -> Triple("Held P$from", colors.raised, colors.text)
+    }
+    Box(
+        Modifier
+            .clip(RoundedCornerShape(8.dp))
+            .background(container)
+            .padding(horizontal = 8.dp, vertical = 3.dp),
+    ) {
+        Text(text, style = BoxTheme.type.labelStrong, color = content, maxLines = 1)
     }
 }
 
@@ -643,64 +675,96 @@ private fun ResultBoard(
     }
 }
 
+/** Height of a row of the classification. */
+private val ClassRowHeight = 36.dp
+
 @Composable
 private fun Classification(result: RaceResult) {
     val colors = BoxTheme.colors
     val type = BoxTheme.type
     val winner = result.winner
+    val density = LocalDensity.current
+    val rowPx = with(density) { ClassRowHeight.toPx() }
+    // The cars line up in grid order, then race to where they finished.
+    var settled by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        delay(500)
+        settled = true
+    }
     RowsCard(gap = 0.dp) {
-        Spacer(Modifier.height(6.dp))
-        result.classification.forEach { car ->
-            val me = car.entrant.isPlayer
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .height(34.dp)
-                    .padding(horizontal = 6.dp)
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(if (me) colors.pink.copy(alpha = 0.2f) else Color.Transparent)
-                    .padding(horizontal = 10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    "${car.position}",
-                    style = type.timingPosition,
-                    color = if (me) colors.text else colors.text2,
-                    textAlign = TextAlign.End,
-                    maxLines = 1,
-                    softWrap = false,
-                    modifier = Modifier.width(28.dp),
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .padding(vertical = 6.dp)
+                .height(ClassRowHeight * result.classification.size),
+        ) {
+            result.classification.forEach { car ->
+                val me = car.entrant.isPlayer
+                val y by animateFloatAsState(
+                    targetValue = ((if (settled) car.position else car.entrant.slot) - 1) * rowPx,
+                    animationSpec = tween(durationMillis = 900, delayMillis = if (me) 150 else 0, easing = androidx.compose.animation.core.FastOutSlowInEasing),
+                    label = "classRow",
                 )
-                Spacer(Modifier.width(10.dp))
-                Box(
+                Row(
                     Modifier
-                        .size(width = 3.dp, height = 16.dp)
-                        .clip(RoundedCornerShape(1.5.dp))
-                        .background(Color(car.entrant.color)),
-                )
-                Spacer(Modifier.width(10.dp))
-                Text(
-                    text = if (me) "Your car" else car.entrant.name,
-                    style = type.rowTitle.copy(fontSize = 14.sp, lineHeight = 17.sp, fontWeight = if (me) FontWeight.Bold else FontWeight.SemiBold),
-                    color = colors.text,
-                    maxLines = 1,
-                    modifier = Modifier.weight(1f),
-                )
-                Row(horizontalArrangement = Arrangement.spacedBy(3.dp), verticalAlignment = Alignment.CenterVertically) {
-                    car.stints.forEach { TyreMark(it.compound, size = 14.dp) }
+                        .zIndex(if (me) 1f else 0f)
+                        .offset { IntOffset(0, y.roundToInt()) }
+                        .fillMaxWidth()
+                        .height(ClassRowHeight)
+                        .padding(horizontal = 6.dp)
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(if (me) colors.pink.copy(alpha = 0.24f) else colors.card)
+                        .padding(horizontal = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        "${car.position}",
+                        style = type.timingPosition,
+                        color = if (me) colors.text else colors.text2,
+                        textAlign = TextAlign.End,
+                        maxLines = 1,
+                        softWrap = false,
+                        modifier = Modifier.width(26.dp),
+                    )
+                    Spacer(Modifier.width(10.dp))
+                    Box(
+                        Modifier
+                            .size(width = 3.dp, height = 16.dp)
+                            .clip(RoundedCornerShape(1.5.dp))
+                            .background(Color(car.entrant.color)),
+                    )
+                    Spacer(Modifier.width(10.dp))
+                    Text(
+                        text = if (me) "Your car" else car.entrant.name,
+                        style = type.rowTitle.copy(fontSize = 14.sp, lineHeight = 17.sp, fontWeight = if (me) FontWeight.Bold else FontWeight.SemiBold),
+                        color = colors.text,
+                        maxLines = 1,
+                        modifier = Modifier.weight(1f),
+                    )
+                    val change = car.entrant.slot - car.position
+                    if (change != 0) {
+                        Text(
+                            text = (if (change > 0) "+" else "") + change,
+                            style = type.timingSmall.copy(fontSize = 12.sp, fontWeight = FontWeight.ExtraBold),
+                            color = if (change > 0) colors.green else colors.lost,
+                            textAlign = TextAlign.End,
+                            modifier = Modifier.width(28.dp),
+                        )
+                    } else {
+                        Spacer(Modifier.width(28.dp))
+                    }
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        text = if (car.position == 1) raceTime(car.time) else gap(car.time - winner.time, 1),
+                        style = type.timing.copy(fontSize = 13.sp),
+                        color = if (car.position == 1) colors.text else colors.text2,
+                        textAlign = TextAlign.End,
+                        maxLines = 1,
+                        modifier = Modifier.width(70.dp),
+                    )
                 }
-                Spacer(Modifier.width(10.dp))
-                Text(
-                    text = if (car.position == 1) raceTime(car.time) else gap(car.time - winner.time, 1),
-                    style = type.timing.copy(fontSize = 13.sp),
-                    color = if (car.position == 1) colors.text else colors.text2,
-                    textAlign = TextAlign.End,
-                    maxLines = 1,
-                    modifier = Modifier.width(72.dp),
-                )
             }
         }
-        Spacer(Modifier.height(6.dp))
     }
 }
 

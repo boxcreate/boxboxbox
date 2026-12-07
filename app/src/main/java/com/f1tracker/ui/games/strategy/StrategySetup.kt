@@ -61,17 +61,17 @@ class Circuit(
 
 /** The circuits a day can draw. */
 val StrategyCircuits: List<Circuit> = listOf(
-    Circuit("bahrain", "Bahrain Grand Prix", "Bahrain International Circuit", "Bahrain", 23, 95.5, 23.0, 0.85, 1.2, 0.12, 0.40),
-    Circuit("china", "Chinese Grand Prix", "Shanghai International Circuit", "China", 22, 96.5, 22.5, 0.85, 1.05, 0.40, 0.45),
-    Circuit("japan", "Japanese Grand Prix", "Suzuka", "Japan", 21, 93.5, 22.0, 1.0, 1.15, 0.50, 0.40),
-    Circuit("monaco", "Monaco Grand Prix", "Circuit de Monaco", "Monaco", 26, 78.0, 19.5, 1.6, 0.92, 0.35, 0.60),
-    Circuit("spain", "Spanish Grand Prix", "Circuit de Barcelona-Catalunya", "Spain", 26, 80.5, 21.5, 1.0, 1.1, 0.25, 0.30),
-    Circuit("hungary", "Hungarian Grand Prix", "Hungaroring", "Hungary", 26, 81.0, 20.5, 1.1, 1.0, 0.35, 0.30),
-    Circuit("belgium", "Belgian Grand Prix", "Spa-Francorchamps", "Belgium", 20, 100.0, 18.5, 0.8, 1.0, 0.60, 0.45),
-    Circuit("italy", "Italian Grand Prix", "Monza", "Italy", 21, 84.5, 22.5, 0.8, 1.1, 0.30, 0.35),
-    Circuit("singapore", "Singapore Grand Prix", "Marina Bay", "Singapore", 25, 99.0, 24.0, 1.1, 1.0, 0.40, 0.85),
-    Circuit("qatar", "Qatar Grand Prix", "Lusail International Circuit", "Qatar", 23, 86.0, 22.0, 0.9, 1.25, 0.12, 0.35),
-    Circuit("abu_dhabi", "Abu Dhabi Grand Prix", "Yas Marina", "United Arab Emirates", 23, 88.5, 21.0, 0.95, 1.05, 0.10, 0.30),
+    Circuit("bahrain", "Bahrain Grand Prix", "Bahrain International Circuit", "Bahrain", 23, 95.5, 23.0, 0.85, 1.2, 0.15, 0.5),
+    Circuit("china", "Chinese Grand Prix", "Shanghai International Circuit", "China", 22, 96.5, 22.5, 0.85, 1.05, 0.45, 0.55),
+    Circuit("japan", "Japanese Grand Prix", "Suzuka", "Japan", 21, 93.5, 22.0, 1.0, 1.15, 0.5, 0.5),
+    Circuit("monaco", "Monaco Grand Prix", "Circuit de Monaco", "Monaco", 26, 78.0, 19.5, 1.6, 0.92, 0.4, 0.7),
+    Circuit("spain", "Spanish Grand Prix", "Circuit de Barcelona-Catalunya", "Spain", 26, 80.5, 21.5, 1.0, 1.1, 0.3, 0.4),
+    Circuit("hungary", "Hungarian Grand Prix", "Hungaroring", "Hungary", 26, 81.0, 20.5, 1.1, 1.0, 0.4, 0.4),
+    Circuit("belgium", "Belgian Grand Prix", "Spa-Francorchamps", "Belgium", 20, 100.0, 18.5, 0.8, 1.0, 0.6, 0.55),
+    Circuit("italy", "Italian Grand Prix", "Monza", "Italy", 21, 84.5, 22.5, 0.8, 1.1, 0.35, 0.45),
+    Circuit("singapore", "Singapore Grand Prix", "Marina Bay", "Singapore", 25, 99.0, 24.0, 1.1, 1.0, 0.45, 0.85),
+    Circuit("qatar", "Qatar Grand Prix", "Lusail International Circuit", "Qatar", 23, 86.0, 22.0, 0.9, 1.25, 0.15, 0.45),
+    Circuit("abu_dhabi", "Abu Dhabi Grand Prix", "Yas Marina", "United Arab Emirates", 23, 88.5, 21.0, 0.95, 1.05, 0.12, 0.4),
 )
 
 /** A team of the 2026 grid: its colour (ARGB) and its race pace against the field, in seconds. */
@@ -231,7 +231,7 @@ class RaceSetup(
             // The player's car has front-running race pace but qualified in the midfield, so the
             // race is won or lost on strategy.
             val playerSlot = 6 + rng.nextInt(7)
-            val playerPace = ais.minOf { it.pace } + PlayerPaceGap
+            val playerPace = ais.map { it.pace }.sorted()[PlayerPaceRank - 1] + PlayerPaceGap
             val grid = ArrayList<Entrant>(20)
             var nextId = 1
             var aiIndex = 0
@@ -241,12 +241,12 @@ class RaceSetup(
                 } else {
                     val ai = ais[aiIndex++]
                     val traits = AiTraits(
-                        rainCall = 0.14 + rng.nextDouble() * 0.2,
-                        wetCall = 0.62 + rng.nextDouble() * 0.18,
-                        dryCall = 0.06 + rng.nextDouble() * 0.1,
-                        safetyCarCall = rng.nextDouble() < 0.6,
-                        cliffCall = 0.98 + rng.nextDouble() * 0.16,
-                        stopBias = rng.nextInt(6) - 2,
+                        rainCall = 0.13 + rng.nextDouble() * 0.06,
+                        wetCall = 0.64 + rng.nextDouble() * 0.06,
+                        dryCall = 0.10 + rng.nextDouble() * 0.05,
+                        safetyCarCall = rng.nextDouble() < 0.9,
+                        cliffCall = 0.95 + rng.nextDouble() * 0.08,
+                        stopBias = rng.nextInt(3) - 1,
                         planSeed = rng.nextLong(),
                     )
                     grid += Entrant(nextId++, ai.driver.code, ai.driver.name, ai.driver.team.name, ai.driver.team.color, ai.pace, slot, traits)
@@ -268,7 +268,7 @@ class RaceSetup(
             val laps = circuit.laps
             val wet = DoubleArray(laps + 1)
             val rains = rng.nextDouble() < circuit.rainChance
-            val from = (laps * 0.25).roundToInt() + rng.nextInt(max(1, (laps * 0.4).roundToInt()))
+            val from = (laps * 0.2).roundToInt() + rng.nextInt(max(1, (laps * 0.6).roundToInt()))
             val length = 4 + rng.nextInt(max(1, (laps * 0.45).roundToInt()))
             val peak = 0.35 + rng.nextDouble() * 0.6
             val build = 0.12 + rng.nextDouble() * 0.1
@@ -297,7 +297,8 @@ class RaceSetup(
                 roll < p -> 1
                 else -> 0
             }
-            val first = 3 + rng.nextInt(max(1, laps - 9))
+            // Anywhere from lap 3 to four laps from the flag: a late one rewards a bold stop.
+            val first = 3 + rng.nextInt(max(1, laps - 6))
             val firstLength = 2 + rng.nextInt(3)
             val secondGap = 5 + rng.nextInt(5)
             val secondLength = 2 + rng.nextInt(2)
@@ -310,8 +311,14 @@ class RaceSetup(
             return periods
         }
 
-        /** The player's race pace against the fastest AI car, in seconds per lap. */
-        const val PlayerPaceGap = -0.20
+        /** The player's race pace against the AI car it is matched with, in seconds per lap: no edge. */
+        const val PlayerPaceGap = 0.0
+
+        /**
+         * The AI car whose race pace the player's car matches, by rank from the fastest: a
+         * front-running car, but not the fastest, so the race is won only by strategy.
+         */
+        const val PlayerPaceRank = 3
 
         /** The player's car in the timing tower. */
         const val PlayerCode = "YOU"

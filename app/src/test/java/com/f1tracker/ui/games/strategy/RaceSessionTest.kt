@@ -29,7 +29,7 @@ class RaceSessionTest {
         assertTrue(session.finished)
         assertTrue(session.view.finished)
         assertEquals(setup.laps, session.view.lap)
-        assertTrue(session.radio.isNotEmpty())
+        assertTrue(session.radio.call.text.isNotEmpty())
         val result = session.result()
         assertEquals(1, result.player.stops)
         assertTrue(result.scoreMillis in 600_000L..36_000_000L)

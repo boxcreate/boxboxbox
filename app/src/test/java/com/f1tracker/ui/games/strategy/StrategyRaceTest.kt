@@ -155,23 +155,63 @@ class StrategyRaceTest {
         assertTrue(race.player.time > before)
     }
 
-    @Test
-    fun `good strategy from the midfield can win`() {
-        val races = seeds(40, dry)
-        var wins = 0
-        var gainedTotal = 0
-        for (setup in races) {
-            var best = 21
-            for (start in Compound.Slicks) for (to in Compound.Slicks) {
-                if (to == start) continue
-                for (lap in 3..setup.laps - 3) best = minOf(best, race(setup, start, stopAt(lap, to)).player.position)
-            }
-            if (best == 1) wins++
-            gainedTotal += setup.playerSlot - best
+    /** A good player: reads the forecast, calls the weather on time, takes the safety car, stops by the tyres. */
+    private fun goodPlayer(setup: RaceSetup): RaceResult {
+        val rainAt = setup.weather.forecastLap
+        fun dryPick(race: StrategyRace, remaining: Int): Compound {
+            val me = race.player
+            val options = Compound.Slicks.filter { me.ruleMet || it !in me.usedDry }
+            return options.firstOrNull { race.tyreLife(it) * 0.97 >= remaining } ?: options.last()
         }
-        // Passing is hard, so a dry race without a safety car is won only by a well-timed stop.
-        assertTrue("best one stop won $wins of ${races.size}", wins >= races.size * 0.15)
-        assertTrue("best one stop gained ${gainedTotal.toDouble() / races.size} places on average", gainedTotal.toDouble() / races.size >= 4.0)
+        return race(setup, if (rainAt != null) Compound.Hard else Compound.Medium) { race ->
+            val me = race.player
+            val lap = race.runningLap
+            val remaining = race.laps - lap
+            val w = race.wetness
+            race.mode = PaceMode.Normal
+            val left = (1 - me.used) * race.tyreLife(me.compound)
+            when {
+                remaining <= 0 -> Unit
+                me.compound.dry && w >= 0.15 -> race.boxCall = if (w > 0.66) Compound.Wet else Compound.Intermediate
+                !me.compound.dry && w < 0.15 && !setup.weather.raining(lap + 1) -> race.boxCall = dryPick(race, remaining)
+                !me.compound.dry -> Unit
+                race.safetyCar?.startLap == lap && remaining >= 3 && (left < remaining || !me.ruleMet) &&
+                    race.tyreLife(dryPick(race, remaining)) * 1.05 >= remaining -> race.boxCall = dryPick(race, remaining)
+                rainAt != null && lap < rainAt && left >= rainAt - lap + 0.5 -> Unit
+                me.used >= 0.92 || (!me.ruleMet && remaining <= race.tyreLife(dryPick(race, remaining)) * 0.92 && me.used > 0.55) ||
+                    (me.ruleMet && left < remaining - 0.5 && me.used >= 0.85) -> race.boxCall = dryPick(race, remaining)
+                me.ruleMet && left >= remaining * 1.25 + 1 -> race.mode = PaceMode.Push
+            }
+        }
+    }
+
+    @Test
+    fun `a good race gains a few places but rarely wins`() {
+        val days = (0L until 400L).map { RaceSetup.forDay(LocalDate.of(2027, 1, 1).plusDays(it)) }
+        var wins = 0
+        var podiums = 0
+        var gained = 0
+        for (setup in days) {
+            val result = goodPlayer(setup)
+            if (result.player.position == 1) wins++
+            if (result.player.position <= 3) podiums++
+            gained += setup.playerSlot - result.player.position
+        }
+        val n = days.size.toDouble()
+        assertTrue("won ${wins / n}", wins / n < 0.10)
+        assertTrue("podium ${podiums / n}", podiums / n in 0.15..0.35)
+        assertTrue("gained ${gained / n}", gained / n in 1.5..4.0)
+    }
+
+    @Test
+    fun `a careless race loses places`() {
+        val days = (0L until 200L).map { RaceSetup.forDay(LocalDate.of(2027, 3, 1).plusDays(it)) }
+        // Softs, a stop a third of the way in for mediums, whatever the weather does.
+        val lost = days.sumOf { setup ->
+            val result = race(setup, Compound.Soft, stopAt((setup.laps * 0.35).toInt(), Compound.Medium))
+            result.player.position - setup.playerSlot
+        }
+        assertTrue("lost ${lost.toDouble() / days.size} places on average", lost.toDouble() / days.size >= 2.0)
     }
 
     @Test

@@ -22,6 +22,8 @@ internal data class TowerRow(
     val position: Int,
     /** Gap to the car ahead in seconds; null for the leader. */
     val interval: Double?,
+    /** Race time so far, in seconds. */
+    val time: Double,
     val compound: Compound,
     val age: Int,
     val stops: Int,
@@ -54,6 +56,10 @@ internal data class RaceView(
     val usedDry: Set<Compound>,
     val strip: List<StripLap>,
     val finished: Boolean,
+    /** The weather to come, in words: "Rain likely from lap 14", "Track drying". */
+    val forecast: String,
+    /** Laps in a row the player has been held up behind the car ahead. */
+    val heldLaps: Int,
 )
 
 /** A radio call with the lap it came on, keyed for animation. */
@@ -78,9 +84,9 @@ internal class RaceSession(val setup: RaceSetup, start: Compound) {
     var view: RaceView by mutableStateOf(snapshot(emptyMap()))
         private set
 
-    /** Newest first. */
-    var radio: List<RadioItem> by mutableStateOf(
-        listOf(RadioItem(radioKey++, 0, RadioCall("Pit wall", "Lights out. P${setup.playerSlot} on ${start.plural}. Have a good race.", RadioCall.Tone.Info, 0))),
+    /** The radio call on screen: the most important of the last laps. */
+    var radio: RadioItem by mutableStateOf(
+        RadioItem(radioKey++, 0, RadioCall("Pit wall", "Lights out. P${setup.playerSlot} on ${start.plural}. Have a good race.", RadioCall.Tone.Info, 0)),
     )
         private set
 
@@ -154,9 +160,13 @@ internal class RaceSession(val setup: RaceSetup, start: Compound) {
         boxCall = null
         lastChange = wasPosition - race.playerPosition
         view = snapshot(before, report.stopped.toSet())
-        val calls = report.radio.take(2).filterIndexed { index, call -> index == 0 || call.priority >= 80 }
-        if (calls.isNotEmpty()) {
-            radio = (calls.reversed().map { RadioItem(radioKey++, report.lap, it) }.reversed() + radio).take(4)
+        // One call at a time, the most important first: an urgent call stays up for two laps
+        // unless something as urgent replaces it.
+        val top = report.radio.firstOrNull()
+        if (top != null) {
+            val current = radio
+            val hold = current.call.priority >= UrgentRadio && report.lap - current.lap < 2 && top.priority < current.call.priority
+            if (!hold) radio = RadioItem(radioKey++, report.lap, top)
         }
         lapTick++
     }
@@ -171,6 +181,7 @@ internal class RaceSession(val setup: RaceSetup, start: Compound) {
                 player = car.isPlayer,
                 position = index + 1,
                 interval = if (index == 0) null else car.time - order[index - 1].time,
+                time = car.time,
                 compound = car.compound,
                 age = car.age,
                 stops = car.stops,
@@ -208,10 +219,30 @@ internal class RaceSession(val setup: RaceSetup, start: Compound) {
             usedDry = me.usedDry.toSet(),
             strip = strip,
             finished = race.finished,
+            forecast = forecastText(running),
+            heldLaps = me.heldLaps,
         )
     }
 
+    private fun forecastText(lap: Int): String {
+        val weather = setup.weather
+        val from = weather.rainFrom
+        val until = weather.rainUntil
+        return when {
+            from == null -> if (weather.rainRisk >= 20) "Dry, small chance of rain" else "Dry all race"
+            lap < from -> {
+                val shown = if (from - lap <= 3) from else weather.forecastLap ?: from
+                if (shown - lap <= 1) "Rain expected next lap" else "Rain likely from lap $shown"
+            }
+            until != null && lap <= until -> "Rain falling"
+            weather.wet(lap) > 0.02 -> "Rain stopped, track drying"
+            else -> "Track dry again"
+        }
+    }
+
     companion object {
+        /** Radio calls from this priority up are urgent: rain, the safety car, tyres going off, the pit window. */
+        const val UrgentRadio = 80
         const val NormalLap = 2.6f
         const val FastLap = 1.3f
         const val SafetyCarStretch = 1.35f
