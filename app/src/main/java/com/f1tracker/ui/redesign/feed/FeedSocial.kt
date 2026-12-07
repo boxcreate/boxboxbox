@@ -1,5 +1,6 @@
 package com.f1tracker.ui.redesign.feed
 
+import com.f1tracker.data.instagram.playsInApp
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -321,8 +322,8 @@ private fun ImageMedia(
 
 /**
  * Reel: the cover until the video's first frame is on screen, then the muted video. A tap opens
- * the reels player. A reel without a playable file, or one that failed, keeps its cover and opens
- * in Instagram instead.
+ * the reels player, which plays a reel without a video file through Instagram's embedded player.
+ * Only a reel that cannot play in the app at all opens in Instagram.
  */
 @Composable
 private fun ReelMedia(
@@ -341,7 +342,8 @@ private fun ReelMedia(
         if (url != null) reelPlayer.play(url, muted) else reelPlayer.stop()
     }
     val failed = key != null && reelPlayer.failedKey == key
-    val playable = url != null && !failed
+    val previews = url != null && !failed
+    val playable = previews || post.playsInApp()
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -353,7 +355,7 @@ private fun ReelMedia(
     ) {
         VideoLayer(
             cover = post.coverUrl(),
-            videoKey = key.takeIf { playable },
+            videoKey = key.takeIf { previews },
             active = active,
             reelPlayer = reelPlayer,
         )
@@ -364,7 +366,7 @@ private fun ReelMedia(
                 .align(Alignment.TopStart)
                 .padding(12.dp),
         )
-        if (playable) {
+        if (previews) {
             MuteButton(muted = muted, onClick = onToggleMute, modifier = Modifier.align(Alignment.BottomEnd))
         }
     }
@@ -392,7 +394,7 @@ private fun CarouselMedia(
         if (!active) return@LaunchedEffect
         if (currentVideo != null) reelPlayer.play(currentVideo, muted) else reelPlayer.stop()
     }
-    val opensReels = post.playableVideoUrl() != null
+    val opensReels = post.playsInApp()
     Box(Modifier.fillMaxSize()) {
         HorizontalPager(
             state = pagerState,

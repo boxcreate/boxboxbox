@@ -1,5 +1,18 @@
 package com.f1tracker.ui.screens
 
+import com.f1tracker.data.instagram.needsEmbed
+import com.f1tracker.data.instagram.embedUrl
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.detectTapGestures
+import android.webkit.WebViewClient
+import android.webkit.WebView
+import android.webkit.WebResourceRequest
+import android.webkit.WebResourceError
+import android.view.View
+import android.view.MotionEvent
+import android.os.SystemClock
+import android.annotation.SuppressLint
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -254,7 +267,10 @@ private fun ReelPage(
         Unit
     }
     val items = post.children?.data.orEmpty()
-    val carouselPager = if (post.isCarouselPost() && items.isNotEmpty()) rememberPagerState { items.size } else null
+    // Instagram withholds the video file of many reels; those play through its embedded player,
+    // which shows the account, caption and actions itself.
+    val embed = post.needsEmbed()
+    val carouselPager = if (!embed && post.isCarouselPost() && items.isNotEmpty()) rememberPagerState { items.size } else null
     val showsSoundControl = if (carouselPager != null) {
         items.getOrNull(carouselPager.settledPage)?.let { it.isVideo() && !it.media_url.isNullOrBlank() } == true
     } else {
@@ -266,103 +282,258 @@ private fun ReelPage(
             .fillMaxSize()
             .background(colors.ground),
     ) {
-        if (carouselPager != null) {
-            HorizontalPager(
-                state = carouselPager,
-                key = { items[it].id },
-                modifier = Modifier.fillMaxSize(),
-            ) { slide ->
-                CarouselSlide(
-                    item = items[slide],
-                    active = active && slide == carouselPager.settledPage,
+        if (embed) {
+            ReelEmbed(post = post, active = active, reelPlayer = reelPlayer, onOpenInInstagram = openInInstagram)
+        } else {
+            if (carouselPager != null) {
+                HorizontalPager(
+                    state = carouselPager,
+                    key = { items[it].id },
+                    modifier = Modifier.fillMaxSize(),
+                ) { slide ->
+                    CarouselSlide(
+                        item = items[slide],
+                        active = active && slide == carouselPager.settledPage,
+                        reelPlayer = reelPlayer,
+                        muted = muted,
+                        onOpenInInstagram = openInInstagram,
+                    )
+                }
+            } else {
+                ReelVideo(
+                    cover = post.coverUrl(),
+                    url = post.playableVideoUrl(),
+                    active = active,
                     reelPlayer = reelPlayer,
                     muted = muted,
                     onOpenInInstagram = openInInstagram,
                 )
             }
-        } else {
-            ReelVideo(
-                cover = post.coverUrl(),
-                url = post.playableVideoUrl(),
-                active = active,
-                reelPlayer = reelPlayer,
-                muted = muted,
-                onOpenInInstagram = openInInstagram,
-            )
-        }
 
-        Box(
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .fillMaxWidth()
-                .fillMaxHeight(0.38f)
-                .background(
-                    Brush.verticalGradient(
-                        listOf(Color.Transparent, colors.ground.copy(alpha = 0.55f), colors.ground.copy(alpha = 0.92f)),
-                    ),
-                ),
-        )
-
-        if (carouselPager != null && items.size > 1) {
-            SlideDots(
-                count = items.size,
-                selected = carouselPager.currentPage,
+            Box(
                 modifier = Modifier
-                    .align(Alignment.TopCenter)
-                    .padding(top = 16.dp)
-                    .semantics { contentDescription = "Slide ${carouselPager.currentPage + 1} of ${items.size}" },
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .fillMaxHeight(0.38f)
+                    .background(
+                        Brush.verticalGradient(
+                            listOf(Color.Transparent, colors.ground.copy(alpha = 0.55f), colors.ground.copy(alpha = 0.92f)),
+                        ),
+                    ),
             )
-        }
 
-        ReelDetails(
-            post = post,
-            modifier = Modifier
-                .align(Alignment.BottomStart)
-                .padding(start = 16.dp, end = 76.dp, bottom = 20.dp),
-        )
+            if (carouselPager != null && items.size > 1) {
+                SlideDots(
+                    count = items.size,
+                    selected = carouselPager.currentPage,
+                    modifier = Modifier
+                        .align(Alignment.TopCenter)
+                        .padding(top = 16.dp)
+                        .semantics { contentDescription = "Slide ${carouselPager.currentPage + 1} of ${items.size}" },
+                )
+            }
 
-        Column(
-            modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .padding(end = 16.dp, bottom = 20.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            val actionBackground = colors.ground.copy(alpha = 0.55f)
-            if (showsSoundControl) {
+            ReelDetails(
+                post = post,
+                modifier = Modifier
+                    .align(Alignment.BottomStart)
+                    .padding(start = 16.dp, end = 76.dp, bottom = 20.dp),
+            )
+
+            Column(
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(end = 16.dp, bottom = 20.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                val actionBackground = colors.ground.copy(alpha = 0.55f)
+                if (showsSoundControl) {
+                    SquareIconButton(
+                        icon = if (muted) Icons.Filled.VolumeOff else Icons.Filled.VolumeUp,
+                        contentDescription = if (muted) "Turn sound on" else "Turn sound off",
+                        onClick = onToggleMute,
+                        size = 48.dp,
+                        iconSize = 20.dp,
+                        background = actionBackground,
+                    )
+                }
                 SquareIconButton(
-                    icon = if (muted) Icons.Filled.VolumeOff else Icons.Filled.VolumeUp,
-                    contentDescription = if (muted) "Turn sound on" else "Turn sound off",
-                    onClick = onToggleMute,
+                    icon = BoxIcons.Share,
+                    contentDescription = "Share reel",
+                    onClick = {
+                        val send = Intent(Intent.ACTION_SEND).apply {
+                            type = "text/plain"
+                            putExtra(Intent.EXTRA_TEXT, post.permalink)
+                        }
+                        runCatching { context.startActivity(Intent.createChooser(send, null)) }
+                    },
                     size = 48.dp,
                     iconSize = 20.dp,
                     background = actionBackground,
                 )
+                SquareIconButton(
+                    icon = Icons.Filled.OpenInNew,
+                    contentDescription = "Open in Instagram",
+                    onClick = openInInstagram,
+                    size = 48.dp,
+                    iconSize = 19.dp,
+                    background = actionBackground,
+                )
             }
-            SquareIconButton(
-                icon = BoxIcons.Share,
-                contentDescription = "Share reel",
-                onClick = {
-                    val send = Intent(Intent.ACTION_SEND).apply {
-                        type = "text/plain"
-                        putExtra(Intent.EXTRA_TEXT, post.permalink)
-                    }
-                    runCatching { context.startActivity(Intent.createChooser(send, null)) }
-                },
-                size = 48.dp,
-                iconSize = 20.dp,
-                background = actionBackground,
+        }
+    }
+}
+
+/**
+ * A reel whose video file Instagram withholds, played through Instagram's embedded player. Only the
+ * reel on screen loads the player; the others show their cover. The player is scaled to fit the
+ * screen and centred. A transparent layer above it leaves vertical swipes to the reels pager and
+ * passes taps to the player; links in the player open Instagram.
+ */
+@SuppressLint("SetJavaScriptEnabled")
+@Composable
+private fun ReelEmbed(
+    post: InstagramPost,
+    active: Boolean,
+    reelPlayer: ReelPlayer,
+    onOpenInInstagram: () -> Unit,
+) {
+    val colors = BoxTheme.colors
+    LaunchedEffect(active) { if (active) reelPlayer.stop() }
+    val embedUrl = post.embedUrl()
+    if (!active || embedUrl == null) {
+        MediaImage(
+            model = post.coverUrl(),
+            contentScale = ContentScale.Fit,
+            background = colors.ground,
+            modifier = Modifier.fillMaxSize(),
+        )
+        return
+    }
+    val context = LocalContext.current
+    var ready by remember(embedUrl) { mutableStateOf(false) }
+    var failed by remember(embedUrl) { mutableStateOf(false) }
+    val webView = remember(embedUrl) {
+        WebView(context).apply {
+            setBackgroundColor(android.graphics.Color.BLACK)
+            isVerticalScrollBarEnabled = false
+            isHorizontalScrollBarEnabled = false
+            overScrollMode = View.OVER_SCROLL_NEVER
+            settings.javaScriptEnabled = true
+            settings.domStorageEnabled = true
+            settings.mediaPlaybackRequiresUserGesture = false
+            webViewClient = object : WebViewClient() {
+                override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+                    if (!request.isForMainFrame) return false
+                    runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, request.url)) }
+                    return true
+                }
+
+                override fun onPageFinished(view: WebView, url: String) {
+                    view.fitEmbed()
+                    // The player lays itself out after the page loads; fit it again once it has.
+                    view.postDelayed({
+                        view.fitEmbed()
+                        ready = true
+                    }, EmbedSettleMs)
+                    view.postDelayed({ view.fitEmbed() }, EmbedSettleMs * 3)
+                }
+
+                override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
+                    if (request.isForMainFrame) failed = true
+                }
+            }
+            loadUrl(embedUrl)
+        }
+    }
+    DisposableEffect(webView) {
+        onDispose {
+            webView.stopLoading()
+            webView.destroy()
+        }
+    }
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(colors.ground),
+    ) {
+        AndroidView(factory = { webView }, modifier = Modifier.fillMaxSize())
+        Box(
+            Modifier
+                .matchParentSize()
+                .pointerInput(webView) { detectTapGestures(onTap = { webView.tapAt(it.x, it.y) }) },
+        )
+        if (!ready && !failed) {
+            MediaImage(
+                model = post.coverUrl(),
+                contentScale = ContentScale.Fit,
+                background = colors.ground,
+                modifier = Modifier.fillMaxSize(),
             )
-            SquareIconButton(
-                icon = Icons.Filled.OpenInNew,
-                contentDescription = "Open in Instagram",
-                onClick = openInInstagram,
-                size = 48.dp,
-                iconSize = 19.dp,
-                background = actionBackground,
+            CircularProgressIndicator(
+                color = colors.text,
+                strokeWidth = 2.5.dp,
+                modifier = Modifier
+                    .align(Alignment.Center)
+                    .size(36.dp),
+            )
+        }
+        if (failed) {
+            UnavailablePanel(
+                title = "This reel did not load",
+                message = "Check your connection and try again, or watch it on Instagram.",
+                primaryLabel = "Try again",
+                onPrimary = {
+                    failed = false
+                    ready = false
+                    webView.reload()
+                },
+                secondaryLabel = "Watch on Instagram",
+                onSecondary = onOpenInInstagram,
             )
         }
     }
+}
+
+/** Time the embedded player needs to lay itself out after its page loads. */
+private const val EmbedSettleMs = 700L
+
+/**
+ * Scales the embedded player so the whole of it fits the view, centres it vertically, and darkens
+ * the page around it to match the reels screen.
+ */
+private fun WebView.fitEmbed() {
+    val viewHeight = height / resources.displayMetrics.density
+    if (viewHeight <= 0f) return
+    evaluateJavascript(
+        """
+        (function() {
+          var b = document.body;
+          if (!b) return;
+          b.style.zoom = 1;
+          b.style.marginTop = '0px';
+          // Only the page around Instagram's card turns black; the card keeps its own colours.
+          document.documentElement.style.background = '#000';
+          var h = document.documentElement.scrollHeight;
+          var s = Math.min(1, $viewHeight / h);
+          b.style.zoom = s;
+          b.style.marginTop = Math.max(0, ($viewHeight - h * s) / 2 / s) + 'px';
+        })();
+        """.trimIndent(),
+        null,
+    )
+}
+
+/** Delivers a tap at ([x], [y]) to the web view, as if the finger had touched it there. */
+private fun WebView.tapAt(x: Float, y: Float) {
+    val down = SystemClock.uptimeMillis()
+    val press = MotionEvent.obtain(down, down, MotionEvent.ACTION_DOWN, x, y, 0)
+    val release = MotionEvent.obtain(down, down + 50, MotionEvent.ACTION_UP, x, y, 0)
+    dispatchTouchEvent(press)
+    dispatchTouchEvent(release)
+    press.recycle()
+    release.recycle()
 }
 
 /** One carousel slide: a video plays like a reel, an image fits the screen. */

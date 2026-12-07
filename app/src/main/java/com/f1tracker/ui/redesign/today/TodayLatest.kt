@@ -1,5 +1,6 @@
 package com.f1tracker.ui.redesign.today
 
+import com.f1tracker.data.instagram.playsInApp
 import androidx.compose.foundation.layout.Column
 import com.f1tracker.data.instagram.InstagramCuration
 import com.f1tracker.data.instagram.coverUrl
@@ -82,7 +83,7 @@ internal fun buildLatestBento(
     )
     val reels = ArrayDeque(
         InstagramCuration.curateReels(posts)
-            .filter { it.playableVideoUrl() != null && it.coverUrl() != null && it.captionTitle().isNotEmpty() }
+            .filter { it.playsInApp() && it.coverUrl() != null && it.captionTitle().isNotEmpty() }
             .distinctBy { it.id }
             .map { LatestItem.Reel(it) },
     )

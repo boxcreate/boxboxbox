@@ -88,14 +88,15 @@ object InstagramCuration {
     }
 
     /**
-     * Posts for the reels player. Reels that play in the app come first, newest first; video posts
-     * that only have a cover image follow, also newest first, so a reel opened from the feed can
-     * still be found and opened in Instagram. Image posts are left out.
+     * Posts for the reels player. Reels that play in the app, from their video file or through
+     * Instagram's embedded player, come first, newest first; video posts that can only be opened in
+     * Instagram follow, also newest first, so a reel opened from the feed can still be found. Image
+     * posts are left out.
      */
     fun curateReels(posts: List<InstagramPost>, now: Instant = Instant.now()): List<InstagramPost> {
         val candidates = dedupe(posts.mapNotNull { it.withUsableMedia(now) })
             .filter { it.isVideoPost() || it.playableVideoUrl() != null }
-        val (playable, coverOnly) = candidates.partition { it.playableVideoUrl() != null }
+        val (playable, coverOnly) = candidates.partition { it.playsInApp() }
         return spreadAuthors(newestFirst(playable)) +
             spreadAuthors(newestFirst(coverOnly.filter { it.coverUrl() != null }))
     }
@@ -200,6 +201,29 @@ fun InstagramPost.playableVideoUrl(): String? = when {
     isCarouselPost() -> children?.data?.firstOrNull { it.isVideo() && !it.media_url.isNullOrBlank() }?.media_url
     else -> null
 }
+
+/**
+ * Instagram's embedded player for the post. Since mid-2026 Instagram leaves the video file out of
+ * the feed for many reels; the embedded player still plays them.
+ */
+fun InstagramPost.embedUrl(): String? = shortcode()?.let { "https://www.instagram.com/p/$it/embed/" }
+
+/**
+ * True when a video post plays in the app: from its video file, or through Instagram's embedded
+ * player when the feed has no file for it.
+ */
+fun InstagramPost.playsInApp(): Boolean =
+    playableVideoUrl() != null || (embedUrl() != null && (isVideoPost() || hasVideoChild()))
+
+/** True when Instagram withholds the video file and the post plays through the embedded player. */
+fun InstagramPost.needsEmbed(): Boolean = when {
+    embedUrl() == null -> false
+    isVideoPost() -> playableVideoUrl() == null
+    isCarouselPost() -> children?.data.orEmpty().any { it.isVideo() && it.media_url.isNullOrBlank() }
+    else -> false
+}
+
+private fun InstagramPost.hasVideoChild(): Boolean = children?.data.orEmpty().any { it.isVideo() }
 
 /** Shortcode of the post from its permalink, such as "DRxyz123" for `/p/DRxyz123/`. */
 fun InstagramPost.shortcode(): String? {
