@@ -49,7 +49,7 @@ internal class LatestActions(
     val onOpenPodcast: (Podcast) -> Unit,
     val onPlayEpisode: (PodcastEpisode) -> Unit,
     val onPlayPause: () -> Unit,
-    val onOpenHotlap: () -> Unit,
+    val onOpenGame: (com.f1tracker.ui.games.Game) -> Unit,
 )
 
 /**
@@ -196,17 +196,17 @@ private fun LatestTile.toNewsTile(current: Boolean, playing: Boolean, actions: L
             onToggle = { if (current) actions.onPlayPause() else actions.onPlayEpisode(episode) },
         ),
     )
-    LatestTile.Hotlap -> NewsTile(
+    is LatestTile.GameTile -> NewsTile(
         key = key,
-        image = R.drawable.game_hotlap,
-        title = "Hotlap",
-        source = "Mini game",
-        details = listOf("Set a lap time"),
-        clickLabel = "Play Hotlap",
-        onClick = actions.onOpenHotlap,
+        image = game.artwork,
+        title = game.title,
+        source = game.tagline,
+        details = emptyList(),
+        clickLabel = "Play ${game.title}",
+        onClick = { actions.onOpenGame(game) },
         badge = "Game",
         badgeIcon = BoxIcons.Play,
-        imageAlignment = BiasAlignment(-0.2f, 0.2f),
+        imageAlignment = game.artAlignment,
     )
 }
 

@@ -1,5 +1,6 @@
 package com.f1tracker.ui.redesign.feed
 
+import com.f1tracker.data.instagram.playsInApp
 import com.f1tracker.data.instagram.InstagramCuration
 import com.f1tracker.data.instagram.coverUrl
 import com.f1tracker.data.instagram.isVideoPost
@@ -42,9 +43,9 @@ internal sealed interface LatestTile {
         override val key: String get() = "episode-${episode.audioUrl}"
     }
 
-    /** Entry point to the Hotlap mini game. */
-    object Hotlap : LatestTile {
-        override val key: String get() = "hotlap"
+    /** A game; one is featured in the first block, where it shows without scrolling. */
+    data class GameTile(val game: com.f1tracker.ui.games.Game) : LatestTile {
+        override val key: String get() = "game-${game.key}"
     }
 }
 
@@ -87,7 +88,8 @@ private const val MaxLatestBlocks = 6
  * Interleaves the newest videos, Instagram posts and reels, news and podcast episodes into rows.
  * Each block is a video hero, then a strip of tiles swiped sideways (the news bento of Home, at
  * Home's sizes): a post or reel as a large tile beside a story and a reel, then a podcast episode as
- * a large tile beside two stories (the Hotlap game in place of the second story in the first block).
+ * a large tile beside two stories. In the first block the story beside the post is replaced by the
+ * day's featured game, so a game shows without scrolling.
  * A block left with a single tile shows it as a hero, so no strip is a lone tile.
  *
  * [posts] arrive curated and newest first. Reel tiles take only reels that play in the app, since
@@ -107,7 +109,7 @@ internal fun buildLatestRows(
     val uniquePosts = posts.distinctBy { it.id }
     val postQueue = ArrayDeque(uniquePosts.filter { !it.isVideo() && it.previewImageUrl() != null }.take(MaxLatestBlocks))
     val reelQueue = ArrayDeque(
-        uniquePosts.filter { it.isVideo() && it.playableVideoUrl() != null && it.previewImageUrl() != null }.take(MaxLatestBlocks * 2),
+        uniquePosts.filter { it.isVideo() && it.playsInApp() && it.previewImageUrl() != null }.take(MaxLatestBlocks * 2),
     )
     val newsQueue = ArrayDeque(
         news.distinctBy { it.feedKey() }
@@ -139,7 +141,12 @@ internal fun buildLatestRows(
         }
     }
 
-    var hotlapPlaced = false
+    // The first block always gives its top-right tile, which shows without scrolling, to a game; a
+    // different game is featured each day.
+    val featuredGame = com.f1tracker.ui.games.Game.entries.let { games ->
+        games[java.time.LocalDate.now().dayOfYear % games.size]
+    }
+    var gamePlaced = false
     for (block in 0 until MaxLatestBlocks) {
         videoQueue.removeFirstOrNull()?.let { rows += LatestRow.Hero(LatestTile.Video(it)) }
 
@@ -147,14 +154,14 @@ internal fun buildLatestRows(
             ?: reelQueue.removeFirstOrNull()?.let { LatestTile.Reel(it) }
         val first = listOfNotNull(
             social ?: nextStory(),
-            nextStory(),
+            if (!gamePlaced) LatestTile.GameTile(featuredGame).also { gamePlaced = true } else nextStory(),
             reelQueue.removeFirstOrNull()?.let { LatestTile.Reel(it) } ?: nextStory(),
         )
 
         val second = listOfNotNull(
             episodeQueue.removeFirstOrNull() ?: nextStory(),
             nextStory(),
-            if (!hotlapPlaced) LatestTile.Hotlap.also { hotlapPlaced = true } else nextStory(),
+            nextStory(),
         )
         addStrip(first, second)
 

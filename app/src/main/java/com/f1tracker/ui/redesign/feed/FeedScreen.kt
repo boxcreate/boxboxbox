@@ -1,5 +1,6 @@
 package com.f1tracker.ui.redesign.feed
 
+import com.f1tracker.data.instagram.playsInApp
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.animation.AnimatedVisibility
@@ -36,6 +37,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalContext
+import com.f1tracker.ui.games.openGame
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -61,8 +63,8 @@ import kotlin.math.abs
  * own scroll position, so switching tabs never changes the height of the screen.
  *
  * A new [refreshTrigger] from the navigation bar scrolls the current list to the top and refreshes
- * it. While the Hotlap game runs full screen the tabs hide and [onImmersiveChange] reports true so
- * the shell can hide its chrome.
+ * it. [onImmersiveChange] reports true while a page asks the shell to hide its chrome; games open
+ * full screen in their own activity.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -196,11 +198,12 @@ fun FeedScreen(
         runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(permalink))) }
     }
 
-    // Reels that play in the app open the reels player; reels whose video Instagram withholds open
-    // in Instagram; image and carousel posts are shown in place on the Social page.
+    // Reels open the reels player, which plays a withheld video through Instagram's embedded player;
+    // a reel without a shortcode opens in Instagram; image and carousel posts are shown in place on
+    // the Social page.
     val openPost: (InstagramPost) -> Unit = { post ->
         when {
-            post.isVideo() && post.playableVideoUrl() != null -> onOpenReels(post.permalink)
+            post.isVideo() && post.playsInApp() -> onOpenReels(post.permalink)
             post.isVideo() -> openInInstagram(post.permalink)
             else -> {
                 val index = instagramPosts.indexOfFirst { it.permalink == post.permalink }
@@ -246,13 +249,11 @@ fun FeedScreen(
             onOpenPodcast = onOpenPodcast,
             onPlayEpisode = onPlayEpisode,
             onPlayPause = onPlayPause,
-            onOpenHotlap = { onSelectFilter(FeedFilter.Games) },
+            onOpenGame = { game -> context.openGame(game) },
         )
     }
 
     val bottomPadding = contentPadding.calculateBottomPadding()
-    val legacyMichroma = remember { FontFamily(Font(R.font.michroma, FontWeight.Normal)) }
-    val legacyBrigends = remember { FontFamily(Font(R.font.brigends_expanded, FontWeight.Normal)) }
 
     Box(modifier = modifier.fillMaxSize()) {
         Column(modifier = Modifier.fillMaxSize()) {
@@ -333,12 +334,7 @@ fun FeedScreen(
                         onRetry = { multimediaViewModel.loadPodcasts() },
                         bottomPadding = bottomPadding,
                     )
-                    FeedFilter.Games -> GamesPage(
-                        michromaFont = legacyMichroma,
-                        brigendsFont = legacyBrigends,
-                        onFullScreenToggle = { gameFullScreen = it },
-                        bottomPadding = bottomPadding,
-                    )
+                    FeedFilter.Games -> GamesPage(bottomPadding = bottomPadding)
                 }
             }
             // Cards scrolling up dissolve under the tabs instead of being cut at a hard edge.

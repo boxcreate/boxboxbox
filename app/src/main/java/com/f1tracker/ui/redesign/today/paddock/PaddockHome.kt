@@ -1,5 +1,11 @@
 package com.f1tracker.ui.redesign.today.paddock
 
+import androidx.compose.foundation.layout.width
+import com.f1tracker.ui.design.paddock.CardCarousel
+import com.f1tracker.ui.games.openGame
+import com.f1tracker.ui.games.GameCard
+import com.f1tracker.ui.games.Game
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.fadeIn
@@ -42,7 +48,7 @@ import com.f1tracker.ui.design.paddock.*
  * flag, the champion after the season) runs under the header, with the top three as a card under
  * the photo whenever there is a ranking. Below, every block is a card that grows out of its photo:
  * the weekend's sessions swiped sideways, the championship leaders with their standings, Latest,
- * the last race's podium, team radio and Fantasy.
+ * the last race's podium, team radio, the games and Fantasy.
  */
 @Composable
 internal fun PaddockHome(content: HomeContent, actions: HomeActions, contentPadding: PaddingValues) {
@@ -174,6 +180,7 @@ private fun LazyListScope.weekend(race: TodayRace, content: HomeContent, actions
     latest(content, actions)
     lastRace(content, actions)
     radio(content, actions)
+    games()
     fantasy(content, actions)
 }
 
@@ -310,6 +317,17 @@ private fun LazyListScope.radio(content: HomeContent, actions: HomeActions) {
     }
 }
 
+/** The games, as a swipe of identical cards with the leaderboard leader of each, below team radio. */
+private fun LazyListScope.games() {
+    block("games-header") { CardSectionHeader(title = "Games") }
+    block("games") {
+        val context = LocalContext.current
+        CardCarousel(items = Game.entries, key = { it.key }) { game, width ->
+            GameCard(game = game, onPlay = { context.openGame(game) }, modifier = Modifier.width(width))
+        }
+    }
+}
+
 private fun LazyListScope.fantasy(content: HomeContent, actions: HomeActions) {
     val state = content.fantasy
     if (state is LoadState.Empty) return
@@ -424,4 +442,5 @@ private fun LazyListScope.offSeason(mode: TodayMode.OffSeason, content: HomeCont
     latest(content, actions)
     lastRace(content, actions)
     radio(content, actions)
+    games()
 }
