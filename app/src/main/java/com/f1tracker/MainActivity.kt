@@ -222,6 +222,12 @@ class MainActivity : ComponentActivity() {
             intentData.value = "" to "home"
             return
         }
+        // A game key in `open_game` opens that game over the app (from notifications and for testing).
+        com.f1tracker.ui.games.Game.fromKey(intent?.getStringExtra("open_game"))?.let { game ->
+            intent?.removeExtra("open_game")
+            startActivity(android.content.Intent(this, com.f1tracker.ui.games.GamesActivity::class.java).putExtra(com.f1tracker.ui.games.GamesActivity.EXTRA_GAME, game.key))
+            return
+        }
         val url = intent?.getStringExtra("url")
         val targetTab = intent?.getStringExtra("target_tab")
         if (!url.isNullOrEmpty()) {
