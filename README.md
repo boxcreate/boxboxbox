@@ -19,32 +19,12 @@
 
 ## Screens
 
-<table>
-  <tr>
-    <th width="25%">Home, race day</th>
-    <th width="25%">Home, season end</th>
-    <th width="25%">Calendar</th>
-    <th width="25%">Race</th>
-  </tr>
-  <tr>
-    <td width="25%"><img src="screenshots/home-live.jpg" width="100%" alt="Home during a race: the leader, lap count and top three"></td>
-    <td width="25%"><img src="screenshots/home.jpg" width="100%" alt="Home after the final race: the world champion and the final top three"></td>
-    <td width="25%"><img src="screenshots/calendar.jpg" width="100%" alt="Calendar with the podium of each finished round"></td>
-    <td width="25%"><img src="screenshots/race.jpg" width="100%" alt="Race page with the winner, circuit facts and podium"></td>
-  </tr>
-  <tr>
-    <th width="25%">Classification</th>
-    <th width="25%">Standings</th>
-    <th width="25%">Live</th>
-    <th width="25%">Feed</th>
-  </tr>
-  <tr>
-    <td width="25%"><img src="screenshots/race-results.jpg" width="100%" alt="Race classification with gaps and places gained"></td>
-    <td width="25%"><img src="screenshots/standings.jpg" width="100%" alt="Drivers' championship standings"></td>
-    <td width="25%"><img src="screenshots/live.jpg" width="100%" alt="Live page after the chequered flag"></td>
-    <td width="25%"><img src="screenshots/feed.jpg" width="100%" alt="Feed of videos, news and social posts"></td>
-  </tr>
-</table>
+<p align="center">
+  <img src="screenshots/screens-1.png" width="100%" alt="Home on race day with the leader and top three, Home at season end with the world champion, the calendar with each round's podium, and a race page">
+</p>
+<p align="center">
+  <img src="screenshots/screens-2.png" width="100%" alt="Race classification with gaps and places gained, drivers' standings, the Live page after the chequered flag, and the feed">
+</p>
 
 ## Features
 
