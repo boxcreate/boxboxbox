@@ -121,6 +121,8 @@ data class RaceWithSprint(
 data class SprintResult(
     @SerializedName("number") val number: String,
     @SerializedName("position") val position: String,
+    /** Classification text: the position, or a status letter such as "R" (retired) or "W" (did not start). */
+    @SerializedName("positionText") val positionText: String?,
     @SerializedName("points") val points: String,
     @SerializedName("Driver") val driver: Driver,
     @SerializedName("Constructor") val constructor: Constructor,
@@ -225,7 +227,9 @@ data class NewsArticle(
     @SerializedName("description") val description: String,
     @SerializedName("published") val published: String,
     @SerializedName("images") val images: List<NewsImage>?,
-    @SerializedName("links") val links: NewsLinks?
+    @SerializedName("links") val links: NewsLinks?,
+    /** Display name of the publisher, for example "Formula 1" or "Motorsport.com". */
+    @SerializedName("source") val source: String? = null
 )
 
 data class NewsImage(

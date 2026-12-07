@@ -80,7 +80,7 @@ object F1DataProvider {
         return team?.color
     }
     
-    // ===== NEW CENTRALIZED METHODS =====
+    // ===== CENTRALIZED METHODS =====
     
     /**
      * Get driver by racing number (e.g., "1" for Verstappen, "44" for Hamilton)

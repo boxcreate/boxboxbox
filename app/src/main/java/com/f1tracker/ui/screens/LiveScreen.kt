@@ -98,7 +98,7 @@ fun LiveScreen(
         val filter = IntentFilter(Intent.ACTION_PACKAGE_ADDED).apply {
             addDataScheme("package")
         }
-        // Use RECEIVER_EXPORTED if running on Tiramisu+ for standard system broadcasts (not strictly required for PACKAGE_ADDED, but good practice if lint complains, though we can just use registerReceiver for now since it's a system broadcast and exempt)
+        // PACKAGE_ADDED is a protected system broadcast, so no export flag is needed
         context.registerReceiver(receiver, filter)
         
         onDispose {
@@ -139,8 +139,8 @@ fun LiveScreen(
         }
     }
     
-    // Connection is now managed at MainActivity level - persists across navigation
-    // Just observe connection state here
+    // Connection is managed at MainActivity level and persists across navigation
+    // Observe connection state here
     val shouldConnect = remember(raceWeekendState) {
         when (val state = raceWeekendState) {
             is com.f1tracker.data.models.RaceWeekendState.Active -> {
@@ -722,147 +722,6 @@ private fun LeaderboardDriverRow(
     }
 }
 
-// Session-specific column header (legacy full-timing layout kept for reference)
-@Composable
-private fun SessionHeader(
-    sessionType: SessionType,
-    michromaFont: FontFamily
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(Color.Black)
-            .padding(horizontal = 8.dp, vertical = 6.dp),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        // Position column
-        Text(
-            text = "P",
-            fontFamily = michromaFont,
-            fontSize = 9.sp,
-            color = Color.White.copy(alpha = 0.6f),
-            modifier = Modifier.width(if (sessionType == SessionType.RACE || sessionType == SessionType.SPRINT) 48.dp else 24.dp),
-            fontWeight = FontWeight.Bold,
-            maxLines = 1
-        )
-        
-        // Driver column
-        Text(
-            text = "DVR",
-            fontFamily = michromaFont,
-            fontSize = 9.sp,
-            color = Color.White.copy(alpha = 0.6f),
-            modifier = Modifier.width(50.dp),
-            fontWeight = FontWeight.Bold,
-            maxLines = 1
-        )
-        
-        when (sessionType) {
-            SessionType.RACE, SessionType.SPRINT -> {
-                // Tyre
-                Text(
-                    text = "TYR",
-                    fontFamily = michromaFont,
-                    fontSize = 9.sp,
-                    color = Color.White.copy(alpha = 0.6f),
-                    modifier = Modifier.width(36.dp),
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 1
-                )
-                
-                // Pits
-                Text(
-                    text = "PIT",
-                    fontFamily = michromaFont,
-                    fontSize = 9.sp,
-                    color = Color.White.copy(alpha = 0.6f),
-                    modifier = Modifier.width(24.dp),
-                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 1
-                )
-                
-                // Sectors
-                Text(
-                    text = "SEC",
-                    fontFamily = michromaFont,
-                    fontSize = 9.sp,
-                    color = Color.White.copy(alpha = 0.6f),
-                    modifier = Modifier.width(42.dp),
-                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 1
-                )
-                
-                // Interval/Gap
-                Text(
-                    text = "GAP",
-                    fontFamily = michromaFont,
-                    fontSize = 9.sp,
-                    color = Color.White.copy(alpha = 0.6f),
-                    modifier = Modifier.weight(1f),
-                    textAlign = androidx.compose.ui.text.style.TextAlign.End,
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 1
-                )
-            }
-            SessionType.QUALIFYING, SessionType.SPRINT_QUALIFYING -> {
-                // Qualifying: P | DVR | LIVE SECTORS | BEST | GAP
-                Text(
-                    text = "LIVE",
-                    fontFamily = michromaFont,
-                    fontSize = 9.sp,
-                    color = Color.White.copy(alpha = 0.6f),
-                    modifier = Modifier.weight(1f),
-                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                    fontWeight = FontWeight.Bold
-                )
-                Text(
-                    text = "BEST",
-                    fontFamily = michromaFont,
-                    fontSize = 9.sp,
-                    color = Color.White.copy(alpha = 0.6f),
-                    modifier = Modifier.width(72.dp),
-                    textAlign = androidx.compose.ui.text.style.TextAlign.End,
-                    fontWeight = FontWeight.Bold
-                )
-                Text(
-                    text = "GAP",
-                    fontFamily = michromaFont,
-                    fontSize = 9.sp,
-                    color = Color.White.copy(alpha = 0.6f),
-                    modifier = Modifier.width(56.dp),
-                    textAlign = androidx.compose.ui.text.style.TextAlign.End,
-                    fontWeight = FontWeight.Bold
-                )
-            }
-             SessionType.PRACTICE -> {
-                // Best Lap
-                Text(
-                    text = "BEST",
-                    fontFamily = michromaFont,
-                    fontSize = 9.sp,
-                    color = Color.White.copy(alpha = 0.6f),
-                    modifier = Modifier.weight(1f),
-                    textAlign = androidx.compose.ui.text.style.TextAlign.End,
-                    fontWeight = FontWeight.Bold
-                )
-                // Gap
-                Text(
-                    text = "GAP",
-                    fontFamily = michromaFont,
-                    fontSize = 9.sp,
-                    color = Color.White.copy(alpha = 0.6f),
-                    modifier = Modifier.width(48.dp),
-                    textAlign = androidx.compose.ui.text.style.TextAlign.End,
-                    fontWeight = FontWeight.Bold
-                )
-            }
-        }
-    }
-}
-
 // Get tyre color based on compound
 private fun getTyreColor(compound: String?): Color {
     return when (compound?.uppercase()) {
@@ -1173,7 +1032,7 @@ private fun KnockoutZoneSeparator(
     }
 }
 
-// QUALIFYING / SPRINT QUALIFYING Driver Row - Two-Line Premium Card
+// QUALIFYING / SPRINT QUALIFYING Driver Row - Two-Line Card
 @Composable
 private fun QualiDriverRow(
     driver: LiveDriver,
@@ -2038,7 +1897,7 @@ private fun NoSessionActiveScreen(
                             )
                         }
                         
-                        // Premium Divider
+                        // Divider
                         Box(
                             modifier = Modifier
                                 .width(60.dp)
@@ -2228,14 +2087,14 @@ private fun parseSessionDateTime(sessionInfo: com.f1tracker.data.models.SessionI
         val timeStr = sessionInfo.time
         val dateTimeStr = "${dateStr}T${timeStr}"
         
-        // Parse as UTC (Zulu time) and convert to IST
+        // Parse as UTC (Zulu time) and convert to the device time zone
         val instant = if (timeStr.endsWith("Z")) {
             java.time.Instant.parse(dateTimeStr)
         } else {
             java.time.Instant.parse("${dateTimeStr}Z")
         }
         
-        // Convert to Asia/Kolkata (IST)
+        // Convert to the device time zone
         instant.atZone(java.time.ZoneId.systemDefault()).toLocalDateTime()
     } catch (e: Exception) {
         java.time.LocalDateTime.now(java.time.ZoneId.systemDefault())

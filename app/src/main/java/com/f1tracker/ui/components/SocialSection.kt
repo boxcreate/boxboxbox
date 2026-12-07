@@ -43,14 +43,14 @@ fun SocialSection(
     val brigendsFont = FontFamily(Font(R.font.brigends_expanded, FontWeight.Normal))
     
     // Auto-play state: Always try to play the first item (Index 0)
-    // We bind currentlyPlayingIndex to 0. 
+    // currentlyPlayingIndex is bound to 0.
     val currentlyPlayingIndex = remember { mutableStateOf<Int?>(0) }
     val isMuted = remember { mutableStateOf(true) }
 
     Column(
         modifier = Modifier.fillMaxWidth()
     ) {
-        // Section header with navigation arrow (Replicated from NewsSection)
+        // Section header with navigation arrow (same layout as NewsSection)
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -85,7 +85,7 @@ fun SocialSection(
                         post = post,
                         index = index, // 0, 1, 2
                         michromaFont = michromaFont,
-                        onOpenInInstagram = { /* Optional: maybe deep link? or just use onSocialClick */ },
+                        onOpenInInstagram = { /* No action */ },
                         onNavigateToReels = { onSocialClick(post.permalink) },
                         currentlyPlayingIndex = currentlyPlayingIndex,
                         isMuted = isMuted.value,
@@ -95,7 +95,7 @@ fun SocialSection(
                 }
             }
             
-            // View More Card (Replicated behavior)
+            // View More Card
             item {
                 SocialViewMoreCard(onClick = onViewMoreClick, michromaFont = michromaFont)
             }

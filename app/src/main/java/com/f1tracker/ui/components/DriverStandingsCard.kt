@@ -185,7 +185,7 @@ private fun DriverStandingColumn(
                     modifier = Modifier
                         .fillMaxWidth()
                         .scale(2f) // 2x zoom maintained
-                        .offset(y = 40.dp), // Adjusted down slightly to avoid hair clipping
+                        .offset(y = 40.dp), // Offset down to avoid hair clipping
                     contentScale = ContentScale.FillWidth,
                     alignment = Alignment.TopCenter // Top edge aligned, no top clipping
                 )
@@ -212,7 +212,7 @@ private fun DriverStandingColumn(
                 ),
                 modifier = Modifier
                     .align(Alignment.BottomStart)
-                    .padding(start = 12.dp, bottom = 42.dp) // Shifted down slightly
+                    .padding(start = 12.dp, bottom = 42.dp)
             )
             
             // Bottom strip: Driver code and team abbreviation only

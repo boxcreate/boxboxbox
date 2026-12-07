@@ -204,8 +204,8 @@ private fun DriverColumn(
                     contentDescription = result.driver.familyName,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .scale(2.2f) // Increased scale
-                        .offset(y = 40.dp), // Adjusted offset
+                        .scale(2.2f)
+                        .offset(y = 40.dp),
                     contentScale = ContentScale.FillWidth,
                     alignment = Alignment.TopCenter // Top edge aligned, no top clipping
                 )
@@ -230,7 +230,7 @@ private fun DriverColumn(
                 },
                     modifier = Modifier
                     .align(Alignment.BottomStart)
-                    .padding(start = 12.dp, bottom = 42.dp) // Shifted down slightly
+                    .padding(start = 12.dp, bottom = 42.dp)
             )
             
             // Bottom strip: Driver code, team logo, and team abbreviation
@@ -348,7 +348,7 @@ private fun DriverCard(
                 )
             }
             
-            // Driver headshot (fills the entire card like the example)
+            // Driver headshot (fills the entire card)
             if (driverInfo?.headshotF1 != null) {
                 AsyncImage(
                     model = driverInfo.headshotF1,
@@ -466,7 +466,7 @@ private fun DriverResultRow(
             }
         }
         
-        // Team logo (instead of colored circle)
+        // Team logo
         if (teamInfo?.symbolUrl != null) {
             AsyncImage(
                 model = teamInfo.symbolUrl,

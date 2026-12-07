@@ -161,7 +161,7 @@ fun HomeScreen(
                 } catch (e: Exception) { 100.0 }
                 var score = engagement / Math.pow(hours + 2.0, 1.5)
                 
-                // Debuff F1 official account (0.5x - less penalty than feed)
+                // Down-weight the official F1 account (0.5x) so other sources appear
                 if (post.author == "f1") {
                     score *= 0.5
                 }

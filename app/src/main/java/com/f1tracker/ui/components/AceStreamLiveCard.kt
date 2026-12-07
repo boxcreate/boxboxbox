@@ -3,630 +3,395 @@ package com.f1tracker.ui.components
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.widget.Toast
-import androidx.compose.animation.*
-import androidx.compose.animation.core.*
-import androidx.compose.animation.core.*
-import androidx.compose.foundation.Image
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
-import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.unit.sp
-import com.f1tracker.R
 import com.f1tracker.data.acestream.AceStreamChannel
 import com.f1tracker.data.acestream.AceStreamRepository
+import com.f1tracker.ui.design.BoxMotion
+import com.f1tracker.ui.design.BoxTheme
+import com.f1tracker.ui.design.paddock.CardButton
+import com.f1tracker.ui.design.paddock.CardShape
+import com.f1tracker.ui.design.paddock.PlayButton
+import com.f1tracker.ui.design.paddock.RowHairlineStart
+import com.f1tracker.ui.design.paddock.SkeletonBar
+import com.f1tracker.ui.design.paddock.Tag
+import com.f1tracker.ui.design.rowClickable
 import com.f1tracker.ui.viewmodels.AceStreamState
 import com.f1tracker.ui.viewmodels.RaceViewModel
+import com.f1tracker.util.AnalyticsLogger
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 
-// Brand Colors
-private val AceStreamOrange = Color(0xFFFF6B00)
-private val AceStreamBlue = Color(0xFF0088FF)
-private val BrandGradient = Brush.horizontalGradient(listOf(AceStreamOrange, AceStreamBlue))
+/** Inner inset of the stream card's text and actions. */
+private val CardInset = 18.dp
 
+/** Height cap of the community stream list; longer lists scroll inside the card. */
+private val StreamListMaxHeight = 280.dp
+
+/** Height of one community stream row. */
+private val StreamRowHeight = 64.dp
+
+/**
+ * Ace Stream card for the Live tab, in the card language: one card on the card colour with the
+ * current step as its title and a quiet status tag, then the step's explanation and its one action
+ * (setting up the app, starting its engine, looking again), or the streams found: the recommended
+ * stream first with its play action, then the community streams as rows with a play control each.
+ *
+ * [michromaFont] is no longer used; the parameter is kept so that existing callers compile unchanged.
+ */
+@Suppress("UNUSED_PARAMETER")
 @Composable
 fun AceStreamLiveCard(
     raceViewModel: RaceViewModel,
     michromaFont: FontFamily,
     onInstallRequested: () -> Unit,
     onStartEngineRequested: () -> Unit,
-    onManualRefreshRequested: () -> Unit
+    onManualRefreshRequested: () -> Unit,
 ) {
-    val context = LocalContext.current
-    val repository = remember { AceStreamRepository.getInstance() }
-    val targetState by raceViewModel.aceStreamState.collectAsState()
-
-    Box(
+    val state by raceViewModel.aceStreamState.collectAsState()
+    Column(
         modifier = Modifier
             .fillMaxWidth()
-            .border(
-                width = 1.dp,
-                color = when (targetState) {
-                    is AceStreamState.NotInstalled -> AceStreamBlue.copy(alpha = 0.3f)
-                    is AceStreamState.InstalledEngineOff -> AceStreamOrange.copy(alpha = 0.3f)
-                    is AceStreamState.Searching -> AceStreamBlue.copy(alpha = 0.3f)
-                    is AceStreamState.StreamsReady -> AceStreamOrange.copy(alpha = 0.5f)
-                    is AceStreamState.Error -> Color.Red.copy(alpha = 0.3f)
-                },
-                shape = RoundedCornerShape(16.dp)
-            )
-            .background(Color(0xFF111111), RoundedCornerShape(16.dp))
-            .padding(16.dp)
-            .animateContentSize(animationSpec = spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMedium))
+            .clip(CardShape)
+            .background(BoxTheme.colors.card)
+            .animateContentSize(BoxMotion.resize()),
     ) {
-        Column(
-            modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            // Header
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                // Animated glowing icon
-                val infiniteTransition = rememberInfiniteTransition(label = "pulse")
-                val alpha by infiniteTransition.animateFloat(
-                    initialValue = 0.5f,
-                    targetValue = 1f,
-                    animationSpec = infiniteRepeatable(
-                        animation = tween(1500, easing = LinearEasing),
-                        repeatMode = RepeatMode.Reverse
-                    ),
-                    label = "alpha"
-                )
-
-                Box(
-                    modifier = Modifier
-                        .size(32.dp)
-                        .background(BrandGradient, RoundedCornerShape(8.dp))
-                        .graphicsLayer(alpha = if (targetState is AceStreamState.NotInstalled || targetState is AceStreamState.InstalledEngineOff) 1f else alpha),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = if (targetState is AceStreamState.NotInstalled) Icons.Default.Settings else Icons.Default.PlayArrow,
-                        contentDescription = null,
-                        tint = Color.White,
-                        modifier = Modifier.size(20.dp)
-                    )
-                }
-
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = when (targetState) {
-                            is AceStreamState.NotInstalled -> "STREAM SETUP REQUIRED"
-                            is AceStreamState.InstalledEngineOff -> "START BROADCAST NETWORK"
-                            is AceStreamState.Searching -> "SCANNING P2P NETWORK"
-                            is AceStreamState.StreamsReady -> "AVAILABLE STREAMS"
-                            is AceStreamState.Error -> "STREAM FETCH FAILED"
-                        },
-                        fontFamily = michromaFont,
-                        fontSize = 12.sp,
-                        color = Color.White,
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = 1.sp
-                    )
-                    Text(
-                        text = "Powered by Ace Stream",
-                        fontFamily = michromaFont,
-                        fontSize = 8.sp,
-                        color = Color.White.copy(alpha = 0.5f),
-                        letterSpacing = 0.5.sp
-                    )
-                }
-                
-                // Refresh Action
-                if (targetState is AceStreamState.StreamsReady || targetState is AceStreamState.Error) {
-                    IconButton(
-                        onClick = onManualRefreshRequested,
-                        modifier = Modifier.size(24.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Refresh,
-                            contentDescription = "Refresh",
-                            tint = Color.White.copy(alpha = 0.5f),
-                            modifier = Modifier.size(16.dp)
-                        )
-                    }
-                }
-            }
-
-            // Body Content based on State
-            AnimatedContent(
-                targetState = targetState,
-                transitionSpec = {
-                    fadeIn(animationSpec = tween(300)) togetherWith fadeOut(animationSpec = tween(300))
-                }, label = "AceStreamStateContent"
-            ) { targetState ->
-                when (targetState) {
-                    is AceStreamState.NotInstalled -> {
-                        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                            Text(
-                                text = "Live race streams require a dedicated P2P video engine. Follow these steps to enable the feature:",
-                                fontFamily = michromaFont,
-                                fontSize = 10.sp,
-                                color = Color.White.copy(alpha = 0.8f),
-                                lineHeight = 16.sp,
-                                modifier = Modifier.padding(bottom = 4.dp)
-                            )
-                            
-                            val steps = listOf(
-                                "Install the Ace Stream app from the Play Store",
-                                "Open the app once to grant necessary permissions",
-                                "Come back to BOXBOXBOX to watch live sessions"
-                            )
-                            
-                            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                steps.forEachIndexed { index, step ->
-                                    Row(verticalAlignment = Alignment.Top) {
-                                        Text(
-                                            text = "${index + 1}.",
-                                            fontFamily = michromaFont,
-                                            fontSize = 11.sp,
-                                            color = Color(0xFF00BFFF),
-                                            modifier = Modifier.padding(end = 8.dp)
-                                        )
-                                        Text(
-                                            text = step,
-                                            fontFamily = michromaFont,
-                                            fontSize = 9.sp,
-                                            color = Color.White.copy(alpha = 0.9f),
-                                            lineHeight = 14.sp
-                                        )
-                                    }
-                                }
-                            }
-                            
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clickable { onInstallRequested() },
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Image(
-                                    painter = painterResource(id = R.drawable.google_play_badge),
-                                    contentDescription = "Get it on Google Play",
-                                    modifier = Modifier.height(48.dp)
-                                )
-                            }
-                        }
-                    }
-
-                    is AceStreamState.InstalledEngineOff -> {
-                        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                            Text(
-                                text = "Your stream engine is currently offline. Launch the Ace Stream app to connect, then head back to BOXBOXBOX to view live feeds.",
-                                fontFamily = michromaFont,
-                                fontSize = 10.sp,
-                                color = AceStreamOrange.copy(alpha = 0.9f),
-                                lineHeight = 16.sp,
-                                modifier = Modifier.padding(bottom = 4.dp)
-                            )
-                            
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clip(RoundedCornerShape(8.dp))
-                                    .background(BrandGradient)
-                                    .clickable { onStartEngineRequested() }
-                                    .padding(vertical = 12.dp),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text(
-                                    text = "LAUNCH ACE STREAM",
-                                    fontFamily = michromaFont,
-                                    fontSize = 10.sp,
-                                    color = Color.White,
-                                    fontWeight = FontWeight.Bold,
-                                    letterSpacing = 1.sp
-                                )
-                            }
-                        }
-                    }
-
-                    is AceStreamState.Searching -> {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(60.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Column(
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                CircularProgressIndicator(
-                                    color = AceStreamOrange,
-                                    modifier = Modifier.size(24.dp),
-                                    strokeWidth = 2.dp
-                                )
-                                Text(
-                                    text = "Loading streams...",
-                                    fontFamily = michromaFont,
-                                    fontSize = 8.sp,
-                                    color = Color.White.copy(alpha = 0.6f)
-                                )
-                            }
-                        }
-                    }
-
-                    is AceStreamState.Error -> {
-                        Column(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Warning,
-                                contentDescription = null,
-                                tint = Color.Red.copy(alpha = 0.8f),
-                                modifier = Modifier.size(24.dp)
-                            )
-                            Text(
-                                text = targetState.message,
-                                fontFamily = michromaFont,
-                                fontSize = 10.sp,
-                                color = Color.White.copy(alpha = 0.8f),
-                                textAlign = TextAlign.Center,
-                                lineHeight = 16.sp
-                            )
-                            Text(
-                                text = "F1 streams usually appear 30 mins before sessions.",
-                                fontFamily = michromaFont,
-                                fontSize = 9.sp,
-                                color = Color.White.copy(alpha = 0.5f),
-                                textAlign = TextAlign.Center
-                            )
-                        }
-                    }
-
-                    is AceStreamState.StreamsReady -> {
-                        val verifiedStreams = targetState.channels.filter { AceStreamRepository.isSkyMainEvent(it) }
-                        val otherStreams = targetState.channels.filter { !AceStreamRepository.isSkyMainEvent(it) }
-
-                        Column(
-                            verticalArrangement = Arrangement.spacedBy(12.dp),
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            // ── Featured Verified Stream ──
-                            if (verifiedStreams.isNotEmpty()) {
-                                val featured = verifiedStreams.first()
-                                Column(
-                                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                                ) {
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                                    ) {
-                                        Box(
-                                            modifier = Modifier
-                                                .background(
-                                                    Color(0xFF00FF88).copy(alpha = 0.15f),
-                                                    RoundedCornerShape(4.dp)
-                                                )
-                                                .padding(horizontal = 6.dp, vertical = 3.dp)
-                                        ) {
-                                            Text(
-                                                text = "✓ VERIFIED",
-                                                fontFamily = michromaFont,
-                                                fontSize = 7.sp,
-                                                color = Color(0xFF00FF88),
-                                                fontWeight = FontWeight.Bold,
-                                                letterSpacing = 0.5.sp
-                                            )
-                                        }
-                                        Text(
-                                            text = "RECOMMENDED",
-                                            fontFamily = michromaFont,
-                                            fontSize = 7.sp,
-                                            color = Color.White.copy(alpha = 0.4f),
-                                            letterSpacing = 0.5.sp
-                                        )
-                                    }
-
-                                    Box(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .clip(RoundedCornerShape(12.dp))
-                                            .background(
-                                                Brush.verticalGradient(
-                                                    listOf(
-                                                        Color(0xFF00FF88).copy(alpha = 0.08f),
-                                                        Color(0xFF00FF88).copy(alpha = 0.02f)
-                                                    )
-                                                )
-                                            )
-                                            .border(
-                                                1.dp,
-                                                Color(0xFF00FF88).copy(alpha = 0.25f),
-                                                RoundedCornerShape(12.dp)
-                                            )
-                                            .padding(14.dp)
-                                    ) {
-                                        Column(
-                                            verticalArrangement = Arrangement.spacedBy(10.dp)
-                                        ) {
-                                            Row(
-                                                verticalAlignment = Alignment.CenterVertically,
-                                                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                                                modifier = Modifier.fillMaxWidth()
-                                            ) {
-                                                // Pulsing green dot
-                                                val infiniteTransition = rememberInfiniteTransition(label = "verified_pulse")
-                                                val dotAlpha by infiniteTransition.animateFloat(
-                                                    initialValue = 0.4f,
-                                                    targetValue = 1f,
-                                                    animationSpec = infiniteRepeatable(
-                                                        animation = tween(1200, easing = LinearEasing),
-                                                        repeatMode = RepeatMode.Reverse
-                                                    ),
-                                                    label = "dot_alpha"
-                                                )
-                                                Box(
-                                                    modifier = Modifier
-                                                        .size(8.dp)
-                                                        .graphicsLayer { alpha = dotAlpha }
-                                                        .background(Color(0xFF00FF88), CircleShape)
-                                                )
-                                                Column(modifier = Modifier.weight(1f)) {
-                                                    Text(
-                                                        text = featured.name,
-                                                        fontFamily = michromaFont,
-                                                        fontSize = 10.sp,
-                                                        color = Color.White,
-                                                        fontWeight = FontWeight.Bold,
-                                                        maxLines = 1,
-                                                        overflow = TextOverflow.Ellipsis
-                                                    )
-                                                    Row(
-                                                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                                        modifier = Modifier.padding(top = 2.dp)
-                                                    ) {
-                                                        val quality = AceStreamRepository.getQualityLabel(featured.name)
-                                                        Text(
-                                                            text = quality,
-                                                            fontFamily = michromaFont,
-                                                            fontSize = 7.sp,
-                                                            color = Color(0xFF80CBC4),
-                                                            fontWeight = FontWeight.Bold
-                                                        )
-                                                        Text(
-                                                            text = "ENG",
-                                                            fontFamily = michromaFont,
-                                                            fontSize = 7.sp,
-                                                            color = Color(0xFF00FF88),
-                                                            fontWeight = FontWeight.Bold
-                                                        )
-                                                        Text(
-                                                            text = "${featured.availabilityPercent}%",
-                                                            fontFamily = michromaFont,
-                                                            fontSize = 7.sp,
-                                                            color = if (featured.availabilityPercent >= 80) Color(0xFF00FF88) else Color(0xFFFFAA00)
-                                                        )
-                                                    }
-                                                }
-                                            }
-
-                                            Box(
-                                                modifier = Modifier
-                                                    .fillMaxWidth()
-                                                    .clip(RoundedCornerShape(8.dp))
-                                                    .background(BrandGradient)
-                                                    .clickable {
-                                                        try {
-                                                            val intent = repository.buildStreamIntent(featured.infohash)
-                                                            com.f1tracker.util.AnalyticsLogger.streamLaunched(featured.name, "ace_player")
-                                                            context.startActivity(intent)
-                                                        } catch (e: ActivityNotFoundException) {
-                                                            Toast.makeText(context, "Could not open Ace Stream", Toast.LENGTH_SHORT).show()
-                                                        }
-                                                    }
-                                                    .padding(vertical = 12.dp),
-                                                contentAlignment = Alignment.Center
-                                            ) {
-                                                Text(
-                                                    text = "LAUNCH IN ACE PLAYER",
-                                                    fontFamily = michromaFont,
-                                                    fontSize = 10.sp,
-                                                    color = Color.White,
-                                                    fontWeight = FontWeight.Bold,
-                                                    letterSpacing = 1.sp
-                                                )
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-
-                            // ── Other Community Streams ──
-                            if (otherStreams.isNotEmpty()) {
-                                if (verifiedStreams.isNotEmpty()) {
-                                    Text(
-                                        text = "OTHER COMMUNITY STREAMS",
-                                        fontFamily = michromaFont,
-                                        fontSize = 8.sp,
-                                        color = Color.White.copy(alpha = 0.4f),
-                                        letterSpacing = 1.sp,
-                                        modifier = Modifier.padding(top = 4.dp)
-                                    )
-                                }
-
-                                Column(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .heightIn(max = 200.dp)
-                                        .verticalScroll(rememberScrollState()),
-                                    verticalArrangement = Arrangement.spacedBy(6.dp)
-                                ) {
-                                    otherStreams.forEach { channel ->
-                                        AceStreamChannelItem(
-                                            channel = channel,
-                                            repository = repository,
-                                            michromaFont = michromaFont,
-                                            context = context
-                                        )
-                                    }
-                                }
-                            }
-
-                            Text(
-                                text = "Streams open in Ace Player (30s ad for free users). Avoid pausing to prevent additional ads.",
-                                fontFamily = michromaFont,
-                                fontSize = 8.sp,
-                                lineHeight = 12.sp,
-                                color = Color.White.copy(alpha = 0.4f)
-                            )
-                        }
-                    }
-                }
+        StreamCardHeader(state = state, onRefresh = onManualRefreshRequested)
+        AnimatedContent(
+            targetState = state,
+            contentKey = { it::class },
+            transitionSpec = {
+                (fadeIn(BoxMotion.fade()) togetherWith fadeOut(BoxMotion.fade()))
+                    .using(SizeTransform(clip = false) { _, _ -> BoxMotion.resize() })
+            },
+            label = "aceStreamBody",
+        ) { current ->
+            when (current) {
+                AceStreamState.NotInstalled -> SetupBody(onInstall = onInstallRequested)
+                AceStreamState.InstalledEngineOff -> EngineOffBody(onStart = onStartEngineRequested)
+                AceStreamState.Searching -> SearchingBody()
+                is AceStreamState.Error -> ErrorBody(message = current.message, onRetry = onManualRefreshRequested)
+                is AceStreamState.StreamsReady -> StreamsBody(channels = current.channels)
             }
         }
     }
 }
 
+/** The step as the card's title over a short status line, and a status tag or the refresh action. */
 @Composable
-private fun AceStreamChannelItem(
-    channel: AceStreamChannel,
-    repository: AceStreamRepository,
-    michromaFont: FontFamily,
-    context: Context
-) {
+private fun StreamCardHeader(state: AceStreamState, onRefresh: () -> Unit) {
+    val colors = BoxTheme.colors
+    val type = BoxTheme.type
+    val (title, subtitle) = when (state) {
+        AceStreamState.NotInstalled -> "Set up streams" to "A free app, set up once"
+        AceStreamState.InstalledEngineOff -> "Start Ace Stream" to "The stream engine is not running yet"
+        AceStreamState.Searching -> "Finding streams" to "Checking the Ace Stream network"
+        is AceStreamState.Error -> "No streams yet" to "Nothing on the network right now"
+        is AceStreamState.StreamsReady -> {
+            val count = state.channels.size
+            "Available streams" to if (count == 1) "1 stream found" else "$count streams found"
+        }
+    }
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(8.dp))
-            .background(Color.White.copy(alpha = 0.05f))
-            .clickable {
-                try {
-                    val intent = repository.buildStreamIntent(channel.infohash)
-                    com.f1tracker.util.AnalyticsLogger.streamLaunched(channel.name, "ace_player")
-                    context.startActivity(intent)
-                } catch (e: ActivityNotFoundException) {
-                    Toast.makeText(context, "Could not open Ace Stream", Toast.LENGTH_SHORT).show()
-                }
-            }
-            .padding(12.dp),
+            .heightIn(min = 76.dp)
+            .padding(start = CardInset, end = if (state is AceStreamState.StreamsReady) 4.dp else CardInset, top = 14.dp, bottom = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        // Status indicator pulse
-        val infiniteTransition = rememberInfiniteTransition(label = "pulse")
-        val alpha by infiniteTransition.animateFloat(
-            initialValue = 0.3f,
-            targetValue = 1f,
-            animationSpec = infiniteRepeatable(
-                animation = tween(1000, easing = LinearEasing),
-                repeatMode = RepeatMode.Reverse
-            ),
-            label = "alpha"
-        )
-        
-        val isHealthy = channel.isAvailable && channel.availability >= 0.8
-        
-        Box(
-            modifier = Modifier
-                .size(6.dp)
-                .graphicsLayer { this.alpha = alpha }
-                .background(
-                    if (isHealthy) Color(0xFF00FF88) else Color(0xFFFFAA00),
-                    CircleShape
-                )
-        )
-
-        Column(modifier = Modifier.weight(1f)) {
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Text(
-                text = channel.name,
-                fontFamily = michromaFont,
-                fontSize = 10.sp,
-                color = Color.White,
-                fontWeight = FontWeight.Bold,
+                text = title,
+                style = type.cardTitle.copy(fontSize = 18.sp, lineHeight = 22.sp),
+                color = colors.text,
                 maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.semantics { heading() },
             )
-
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            Text(text = subtitle, style = type.label, color = colors.text2, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        Spacer(Modifier.width(12.dp))
+        when (state) {
+            AceStreamState.NotInstalled -> Tag("Not installed")
+            AceStreamState.InstalledEngineOff -> Tag("Engine off")
+            AceStreamState.Searching -> Tag("Searching")
+            is AceStreamState.Error -> Unit
+            is AceStreamState.StreamsReady -> Row(
+                modifier = Modifier
+                    .heightIn(min = 48.dp)
+                    .rowClickable(onClickLabel = "Refresh streams", onClick = onRefresh)
+                    .padding(horizontal = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(top = 2.dp)
             ) {
-                // Quality badge
-                val quality = AceStreamRepository.getQualityLabel(channel.name)
-                Box(
-                    modifier = Modifier
-                        .background(
-                            when (quality) {
-                                "4K" -> Color(0xFF9C27B0).copy(alpha = 0.3f)
-                                "FHD" -> Color(0xFF00BFA5).copy(alpha = 0.3f)
-                                "HD" -> Color(0xFF2196F3).copy(alpha = 0.3f)
-                                else -> Color.White.copy(alpha = 0.1f)
-                            },
-                            RoundedCornerShape(3.dp)
-                        )
-                        .padding(horizontal = 4.dp, vertical = 2.dp)
-                ) {
-                    Text(
-                        text = quality,
-                        fontFamily = michromaFont,
-                        fontSize = 6.sp,
-                        color = when (quality) {
-                            "4K" -> Color(0xFFCE93D8)
-                            "FHD" -> Color(0xFF80CBC4)
-                            "HD" -> Color(0xFF90CAF9)
-                            else -> Color.White.copy(alpha = 0.7f)
-                        },
-                        fontWeight = FontWeight.Bold
-                    )
-                }
+                Text(text = "Refresh", style = type.action, color = colors.text2, maxLines = 1)
+            }
+        }
+    }
+}
 
-                // English badge
-                if (AceStreamRepository.isEnglish(channel)) {
-                    Text(
-                        text = "ENG",
-                        fontFamily = michromaFont,
-                        fontSize = 6.sp,
-                        color = Color(0xFF00FF88),
-                        fontWeight = FontWeight.Bold
-                    )
+/** What Ace Stream is, the steps to set it up and the install action. */
+@Composable
+private fun SetupBody(onInstall: () -> Unit) {
+    val colors = BoxTheme.colors
+    Column(
+        modifier = Modifier.padding(start = CardInset, end = CardInset, bottom = CardInset),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        Text(
+            text = "Live streams play through Ace Stream, a free peer-to-peer video app.",
+            style = BoxTheme.type.body,
+            color = colors.textSoft,
+        )
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf(
+                "Install Ace Stream from the Play Store",
+                "Open it once to grant its permissions",
+                "Come back here to watch live sessions",
+            ).forEachIndexed { index, step -> SetupStep(number = index + 1, text = step) }
+        }
+        CardButton(text = "Install Ace Stream", onClick = onInstall, modifier = Modifier.fillMaxWidth())
+    }
+}
+
+/** One setup step: its number in the figure face beside the instruction. */
+@Composable
+private fun SetupStep(number: Int, text: String) {
+    val colors = BoxTheme.colors
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            text = number.toString(),
+            style = BoxTheme.type.rowFigure.copy(fontSize = 16.sp),
+            color = colors.text2,
+            maxLines = 1,
+            modifier = Modifier.widthIn(min = 24.dp),
+        )
+        Text(text = text, style = BoxTheme.type.label, color = colors.textSoft)
+    }
+}
+
+/** Explains that the engine is off and offers to open Ace Stream. */
+@Composable
+private fun EngineOffBody(onStart: () -> Unit) {
+    Column(
+        modifier = Modifier.padding(start = CardInset, end = CardInset, bottom = CardInset),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        Text(
+            text = "Open Ace Stream once so its engine starts, then come back here for the streams.",
+            style = BoxTheme.type.body,
+            color = BoxTheme.colors.textSoft,
+        )
+        CardButton(text = "Open Ace Stream", onClick = onStart, modifier = Modifier.fillMaxWidth())
+    }
+}
+
+/** Placeholder rows in the shape of the stream list while the network is searched. */
+@Composable
+private fun SearchingBody() {
+    Column(Modifier.padding(bottom = 8.dp)) {
+        repeat(2) { index ->
+            if (index > 0) StreamDivider()
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(StreamRowHeight)
+                    .padding(start = CardInset, end = 14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SkeletonBar(150.dp, 13.dp)
+                    SkeletonBar(96.dp, 10.dp)
                 }
-                
-                // Connection Health
-                Text(
-                    text = "${channel.availabilityPercent}%",
-                    fontFamily = michromaFont,
-                    fontSize = 7.sp,
-                    color = if (isHealthy) Color(0xFF00FF88) else Color(0xFFFFAA00)
+                SkeletonBar(36.dp, 36.dp)
+            }
+        }
+    }
+}
+
+/** Why no streams were found, when they usually appear, and a way to look again. */
+@Composable
+private fun ErrorBody(message: String, onRetry: () -> Unit) {
+    val colors = BoxTheme.colors
+    Column(
+        modifier = Modifier.padding(start = CardInset, end = CardInset, bottom = CardInset),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(text = message, style = BoxTheme.type.body, color = colors.textSoft)
+            Text(
+                text = "Streams usually appear about 30 minutes before a session.",
+                style = BoxTheme.type.label,
+                color = colors.text2,
+            )
+        }
+        CardButton(text = "Try again", onClick = onRetry, primary = false, modifier = Modifier.fillMaxWidth())
+    }
+}
+
+/**
+ * The recommended stream first, when one is verified, with its play action; then the other
+ * community streams as rows of the same card, and a note on how Ace Player handles ads.
+ */
+@Composable
+private fun StreamsBody(channels: List<AceStreamChannel>) {
+    val colors = BoxTheme.colors
+    val context = LocalContext.current
+    val repository = remember { AceStreamRepository.getInstance() }
+    val verified = channels.filter { AceStreamRepository.isSkyMainEvent(it) }
+    val others = channels.filter { !AceStreamRepository.isSkyMainEvent(it) }
+    Column {
+        verified.firstOrNull()?.let { featured ->
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = CardInset, end = CardInset, bottom = 14.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(
+                            text = featured.name,
+                            style = BoxTheme.type.rowTitle,
+                            color = colors.text,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        Text(
+                            text = streamMeta(featured),
+                            style = BoxTheme.type.label.copy(fontFeatureSettings = "tnum"),
+                            color = colors.text2,
+                            maxLines = 1,
+                        )
+                    }
+                    Spacer(Modifier.width(12.dp))
+                    Tag("Recommended")
+                }
+                CardButton(
+                    text = "Play in Ace Player",
+                    onClick = { launchStream(context, repository, featured) },
+                    modifier = Modifier.fillMaxWidth(),
                 )
             }
         }
-
-        // Launch icon
-        Icon(
-            imageVector = Icons.Default.PlayCircleOutline,
-            contentDescription = "Launch",
-            tint = AceStreamOrange,
-            modifier = Modifier.size(20.dp)
+        if (others.isNotEmpty()) {
+            if (verified.isNotEmpty()) {
+                StreamDivider(start = 0.dp)
+                Text(
+                    text = "Other community streams",
+                    style = BoxTheme.type.labelStrong,
+                    color = colors.text2,
+                    modifier = Modifier.padding(start = CardInset, end = CardInset, top = 14.dp, bottom = 2.dp),
+                )
+            }
+            Column(
+                modifier = Modifier
+                    .heightIn(max = StreamListMaxHeight)
+                    .verticalScroll(rememberScrollState()),
+            ) {
+                others.forEachIndexed { index, channel ->
+                    if (index > 0) StreamDivider()
+                    StreamRow(channel = channel, onPlay = { launchStream(context, repository, channel) })
+                }
+            }
+        }
+        Text(
+            text = "Streams open in Ace Player. Free accounts see a 30-second ad, and pausing can bring more.",
+            style = BoxTheme.type.caption,
+            color = colors.text3,
+            modifier = Modifier.padding(start = CardInset, end = CardInset, top = 10.dp, bottom = CardInset),
         )
+    }
+}
+
+/** The hairline between the rows of the stream card. */
+@Composable
+private fun StreamDivider(start: androidx.compose.ui.unit.Dp = RowHairlineStart) {
+    Box(
+        Modifier
+            .padding(start = start)
+            .fillMaxWidth()
+            .height(1.dp)
+            .background(BoxTheme.colors.divider),
+    )
+}
+
+/** One community stream: the name over its quality and availability, and a play control. */
+@Composable
+private fun StreamRow(channel: AceStreamChannel, onPlay: () -> Unit) {
+    val colors = BoxTheme.colors
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = StreamRowHeight)
+            .rowClickable(onClickLabel = "Play ${channel.name}", onClick = onPlay)
+            .padding(start = CardInset, end = 8.dp, top = 6.dp, bottom = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(
+                text = channel.name,
+                style = BoxTheme.type.labelStrong,
+                color = colors.text,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = streamMeta(channel),
+                style = BoxTheme.type.caption.copy(fontFeatureSettings = "tnum"),
+                color = colors.text2,
+                maxLines = 1,
+            )
+        }
+        PlayButton(playing = false, size = 36.dp, current = false, onClick = onPlay)
+    }
+}
+
+/** "FHD · English · 92% available": the quality, the language when English, and the availability. */
+private fun streamMeta(channel: AceStreamChannel): String = listOfNotNull(
+    AceStreamRepository.getQualityLabel(channel.name),
+    "English".takeIf { AceStreamRepository.isEnglish(channel) },
+    "${channel.availabilityPercent}% available",
+).joinToString(" · ")
+
+/** Opens [channel] in Ace Player, or explains that Ace Stream could not be opened. */
+private fun launchStream(context: Context, repository: AceStreamRepository, channel: AceStreamChannel) {
+    try {
+        val intent = repository.buildStreamIntent(channel.infohash)
+        AnalyticsLogger.streamLaunched(channel.name, "ace_player")
+        context.startActivity(intent)
+    } catch (_: ActivityNotFoundException) {
+        Toast.makeText(context, "Could not open Ace Stream", Toast.LENGTH_SHORT).show()
     }
 }

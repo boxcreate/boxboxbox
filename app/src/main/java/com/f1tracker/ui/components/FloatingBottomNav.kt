@@ -38,7 +38,7 @@ fun FloatingBottomNav(
             .padding(bottom = 18.dp),
         contentAlignment = Alignment.BottomCenter
     ) {
-        // New premium liquid-glass pill
+        // Liquid-glass pill
         Box(
             modifier = Modifier
                 .width(232.dp)
@@ -174,6 +174,3 @@ private fun NavSlot(
         }
     }
 }
-
-// End new navbar
-

@@ -93,7 +93,7 @@ fun BottomNavBar(
                 onClick = { onNavigate(NavDestination.SCHEDULE) }
             )
             
-            // Feed (3rd - formerly Social)
+            // Feed (3rd)
             NavItemFeed(
                 brigendsFont = brigendsFont,
                 isSelected = currentDestination == NavDestination.FEED || currentDestination == NavDestination.REELS,
@@ -111,7 +111,7 @@ fun BottomNavBar(
                 onClick = { onNavigate(NavDestination.STANDINGS) }
             )
             
-            // Live (5th - Swapped with Social and restyled)
+            // Live (5th)
             NavItemWithLabel(
                 icon = Icons.Default.LiveTv,
                 label = "LIVE",
@@ -160,7 +160,7 @@ private fun NavItemWithLabel(
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
-                .size(52.dp) // Slightly smaller for 5 items
+                .size(52.dp) // Sized for 5 items
         ) {
             // Neon glow behind icon (active only)
             if (isSelected) {
@@ -183,7 +183,7 @@ private fun NavItemWithLabel(
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                modifier = Modifier.size(22.dp), // Slightly smaller for 5 items
+                modifier = Modifier.size(22.dp), // Sized for 5 items
                 tint = if (isSelected) accentColor else Color(0xFF6B6B6B)
             )
         }
@@ -268,7 +268,7 @@ private fun NavItemFeed(
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
-                .size(64.dp) // Slightly smaller for 5 items
+                .size(64.dp) // Sized for 5 items
         ) {
             // Neon glow behind text (active only)
             if (isSelected) {
@@ -295,7 +295,7 @@ private fun NavItemFeed(
                 Text(
                     text = "FEED",
                     fontFamily = brigendsFont,
-                    fontSize = 14.sp, // Slightly smaller
+                    fontSize = 14.sp,
                     color = if (isSelected) accentColor else Color(0xFF6B6B6B),
                     letterSpacing = 0.8.sp
                 )
@@ -305,7 +305,7 @@ private fun NavItemFeed(
                 // Pulsing dot
                 Box(
                     modifier = Modifier
-                        .size(5.dp) // Slightly smaller
+                        .size(5.dp)
                         .clip(CircleShape)
                         .background(
                             if (isSelected) accentColor.copy(alpha = dotPulse) else Color(0xFF6B6B6B)

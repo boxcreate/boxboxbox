@@ -1,0 +1,51 @@
+{
+  "rules": {
+    "hotlap": {
+      "leaderboard": {
+        "$trackId": {
+          ".read": true,
+          ".indexOn": ["time"],
+          "$playerId": {
+            ".write": "newData.exists() && $trackId.matches(/^track_[a-z0-9_]+$/)",
+            ".validate": "newData.hasChildren(['name', 'time', 'timestamp', 'uid']) && (!data.exists() || newData.child('time').val() < data.child('time').val())",
+            "name": {
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 24"
+            },
+            "time": {
+              ".validate": "newData.isNumber() && newData.val() >= 3000 && newData.val() <= 600000"
+            },
+            "timestamp": {
+              ".validate": "newData.isNumber() && newData.val() <= now + 86400000"
+            },
+            "uid": {
+              ".validate": "newData.isString() && newData.val() === $playerId"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        }
+      },
+      "ghosts": {
+        "$trackId": {
+          ".read": true,
+          "$playerId": {
+            ".write": "newData.exists() && $trackId.matches(/^track_[a-z0-9_]+$/) && root.child('hotlap/leaderboard').child($trackId).child($playerId).exists()",
+            "$frame": {
+              ".validate": "newData.hasChildren(['x', 'y', 'a', 't'])"
+            }
+          }
+        }
+      },
+      "sector_times": {
+        "$trackId": {
+          ".read": true,
+          "$sector": {
+            ".write": "newData.exists() && $trackId.matches(/^track_[a-z0-9_]+$/) && $sector.matches(/^s[1-3]$/)",
+            ".validate": "newData.isNumber() && newData.val() >= 500 && (!data.exists() || newData.val() < data.val())"
+          }
+        }
+      }
+    }
+  }
+}

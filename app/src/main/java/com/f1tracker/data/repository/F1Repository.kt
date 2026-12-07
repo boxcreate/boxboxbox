@@ -22,6 +22,30 @@ interface F1Repository {
     suspend fun getInstagramReels(forceRefresh: Boolean = false): Result<List<com.f1tracker.data.models.InstagramPost>>
     suspend fun getHighlights(): Result<List<com.f1tracker.data.models.HighlightVideo>>
     suspend fun getYouTubeVideosFromJson(): Result<List<com.f1tracker.data.models.YouTubeVideo>>
+
+    /** Schedule entry of one round, without results; null when the round does not exist. */
+    suspend fun getRace(season: String, round: String): Result<Race?>
+
+    /** Classified results of one round; null when the round has no results yet. */
+    suspend fun getRaceResultsForRound(season: String, round: String): Result<Race?>
+
+    /** Qualifying classification of one round; empty when qualifying has not run. */
+    suspend fun getQualifyingResultsForRound(season: String, round: String): Result<List<QualifyingResult>>
+
+    /** Sprint classification of one round, mapped to [RaceResult]; empty without a sprint. */
+    suspend fun getSprintResultsForRound(season: String, round: String): Result<List<RaceResult>>
+
+    /** Completed rounds of a season, each carrying only its winner in [Race.results]. */
+    suspend fun getSeasonWinners(season: String): Result<List<Race>>
+
+    /** Latest driver standings of a season with the round they were computed after. */
+    suspend fun getDriverStandingsTable(season: String): Result<StandingsList?>
+
+    /** Latest constructor standings of a season with the round they were computed after. */
+    suspend fun getConstructorStandingsTable(season: String): Result<ConstructorStandingsList?>
+
+    /** First race held at a circuit, or null when none is recorded. */
+    suspend fun getFirstRaceAtCircuit(circuitId: String): Result<Race?>
 }
 
 class F1RepositoryImpl @Inject constructor(
@@ -31,12 +55,15 @@ class F1RepositoryImpl @Inject constructor(
     private val f1NewsApiService: F1NewsApiService,
     private val espnApiService: ESPNApiService,
     private val youtubeRssApiService: YouTubeRssApiService,
-    private val podcastApiService: PodcastApiService
+    private val podcastApiService: PodcastApiService,
+    private val formula1RssApiService: Formula1RssApiService
 ) : F1Repository {
 
-    // Smart caching: 5-minute TTL to balance freshness and performance
+    // Cache time-to-live for feed and reels data
     private companion object {
-        const val CACHE_TTL_MS = 2 * 60 * 1000L // 2 minutes - fresher content
+        const val CACHE_TTL_MS = 2 * 60 * 1000L // 2 minutes
+        const val SOURCE_FORMULA1 = "Formula 1"
+        const val SOURCE_MOTORSPORT = "Motorsport.com"
     }
     
     // In-memory cache with timestamp
@@ -112,11 +139,37 @@ class F1RepositoryImpl @Inject constructor(
                             },
                             links = NewsLinks(
                                 web = NewsWebLink(href = item.url)
-                            )
+                            ),
+                            source = SOURCE_FORMULA1
                         )
                     }
                 } catch (e: Exception) {
                     android.util.Log.e("F1Repository", "Error fetching F1 news", e)
+                    emptyList()
+                }
+            }
+
+            val formula1RssDeferred = async {
+                try {
+                    formula1RssApiService.getLatest().channel?.items.orEmpty()
+                        .filter { !it.link.isNullOrBlank() && !it.title.isNullOrBlank() }
+                        .map { item ->
+                            NewsArticle(
+                                id = item.link.hashCode().toLong(),
+                                headline = item.title!!.trim(),
+                                description = item.description
+                                    ?.replace(Regex("<.*?>"), "")
+                                    ?.replace("&nbsp;", " ")
+                                    ?.trim()
+                                    ?: "",
+                                published = "",
+                                images = emptyList(),
+                                links = NewsLinks(web = NewsWebLink(href = item.link!!.trim())),
+                                source = SOURCE_FORMULA1
+                            )
+                        }
+                } catch (e: Exception) {
+                    android.util.Log.e("F1Repository", "Error fetching Formula 1 RSS", e)
                     emptyList()
                 }
             }
@@ -153,7 +206,8 @@ class F1RepositoryImpl @Inject constructor(
                             ),
                             links = NewsLinks(
                                 web = NewsWebLink(href = item.link ?: "")
-                            )
+                            ),
+                            source = SOURCE_MOTORSPORT
                         )
                     } ?: emptyList()
                 } catch (e: Exception) {
@@ -165,15 +219,16 @@ class F1RepositoryImpl @Inject constructor(
             try {
                 val f1Articles = f1NewsDeferred.await()
                 val motorsportArticles = motorsportNewsDeferred.await()
-                
-                // Combine and sort
-                val allArticles = (f1Articles + motorsportArticles).sortedByDescending { 
-                    // Simple date parsing for sorting if needed, or just rely on string comparison if ISO
-                    // Motorsport uses RFC 1123 usually, F1 uses ISO. 
-                    // For now, let's just sort. The UI handles parsing for display.
-                    it.published 
-                }
-                
+                val formula1RssArticles = formula1RssDeferred.await()
+
+                // Dated sources take precedence when the same article appears in several feeds.
+                val dated = (f1Articles + motorsportArticles).distinctBy { newsLinkKey(it) }
+                val knownKeys = dated.mapTo(HashSet()) { newsLinkKey(it) }
+                val rssOnly = estimateUndatedPublished(formula1RssArticles, dated)
+                    .filter { newsLinkKey(it) !in knownKeys }
+
+                val allArticles = (dated + rssOnly).sortedByDescending { publishedEpochMillis(it.published) }
+
                 if (allArticles.isEmpty()) {
                     Result.failure(Exception("Failed to fetch news from all sources"))
                 } else {
@@ -181,6 +236,52 @@ class F1RepositoryImpl @Inject constructor(
                 }
             } catch (e: Exception) {
                 Result.failure(e)
+            }
+        }
+    }
+
+    /** Identifies an article by host (without "www.") and path, so feeds that link the same page match. */
+    private fun newsLinkKey(article: NewsArticle): String {
+        val href = article.links?.web?.href?.trim().orEmpty()
+        if (href.isEmpty()) return "headline:" + article.headline.trim().lowercase()
+        return try {
+            val uri = java.net.URI(href)
+            val host = uri.host?.lowercase()?.removePrefix("www.").orEmpty()
+            host + uri.path.orEmpty().trimEnd('/')
+        } catch (e: Exception) {
+            href.lowercase().substringBefore('#').substringBefore('?').trimEnd('/')
+                .removePrefix("https://").removePrefix("http://").removePrefix("www.")
+        }
+    }
+
+    /**
+     * Formula 1 RSS items carry no date. The feed is ordered newest first, so an item was
+     * published no earlier than the nearest item below it whose date is known from another feed.
+     * That lower bound is used as the date, so sorting and relative times never overstate how
+     * recent an item is. Items with no dated item below them keep an empty date.
+     */
+    private fun estimateUndatedPublished(rss: List<NewsArticle>, dated: List<NewsArticle>): List<NewsArticle> {
+        val known = dated.associate { newsLinkKey(it) to it.published }
+        var lowerBound = ""
+        val result = ArrayList<NewsArticle>(rss.size)
+        for (article in rss.asReversed()) {
+            val date = known[newsLinkKey(article)]?.takeIf { it.isNotBlank() }
+            if (date != null) lowerBound = date
+            result += article.copy(published = date ?: lowerBound)
+        }
+        return result.asReversed()
+    }
+
+    /** Parses ISO 8601 or RFC 1123 dates; unknown formats sort last. */
+    private fun publishedEpochMillis(published: String): Long {
+        if (published.isBlank()) return Long.MIN_VALUE
+        return try {
+            java.time.ZonedDateTime.parse(published, java.time.format.DateTimeFormatter.ISO_DATE_TIME).toInstant().toEpochMilli()
+        } catch (e: Exception) {
+            try {
+                java.time.ZonedDateTime.parse(published, java.time.format.DateTimeFormatter.RFC_1123_DATE_TIME).toInstant().toEpochMilli()
+            } catch (e2: Exception) {
+                Long.MIN_VALUE
             }
         }
     }
@@ -227,12 +328,7 @@ class F1RepositoryImpl @Inject constructor(
     }
 
     override suspend fun getPodcasts(feedUrls: List<String>): Result<List<Podcast>> {
-        // Implementation for podcasts (simplified for brevity, logic moved from ViewModel)
-        // Since this involves multiple calls, we might want to do it in ViewModel or here.
-        // For now, I'll return empty list or implement basic loop.
-        // Given the complexity of the original code (stripping HTML, formatting), 
-        // I'll leave the heavy lifting to the ViewModel for now and just expose the service calls if possible,
-        // OR just move the logic here. Moving logic here is better.
+        // Fetches each podcast feed in turn and maps it to a Podcast with its episodes.
         
         val podcasts = mutableListOf<Podcast>()
         for (url in feedUrls) {
@@ -338,8 +434,8 @@ class F1RepositoryImpl @Inject constructor(
                                 position = competitor.order,
                                 driverCode = mapESPNAthleteToDriverCode(competitor.athlete) ?: "???",
                                 driverName = competitor.athlete.shortName,
-                                team = null,  // Can be added later if needed
-                                time = null,  // Can be extracted from statistics if available
+                                team = null,  // Not mapped from this source
+                                time = null,  // Not extracted from statistics
                                 espnId = athleteId
                             )
                         }
@@ -461,6 +557,92 @@ class F1RepositoryImpl @Inject constructor(
             Result.success(response)
         } catch (e: Exception) {
             android.util.Log.e("F1Repository", "Error fetching YouTube videos from JSON", e)
+            Result.failure(e)
+        }
+    }
+
+    override suspend fun getRace(season: String, round: String): Result<Race?> = withContext(Dispatchers.IO) {
+        try {
+            Result.success(f1ApiService.getRaceByRound(season, round).mrData.raceTable.races.firstOrNull())
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    override suspend fun getRaceResultsForRound(season: String, round: String): Result<Race?> = withContext(Dispatchers.IO) {
+        try {
+            val race = f1ApiService.getRaceResultsForRound(season, round).mrData.raceTable.races.firstOrNull()
+            Result.success(race?.takeIf { !it.results.isNullOrEmpty() })
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    override suspend fun getQualifyingResultsForRound(season: String, round: String): Result<List<QualifyingResult>> =
+        withContext(Dispatchers.IO) {
+            try {
+                val races = f1ApiService.getQualifyingResults(season, round).mrData.raceTable.races
+                Result.success(races.firstOrNull()?.qualifyingResults.orEmpty())
+            } catch (e: Exception) {
+                Result.failure(e)
+            }
+        }
+
+    override suspend fun getSprintResultsForRound(season: String, round: String): Result<List<RaceResult>> =
+        withContext(Dispatchers.IO) {
+            try {
+                val sprint = f1ApiService.getSprintResults(season, round).mrData.raceTable.races.firstOrNull()
+                val results = sprint?.sprintResults.orEmpty().map { result ->
+                    RaceResult(
+                        number = result.number,
+                        position = result.position,
+                        // The status letter ("R", "W", "D") identifies drivers who were not classified.
+                        positionText = result.positionText?.takeIf { it.isNotBlank() } ?: result.position,
+                        points = result.points,
+                        driver = result.driver,
+                        constructor = result.constructor,
+                        grid = result.grid,
+                        laps = result.laps,
+                        status = result.status,
+                        time = result.time,
+                        fastestLap = result.fastestLap
+                    )
+                }
+                Result.success(results)
+            } catch (e: Exception) {
+                Result.failure(e)
+            }
+        }
+
+    override suspend fun getSeasonWinners(season: String): Result<List<Race>> = withContext(Dispatchers.IO) {
+        try {
+            Result.success(f1ApiService.getSeasonWinners(season).mrData.raceTable.races)
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    override suspend fun getDriverStandingsTable(season: String): Result<StandingsList?> = withContext(Dispatchers.IO) {
+        try {
+            Result.success(f1ApiService.getDriverStandings(season).mrData.standingsTable.standingsLists.firstOrNull())
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    override suspend fun getConstructorStandingsTable(season: String): Result<ConstructorStandingsList?> =
+        withContext(Dispatchers.IO) {
+            try {
+                Result.success(f1ApiService.getConstructorStandings(season).mrData.standingsTable.standingsLists.firstOrNull())
+            } catch (e: Exception) {
+                Result.failure(e)
+            }
+        }
+
+    override suspend fun getFirstRaceAtCircuit(circuitId: String): Result<Race?> = withContext(Dispatchers.IO) {
+        try {
+            Result.success(f1ApiService.getRacesAtCircuit(circuitId).mrData.raceTable.races.firstOrNull())
+        } catch (e: Exception) {
             Result.failure(e)
         }
     }

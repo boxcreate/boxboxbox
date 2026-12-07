@@ -159,9 +159,9 @@ private fun ComingUpHeroFixed(
             contentDescription = null,
             modifier = Modifier
                 .matchParentSize()
-                .alpha(0.04f) // Reduced visibility further
+                .alpha(0.04f)
                 .graphicsLayer {
-                    translationX = animatedHorizontalBias * 25f // Reduced intensity
+                    translationX = animatedHorizontalBias * 25f
                     translationY = animatedVerticalBias * 25f
                     scaleX = 1.1f 
                     scaleY = 1.1f
@@ -186,8 +186,8 @@ private fun ComingUpHeroFixed(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 16.dp), // Reduced padding
-            verticalArrangement = Arrangement.spacedBy(12.dp) // Reduced spacing
+                .padding(horizontal = 20.dp, vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             // Race Header
             Row(
@@ -235,7 +235,7 @@ private fun ComingUpHeroFixed(
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(8.dp) // Reduced spacing
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 // 1. NEXT MAIN EVENT header
                 Text(
@@ -262,7 +262,7 @@ private fun ComingUpHeroFixed(
                     accentColor = accentColor
                 )
                 
-                // 4. Date & Time - Now below countdown
+                // 4. Date & Time - below countdown
                 Text(
                     text = formatFullDateTime(targetDateTime),
                     fontFamily = michromaFont,
@@ -311,7 +311,7 @@ private fun ComingUpHeroFixed(
             
             // Weekend Schedule - Horizontal Scroll with Priority
             Column(
-                verticalArrangement = Arrangement.spacedBy(6.dp) // Reduced spacing
+                verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 Text(
                     text = "WEEKEND SCHEDULE",
@@ -400,7 +400,7 @@ private fun ActiveWeekendHeroFixed(
             contentDescription = null,
             modifier = Modifier
                 .matchParentSize()
-                .alpha(0.04f) // Reduced visibility further
+                .alpha(0.04f)
                 .graphicsLayer {
                     translationX = animatedHorizontalBias * 25f
                     translationY = animatedVerticalBias * 25f
@@ -499,7 +499,6 @@ private fun ActiveWeekendHeroFixed(
                     
                     // Merge completed events with ESPN results
                     // Sort by session type priority (reversed) so last completed is first
-                    // Or rely on date/time if available
                     val mergedEvents = state.completedEvents.map { completed ->
                         val espnResult = state.sessionResults.find { it.sessionType == completed.sessionType }
                         completed to espnResult

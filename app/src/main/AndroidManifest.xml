@@ -67,6 +67,10 @@
             </intent-filter>
         </service>
 
+        <receiver
+            android:name=".ui.redesign.today.SessionReminderReceiver"
+            android:exported="false" />
+
         <!-- Default Notification Icon and Color -->
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_icon"

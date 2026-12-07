@@ -51,7 +51,7 @@ object NewsCategorizer {
     private val SPECULATION = Pattern.compile("\\b(rumour|speculation|silly season|hint(s)?|tease(s)?|claims|insists|denies|admits|confesses|reveals|opens up|opinion|verdict|column|analysis|hot take)\\b", Pattern.CASE_INSENSITIVE)
     private val EMOTIONS = Pattern.compile("\\b(fears|worried|concern|regret|sorry|apology|delighted|shocked|surprise|confused|doubt|pressure|nightmare|dream)\\b", Pattern.CASE_INSENSITIVE)
 
-    // Cool Down Patterns (Now Others)
+    // Cool Down Patterns (categorized as Others)
     private val MEDIA = Pattern.compile("\\b(podcast|video|vlog|interview|exclusive|chat|q&a|quiz|trivia|challenge|game|esports|sim racing|movie|film|drive to survive|gallery|photo)\\b", Pattern.CASE_INSENSITIVE)
     private val UTILITY = Pattern.compile("\\b(how to watch|start time|schedule|timetable|weather|forecast|tv guide|live stream|tickets|merch|shop|auction|sale)\\b", Pattern.CASE_INSENSITIVE)
     private val OTHER_SERIES = Pattern.compile("\\b(f1 academy|w series|formula 2|f2|formula 3|f3|formula e|fe|wec|le mans|indycar|nascar|motogp|karting)\\b", Pattern.CASE_INSENSITIVE)

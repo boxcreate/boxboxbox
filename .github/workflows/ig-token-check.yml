@@ -1,0 +1,41 @@
+name: Instagram token check
+
+on:
+  schedule:
+    # Mondays at 04:23 UTC
+    - cron: '23 4 * * 1'
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-node@v4
+      with:
+        node-version: '20'
+
+    - name: Check token
+      id: check
+      env:
+        IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+        IG_APP_ID: ${{ secrets.IG_APP_ID }}
+        IG_APP_SECRET: ${{ secrets.IG_APP_SECRET }}
+      run: node .github/scripts/check_ig_token.js
+
+    - name: Open or update an issue
+      if: failure() && steps.check.outcome == 'failure'
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        title="Instagram token needs replacing"
+        existing=$(gh issue list --state open --search "\"$title\" in:title" --json number -q '.[0].number')
+        if [ -n "$existing" ]; then
+          gh issue comment "$existing" --body-file ig_token_problem.txt
+        else
+          gh issue create --title "$title" --body-file ig_token_problem.txt
+        fi

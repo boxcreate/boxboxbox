@@ -171,7 +171,6 @@ fun FeedScreen(
         TabItem("GAMES", Icons.Default.SportsEsports),
         TabItem("AUDIO", Icons.Default.Headphones)
     )
-    // Initialize pager with the persisted state or initialTab if provided (though initialTab is mostly 0)
     // Initialize pager with the persisted state or initialTab if provided
     // We prioritize the explicit initialTab (navigation) over ViewModel state
     val startPage = if (initialTab != 0) initialTab else selectedTabIndex
@@ -203,7 +202,7 @@ fun FeedScreen(
             videosListState.scrollToItem(0)
         }
         
-        // No specific scroll state reset needed for Game tab (Index 4) or Audio (Index 5) yet
+        // No scroll state reset is needed for Game tab (Index 4) or Audio (Index 5)
 
 
     }
@@ -226,7 +225,7 @@ fun FeedScreen(
                     newsViewModel.refreshNews()
                 }
                 3 -> videosListState.animateScrollToItem(0)
-                // 4 (Game) and 5 (Audio) don't have scrollable lists to reset yet
+                // 4 (Game) and 5 (Audio) don't have scrollable lists to reset
             }
         }
     }
@@ -270,7 +269,7 @@ fun FeedScreen(
                                         newsViewModel.refreshNews()
                                     }
                                     3 -> videosListState.animateScrollToItem(0)
-                                    // 4 and 5 don't have scrollable lists yet
+                                    // 4 and 5 don't have scrollable lists
                                 }
                             } else {
                                 // Switch tab

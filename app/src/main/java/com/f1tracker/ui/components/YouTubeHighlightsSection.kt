@@ -274,7 +274,7 @@ private fun YouTubeHighlightCard(
                 }
             }
             
-            // Video title with better spacing
+            // Video title
             Box(
                 modifier = Modifier
                     .fillMaxWidth()

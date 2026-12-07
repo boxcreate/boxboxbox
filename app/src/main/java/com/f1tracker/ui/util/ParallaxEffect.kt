@@ -61,15 +61,11 @@ fun rememberParallaxState(
                         val roll = Math.toDegrees(orientation[2].toDouble()).toFloat()
                         
                         // Normalize and clamp
-                        // We clamp to a small range (e.g. +/- 10 degrees) so the user doesn't have to tilt wildly
+                        // Clamped to a small range (e.g. +/- 10 degrees) so only a slight tilt is needed
                         val normPitch = (pitch.coerceIn(-maxRotationDegrees, maxRotationDegrees) / maxRotationDegrees)
                         val normRoll = (roll.coerceIn(-maxRotationDegrees, maxRotationDegrees) / maxRotationDegrees)
                         
-                        // For landscape/portrait awareness, we might need to swap, but usually 
-                        // Roll drives horizontal parallax in portrait mode.
-                        
-                        // Inverted roll for natural "window" feel (move phone right -> look left)
-                        // Or non-inverted for "layer" feel (move phone right -> layer slides left)
+                        // Roll drives horizontal parallax and pitch drives vertical parallax (portrait orientation).
                         
                         parallaxState.value = ParallaxState(
                             horizontalBias = normRoll, 

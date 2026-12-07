@@ -36,8 +36,7 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
     }
 
     override fun onNewToken(token: String) {
-        // Send token to server if needed
-        android.util.Log.d("FCM", "Refreshed token: $token")
+        // The token is not stored or sent to a server.
     }
 
     private fun sendNotification(title: String?, messageBody: String?, channelId: String?, imageUrl: String?, url: String?, targetTab: String?) {
@@ -63,8 +62,6 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
         val finalChannelId = channelId ?: "f1_updates_channel_v3"
         val soundUri = android.net.Uri.parse("android.resource://" + packageName + "/" + R.raw.notification_sound)
         
-        // Use a generic icon if the small one is problematic, but for now stick to small
-        // Ensure it's the one we expect.
         val largeIcon = android.graphics.BitmapFactory.decodeResource(resources, R.drawable.ic_notification_large)
 
         // Determine priority based on channel
@@ -112,7 +109,7 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
                 .build()
 
             val channelName = when (finalChannelId) {
-                "f1_nuclear" -> "Nuclear Updates"
+                "f1_nuclear" -> "Breaking News"
                 "f1_major" -> "Major Updates"
                 "f1_digest" -> "Daily Digest"
                 "f1_app_updates" -> "App Updates"

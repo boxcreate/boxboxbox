@@ -50,7 +50,7 @@ private val accentSpotify = Color(0xFF1DB954)
 private val accentYouTube = Color(0xFFFF0000)
 private val accentNews = Color(0xFF00D2BE)
 private val cardBg = Color(0xFF0D0D0D)
-private val gridHeight = 280.dp  // Increased from 240dp
+private val gridHeight = 280.dp
 private val cardGap = 12.dp
 private val cornerRadius = 18.dp
 

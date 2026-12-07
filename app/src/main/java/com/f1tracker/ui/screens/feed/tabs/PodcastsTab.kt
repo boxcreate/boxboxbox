@@ -16,26 +16,24 @@ fun PodcastsTab(
     onEpisodeClick: (PodcastEpisode) -> Unit,
     onPlayPause: () -> Unit,
     onPodcastClick: (Podcast) -> Unit,
-    selectedPodcast: Podcast?
+    selectedPodcast: Podcast?,
+    contentPadding: PaddingValues = PaddingValues(bottom = 80.dp)
 ) {
     LazyColumn(
-        modifier = Modifier.fillMaxSize()
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = contentPadding
     ) {
-        item {
+        item(key = "podcasts") {
             com.f1tracker.ui.components.PodcastsSection(
                 podcasts = podcasts,
                 currentlyPlayingEpisode = currentlyPlayingEpisode,
                 isPlaying = isPlaying,
                 onEpisodeClick = onEpisodeClick,
                 onPlayPause = onPlayPause,
-                onViewMoreClick = { /* TODO: Handle view more */ },
+                onViewMoreClick = { /* No action */ },
                 onPodcastClick = onPodcastClick,
                 selectedPodcast = selectedPodcast
             )
-        }
-        
-        item {
-            Spacer(modifier = Modifier.height(80.dp))
         }
     }
 }

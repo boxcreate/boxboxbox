@@ -1,17 +1,17 @@
-name: 🐛 Bug Report
-description: Something isn't working as expected
+name: Bug report
+description: Report a defect in the app
 labels: ["bug"]
 body:
   - type: markdown
     attributes:
       value: |
-        Thanks for taking the time to report a bug! Please fill out the details below so we can fix it quickly.
+        Provide the details below so the issue can be reproduced and fixed.
 
   - type: input
     id: app-version
     attributes:
-      label: App Version
-      description: "Which version of BOXBOXBOX are you running? (Check Settings or About)"
+      label: App version
+      description: "The app version, shown in Settings or About."
       placeholder: "e.g. v1.21"
     validations:
       required: true
@@ -19,8 +19,8 @@ body:
   - type: input
     id: device
     attributes:
-      label: Device & Android Version
-      description: "Your phone model and Android version"
+      label: Device and Android version
+      description: "Device model and Android version."
       placeholder: "e.g. OnePlus 12, Android 15"
     validations:
       required: true
@@ -28,7 +28,7 @@ body:
   - type: dropdown
     id: area
     attributes:
-      label: Which area is affected?
+      label: Affected area
       options:
         - Live Timing
         - Live Stream Player
@@ -44,9 +44,9 @@ body:
   - type: textarea
     id: description
     attributes:
-      label: What happened?
-      description: "Describe the bug clearly. What did you expect vs what actually happened?"
-      placeholder: "When I open the Live Stream during a session, the video loads but there's no audio..."
+      label: Description
+      description: "Describe the expected behaviour and the actual behaviour."
+      placeholder: "The live timing screen stays on Connecting during a session."
     validations:
       required: true
 
@@ -54,19 +54,18 @@ body:
     id: steps
     attributes:
       label: Steps to reproduce
-      description: "How can we trigger this bug?"
+      description: "The steps that trigger the issue."
       placeholder: |
         1. Open the app
-        2. Go to Live Stream
-        3. Select SKY F1
-        4. ...
+        2. Open the Live tab
+        3. ...
     validations:
       required: false
 
   - type: textarea
     id: screenshots
     attributes:
-      label: Screenshots / Screen Recording
-      description: "If applicable, add screenshots or a screen recording"
+      label: Screenshots or screen recording
+      description: "Attach screenshots or a screen recording if available."
     validations:
       required: false

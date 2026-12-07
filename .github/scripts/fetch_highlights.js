@@ -1,17 +1,17 @@
 const fs = require('fs');
 const https = require('https');
 
-// CONFIG
+// Configuration
 const OUTPUT_FILE = 'data/f1_highlights.json';
-const PLAYLIST_ID = 'UUB_qr75-ydFVKSF9Dmo6izg'; // F1 Channel Uploads (Derived from user provided Channel ID)
+const PLAYLIST_ID = 'UUB_qr75-ydFVKSF9Dmo6izg'; // Formula 1 channel uploads playlist
 const START_DATE = new Date('2024-03-01T00:00:00Z');
-const MAX_PAGES = 100; // Increased to cover full season history
+const MAX_PAGES = 100;
 
-// SECRETS
+// Credentials
 const API_KEY = process.env.YOUTUBE_API_KEY;
 
 if (!API_KEY) {
-    console.error("❌ Error: YOUTUBE_API_KEY missing.");
+    console.error("[ERROR] YOUTUBE_API_KEY missing.");
     process.exit(1);
 }
 
@@ -50,14 +50,14 @@ async function run() {
         if (fs.existsSync(OUTPUT_FILE)) {
             try {
                 existingVideos = JSON.parse(fs.readFileSync(OUTPUT_FILE));
-                console.log(`📚 Loaded ${existingVideos.length} existing videos.`);
+                console.log(`[INFO] Loaded ${existingVideos.length} existing videos.`);
             } catch (e) {
-                console.warn("⚠️ Corrupt existing file, starting fresh.");
+                console.warn("[WARN] Corrupt existing file, starting fresh.");
             }
         }
         const existingIds = new Set(existingVideos.map(v => v.id));
 
-        console.log(`📡 Fetching F1 Highlights since ${START_DATE.toISOString()}...`);
+        console.log(`[INFO] Fetching F1 Highlights since ${START_DATE.toISOString()}...`);
 
         let newVideos = [];
         let nextPageToken = '';
@@ -67,7 +67,7 @@ async function run() {
 
         while (keepFetching && pageCount < MAX_PAGES) {
             pageCount++;
-            console.log(`   📄 Fetching Page ${pageCount}...`);
+            console.log(`   [INFO] Fetching Page ${pageCount}...`);
 
             const url = `https://www.googleapis.com/youtube/v3/playlistItems?part=snippet,contentDetails&playlistId=${PLAYLIST_ID}&maxResults=50&key=${API_KEY}&pageToken=${nextPageToken}`;
 
@@ -75,7 +75,7 @@ async function run() {
             const items = response.items || [];
 
             if (items.length === 0) {
-                console.log("   ⚠️ No items found on this page.");
+                console.log("   [INFO] No items found on this page.");
                 break;
             }
 
@@ -84,36 +84,26 @@ async function run() {
                 const title = item.snippet.title;
                 const videoId = item.contentDetails.videoId;
 
-                // Stop if we go before March 1, 2025
+                // Stop at START_DATE.
                 if (pubDate < START_DATE) {
-                    console.log(`   🛑 Reached cutoff date: ${pubDate.toISOString()}`);
+                    console.log(`   [INFO] Reached cutoff date: ${pubDate.toISOString()}`);
                     keepFetching = false;
                     break;
                 }
 
-                // Check for duplicates (Stop Condition)
+                // Stop after two videos that are already stored (the playlist is newest first).
                 if (existingIds.has(videoId)) {
-                    console.log(`   found existing video: "${title}"`);
+                    console.log(`   [INFO] Existing video: "${title}"`);
                     duplicateMatchCount++;
                     if (duplicateMatchCount >= 2) {
-                        console.log("   🛑 Found 2 consecutive matches. Stopping fetch (Incremental Update).");
+                        console.log("   [INFO] Found 2 existing videos. Stopping the incremental fetch.");
                         keepFetching = false;
                         break;
                     }
-                    continue; // Skip adding, it's already in existing
+                    continue;
                 }
 
-                // Reset duplicate counter if we find a new video (interleaved?)
-                // Actually, strictly speaking, if we find a video that is NOT in highlights, it's just ignored.
-                // If we find a video that IS in highlights but not in our file (weird?), we add it. 
-                // We shouldn't reset duplicateMatchCount because API returns sorted. 
-                // Once we hit duplicates, we are in the "old" territory. 
-                // However, user asked for "2 for better strictness".
-                // If we find 1 duplicate, then a non-duplicate (new?), then 1 duplicate, that's weird.
-                // But generally, the feed is chronological.
-                // We will NOT reset the counter, effectively looking for 2 accumulated matches to stop.
-
-                // Filter by Title Format
+                // Keep only videos whose titles match the highlights format.
                 if (TITLE_REGEX.test(title)) {
                     // Extract Session and Race info
                     const match = title.match(TITLE_REGEX);
@@ -136,12 +126,12 @@ async function run() {
 
             nextPageToken = response.nextPageToken;
             if (!nextPageToken) {
-                console.log("   🛑 No more pages.");
+                console.log("   [INFO] No more pages.");
                 break;
             }
         }
 
-        console.log(`✅ Fetched ${newVideos.length} NEW highlights.`);
+        console.log(`[INFO] Fetched ${newVideos.length} NEW highlights.`);
 
         // Merge New + Existing
         // Since we are prepending new ones, and we filtered duplicates, this is clean.
@@ -152,10 +142,10 @@ async function run() {
 
         // Save
         fs.writeFileSync(OUTPUT_FILE, JSON.stringify(allVideos, null, 2));
-        console.log(`💾 Saved ${allVideos.length} total videos to ${OUTPUT_FILE}`);
+        console.log(`[INFO] Saved ${allVideos.length} total videos to ${OUTPUT_FILE}`);
 
     } catch (error) {
-        console.error("❌ Failed:", error.message);
+        console.error("[ERROR] Failed:", error.message);
         process.exit(1);
     }
 }

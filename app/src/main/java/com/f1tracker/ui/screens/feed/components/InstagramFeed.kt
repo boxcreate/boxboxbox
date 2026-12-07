@@ -127,7 +127,7 @@ fun InstagramFeedList(
     ) {
         androidx.compose.foundation.pager.VerticalPager(
             state = pagerState,
-            beyondBoundsPageCount = 3, // Preload 3 pages for seamless doomscrolling
+            beyondBoundsPageCount = 3, // Preload 3 pages for smooth scrolling
             modifier = Modifier
                 .fillMaxSize()
                 .nestedScroll(nestedScrollConnection),
@@ -878,5 +878,3 @@ private fun formatCount(count: Int): String {
         else -> count.toString()
     }
 }
-
-// GlassmorphicLoadingIndicator now imported from shared components

@@ -1,9 +1,14 @@
 package com.f1tracker.ui.navigation
 
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import com.f1tracker.ui.redesign.shell.BoxAppShell
 import com.f1tracker.ui.screens.SplashScreen
-import com.f1tracker.ui.screens.MainAppScreen
 
+/** Shows the splash screen once, then the app shell. */
 @Composable
 fun AppNavigation(
     updateStatus: com.f1tracker.util.UpdateStatus? = null,
@@ -12,8 +17,8 @@ fun AppNavigation(
     intentData: Pair<String, String>? = null,
     onIntentHandled: () -> Unit = {}
 ) {
-    var showSplash by remember { mutableStateOf(true) }
-    
+    var showSplash by rememberSaveable { mutableStateOf(true) }
+
     if (showSplash) {
         SplashScreen(
             onSplashComplete = {
@@ -21,13 +26,11 @@ fun AppNavigation(
             }
         )
     } else {
-        MainAppScreen(
+        BoxAppShell(
             updateStatus = updateStatus,
-            showUpdateDialog = showUpdateDialog,
-            onShowUpdateDialogChange = onShowUpdateDialogChange,
+            onUpdateClick = { onShowUpdateDialogChange(true) },
             intentData = intentData,
             onIntentHandled = onIntentHandled
         )
     }
 }
-
