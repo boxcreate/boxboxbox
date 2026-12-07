@@ -7,7 +7,7 @@ const F1_CHANNEL_ID = 'UCB_qr75-ydFVKSF9Dmo6izg';
 const F1_UPLOADS_PLAYLIST = 'UULFB_qr75-ydFVKSF9Dmo6izg';
 
 if (!API_KEY) {
-    console.error("❌ Error: YOUTUBE_API_KEY missing.");
+    console.error("[ERROR] YOUTUBE_API_KEY missing.");
     process.exit(1);
 }
 
@@ -33,6 +33,12 @@ const CLASSIFIERS = {
     NEWS: /(Announce|Confirm|Sign|Contract|Moving to|Breaking)/i,
     TECH: /(Tech Talk|Upgrade|Aero|Floor|Wing|Car Launch)/i,
 };
+
+// F1 RELEVANCE: a video outside the trusted channels must name the sport in its title or channel.
+const F1_TERMS = /\b(F1|Formula\s?(1|One)|Grand Prix)\b/i;
+function isAboutF1(item) {
+    return F1_TERMS.test(item.snippet.title) || F1_TERMS.test(item.snippet.channelTitle);
+}
 
 // NON-ENGLISH PATTERNS
 const NON_ENGLISH_PATTERNS = [
@@ -128,9 +134,9 @@ async function fetchVideoDetails(videoIds) {
 // FEED GENERATORS
 // ═══════════════════════════════════════════════════════════════════
 
-// 1. OFFICIAL FEED - F1 Channel uploads (uses playlistItems - 1 unit!)
+// 1. Official feed: Formula 1 channel uploads (playlistItems, 1 quota unit per request)
 async function fetchOfficialFeed() {
-    console.log('📺 Fetching Official F1 feed...');
+    console.log('[INFO] Fetching Official F1 feed...');
     const url = `https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&playlistId=${F1_UPLOADS_PLAYLIST}&maxResults=50&key=${API_KEY}`;
     const response = await fetchJson(url);
 
@@ -141,13 +147,13 @@ async function fetchOfficialFeed() {
         .filter(item => parseDuration(item.contentDetails?.duration) > 60)
         .map(processVideo);
 
-    console.log(`   ✅ ${videos.length} official videos`);
+    console.log(`   [INFO] ${videos.length} official videos`);
     return videos;
 }
 
 // 2. TRENDING FEED - Popular F1 content across channels
 async function fetchTrendingFeed() {
-    console.log('🔥 Fetching Trending feed...');
+    console.log('[INFO] Fetching Trending feed...');
     const url = `https://www.googleapis.com/youtube/v3/search?part=snippet&q=Formula%201&type=video&order=viewCount&maxResults=50&key=${API_KEY}`;
     const searchResults = await fetchJson(url);
 
@@ -157,15 +163,16 @@ async function fetchTrendingFeed() {
     const videos = details
         .filter(item => parseDuration(item.contentDetails?.duration) > 60)
         .filter(isEnglish)
+        .filter(isAboutF1)
         .map(processVideo);
 
-    console.log(`   ✅ ${videos.length} trending videos`);
+    console.log(`   [INFO] ${videos.length} trending videos`);
     return videos;
 }
 
 // 3. ANALYSIS FEED - Commentary and explainer content
 async function fetchAnalysisFeed() {
-    console.log('📊 Fetching Analysis feed...');
+    console.log('[INFO] Fetching Analysis feed...');
     const url = `https://www.googleapis.com/youtube/v3/search?part=snippet&q=F1%20analysis%20explained&type=video&order=date&maxResults=30&key=${API_KEY}`;
     const searchResults = await fetchJson(url);
 
@@ -178,10 +185,10 @@ async function fetchAnalysisFeed() {
         .filter(item => parseDuration(item.contentDetails?.duration) > 60)
         .filter(isEnglish)
         .filter(item => trustedChannels.some(ch => item.snippet.channelTitle.includes(ch)) ||
-            CLASSIFIERS.ANALYSIS.test(item.snippet.title))
+            (CLASSIFIERS.ANALYSIS.test(item.snippet.title) && isAboutF1(item)))
         .map(processVideo);
 
-    console.log(`   ✅ ${videos.length} analysis videos`);
+    console.log(`   [INFO] ${videos.length} analysis videos`);
     return videos;
 }
 
@@ -222,14 +229,14 @@ async function run() {
         fs.writeFileSync('data/f1_youtube.json', JSON.stringify(merged, null, 2));
 
         console.log('\n═══════════════════════════════════════');
-        console.log(`💾 Saved: data/f1_official.json (${official.length})`);
-        console.log(`💾 Saved: data/f1_trending.json (${trending.length})`);
-        console.log(`💾 Saved: data/f1_analysis.json (${analysis.length})`);
-        console.log(`💾 Saved: data/f1_youtube.json (${merged.length} merged)`);
+        console.log(`[INFO] Saved: data/f1_official.json (${official.length})`);
+        console.log(`[INFO] Saved: data/f1_trending.json (${trending.length})`);
+        console.log(`[INFO] Saved: data/f1_analysis.json (${analysis.length})`);
+        console.log(`[INFO] Saved: data/f1_youtube.json (${merged.length} merged)`);
         console.log('═══════════════════════════════════════');
 
     } catch (error) {
-        console.error("❌ Failed:", error.message);
+        console.error("[ERROR] Failed:", error.message);
         process.exit(1);
     }
 }
