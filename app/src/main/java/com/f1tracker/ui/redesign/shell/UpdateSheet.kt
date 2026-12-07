@@ -22,7 +22,6 @@ import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -134,67 +133,74 @@ private fun UpdateSheetContent(
         listOfNotNull(releaseDate(release.publishedAt), downloadSize(sizeBytes)).joinToString(", ")
     }
     val scroll = rememberScrollState()
-    // Each change of state brings the actions and the line that explains them into view.
-    LaunchedEffect(progress::class, (progress as? UpdateProgress.Waiting)?.reason) {
-        if (progress != UpdateProgress.Ready) scroll.animateScrollTo(scroll.maxValue)
-    }
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .verticalScroll(scroll)
-            .padding(bottom = 20.dp),
-    ) {
-        BrandPanel(version)
-        Column(Modifier.padding(start = 18.dp, end = 18.dp, top = 18.dp)) {
-            Text(
-                text = "UPDATE AVAILABLE",
-                style = cardDisplayTitle(),
-                color = colors.text,
-                maxLines = 1,
-                modifier = Modifier.semantics { heading() },
-            )
-            Spacer(Modifier.height(6.dp))
-            Text(
-                text = if (facts.isEmpty()) "Version $version is ready to install." else "Version $version is ready to install. $facts.",
-                style = type.label,
-                color = colors.textSoft,
-            )
-        }
-        if (notes.isNotEmpty()) {
-            Box(
-                Modifier
-                    .padding(top = 22.dp)
-                    .fillMaxWidth()
-                    .height(1.dp)
-                    .background(colors.divider),
-            )
-            Text(
-                text = "What's new",
-                style = type.cardTitle,
-                color = colors.text,
-                modifier = Modifier
-                    .padding(start = 18.dp, end = 18.dp, top = 16.dp, bottom = 10.dp)
-                    .semantics { heading() },
-            )
-            Column(
-                modifier = Modifier.padding(horizontal = 18.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                notes.forEach { note -> NoteLine(note) }
+    // The panel, version and notes scroll; the actions and the line under them stay pinned to the
+    // bottom of the sheet, so the update button is in view however long the notes are.
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier
+                .weight(1f, fill = false)
+                .verticalScroll(scroll)
+                .padding(bottom = 20.dp),
+        ) {
+            BrandPanel(version)
+            Column(Modifier.padding(start = 18.dp, end = 18.dp, top = 18.dp)) {
+                Text(
+                    text = "UPDATE AVAILABLE",
+                    style = cardDisplayTitle(),
+                    color = colors.text,
+                    maxLines = 1,
+                    modifier = Modifier.semantics { heading() },
+                )
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    text = if (facts.isEmpty()) "Version $version is ready to install." else "Version $version is ready to install. $facts.",
+                    style = type.label,
+                    color = colors.textSoft,
+                )
+            }
+            if (notes.isNotEmpty()) {
+                Box(
+                    Modifier
+                        .padding(top = 22.dp)
+                        .fillMaxWidth()
+                        .height(1.dp)
+                        .background(colors.divider),
+                )
+                Text(
+                    text = "What's new",
+                    style = type.cardTitle,
+                    color = colors.text,
+                    modifier = Modifier
+                        .padding(start = 18.dp, end = 18.dp, top = 16.dp, bottom = 10.dp)
+                        .semantics { heading() },
+                )
+                Column(
+                    modifier = Modifier.padding(horizontal = 18.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    notes.forEach { note -> NoteLine(note) }
+                }
             }
         }
+        // A hairline marks the edge of the notes while more of them lie below.
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(1.dp)
+                .background(if (scroll.canScrollForward) colors.divider else colors.card),
+        )
         UpdateActions(
             progress = progress,
             onUpdate = onUpdate,
             onLater = onLater,
             onCancel = onCancel,
-            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 24.dp),
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp),
         )
         Text(
             text = progressNote(progress),
             style = type.caption,
             color = if (progress is UpdateProgress.Failed || progress is UpdateProgress.Waiting) colors.textSoft else colors.text2,
-            modifier = Modifier.padding(start = 18.dp, end = 18.dp, top = 12.dp),
+            modifier = Modifier.padding(start = 18.dp, end = 18.dp, top = 12.dp, bottom = 20.dp),
         )
     }
 }
@@ -250,20 +256,20 @@ private fun BrandPanel(version: String) {
     }
 }
 
-/** One line of the release notes: a bullet row, or a heading over the rows that follow it. */
+/** One line of the release notes: a heading, a bullet row, or a plain paragraph. */
 @Composable
 private fun NoteLine(note: ReleaseNote) {
     val colors = BoxTheme.colors
     val type = BoxTheme.type
-    if (note.heading) {
-        Text(
+    when (note.kind) {
+        NoteKind.Heading -> Text(
             text = note.text,
             style = type.labelStrong,
             color = colors.text2,
             modifier = Modifier.padding(top = 6.dp),
         )
-    } else {
-        Row {
+        NoteKind.Paragraph -> Text(text = note.text, style = type.body, color = colors.textSoft)
+        NoteKind.Bullet -> Row {
             Box(
                 Modifier
                     .padding(top = 8.dp, end = 12.dp)
@@ -380,21 +386,35 @@ private fun progressNote(progress: UpdateProgress): String = when (progress) {
 /** Height of the brand panel at the top of the sheet. */
 private val BrandPanelHeight = 164.dp
 
+/** How a line of release notes is shown. */
+internal enum class NoteKind { Heading, Bullet, Paragraph }
+
 /** A line of release notes after the markdown has been removed. */
-internal data class ReleaseNote(val text: String, val heading: Boolean)
+internal data class ReleaseNote(val text: String, val kind: NoteKind)
+
+/** A list item marker: "-", "*", "+" or "•", or a number with a full stop or bracket. */
+private val ListMarker = Regex("""^([-*+•]|\d+[.)])\s+""")
 
 /**
- * Turns a release body written in markdown into plain lines: headings, and bullet points or
- * paragraphs as rows. Emphasis, code marks and link targets are removed, and a heading that only
- * repeats "What's new" is dropped because the sheet already says it.
+ * Turns a release body written in markdown into plain lines: headings, list items as bullet rows,
+ * and other lines as paragraphs. Emphasis, code marks and link targets are removed, and a heading
+ * that only repeats "What's new" is dropped because the sheet already says it.
  */
 internal fun releaseNotes(body: String): List<ReleaseNote> {
     val notes = body.lines().mapNotNull { raw ->
         val line = raw.trim()
         if (line.isEmpty() || line.all { it == '-' || it == '*' || it == '_' }) return@mapNotNull null
-        val heading = line.startsWith("#")
-        val text = line
-            .trimStart('#', '-', '*', '+', '•', ' ')
+        val kind = when {
+            line.startsWith("#") -> NoteKind.Heading
+            ListMarker.containsMatchIn(line) -> NoteKind.Bullet
+            else -> NoteKind.Paragraph
+        }
+        val unmarked = when (kind) {
+            NoteKind.Heading -> line.trimStart('#')
+            NoteKind.Bullet -> line.replaceFirst(ListMarker, "")
+            NoteKind.Paragraph -> line
+        }
+        val text = unmarked
             .replace(Regex("""\[([^\]]+)]\([^)]*\)"""), "$1")
             .replace("**", "")
             .replace("__", "")
@@ -402,12 +422,14 @@ internal fun releaseNotes(body: String): List<ReleaseNote> {
             .trim()
         when {
             text.isEmpty() -> null
-            heading && text.trimEnd(':').equals("what's new", ignoreCase = true) -> null
-            else -> ReleaseNote(text = text.trimEnd(':'), heading = heading)
+            kind == NoteKind.Heading && text.trimEnd(':').equals("what's new", ignoreCase = true) -> null
+            else -> ReleaseNote(text = if (kind == NoteKind.Heading) text.trimEnd(':') else text, kind = kind)
         }
     }
     // A heading with nothing after it says nothing.
-    return notes.filterIndexed { index, note -> !note.heading || notes.getOrNull(index + 1)?.heading == false }
+    return notes.filterIndexed { index, note ->
+        note.kind != NoteKind.Heading || notes.getOrNull(index + 1)?.let { it.kind != NoteKind.Heading } == true
+    }
 }
 
 /** "Released on 7 December 2026", or null when the date is unknown. */
