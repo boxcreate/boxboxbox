@@ -55,11 +55,14 @@ internal sealed interface UpdateProgress {
     /** Not started: the sheet offers the update. */
     object Ready : UpdateProgress
 
-    /** The phone's download service holds the download for [reason]; nothing has arrived yet. */
+    /** Nothing has arrived yet, for [reason]. */
     data class Waiting(val reason: WaitReason) : UpdateProgress
 
     /** The package is downloading; [percent] runs from 0 to 100. */
     data class Downloading(val percent: Int) : UpdateProgress
+
+    /** The package is downloaded; the sheet offers to open the installer. */
+    object ReadyToInstall : UpdateProgress
 
     /** The download failed; the sheet offers to try again. */
     object Failed : UpdateProgress
@@ -69,7 +72,8 @@ internal sealed interface UpdateProgress {
  * The update offer as a bottom sheet: one card extending from a brand panel (the stacked wordmark
  * and the new version number on pink), then the version and release date, the release notes, and
  * the actions. While the package downloads the sheet cannot be swiped away; the update button
- * becomes a progress bar that says when the phone is holding the download, with a cancel button.
+ * becomes a progress bar, with a cancel button. Once the package is downloaded the sheet offers to
+ * install it, so a closed installer can be opened again.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -298,7 +302,11 @@ private fun UpdateActions(
         } else {
             CardButton(text = "Later", onClick = onLater, primary = false, modifier = Modifier.weight(1f))
             CardButton(
-                text = if (progress is UpdateProgress.Failed) "Try again" else "Update",
+                text = when (progress) {
+                    UpdateProgress.Failed -> "Try again"
+                    UpdateProgress.ReadyToInstall -> "Install"
+                    else -> "Update"
+                },
                 onClick = onUpdate,
                 modifier = Modifier.weight(1f),
             )
@@ -362,11 +370,9 @@ private fun DownloadBar(progress: UpdateProgress, modifier: Modifier = Modifier)
     }
 }
 
-/** The short label of the download bar while the phone holds the download. */
+/** The short label of the download bar before any bytes arrive. */
 private fun waitLabel(reason: WaitReason): String = when (reason) {
-    WaitReason.Queued -> "Waiting to start"
-    WaitReason.ForWifi -> "Waiting for Wi-Fi"
-    WaitReason.ForNetwork -> "No connection"
+    WaitReason.Connecting -> "Connecting"
     WaitReason.Retrying -> "Retrying"
 }
 
@@ -375,11 +381,10 @@ private fun progressNote(progress: UpdateProgress): String = when (progress) {
     is UpdateProgress.Failed -> "The download did not finish. Check the connection and try again."
     is UpdateProgress.Downloading -> "Android asks you to confirm the install when the download finishes. Your data is kept."
     is UpdateProgress.Waiting -> when (progress.reason) {
-        WaitReason.Queued -> "Your phone has queued the download. It starts as soon as the phone allows."
-        WaitReason.ForWifi -> "Your phone holds large downloads until it is on Wi-Fi. Connect to Wi-Fi, or cancel and try later."
-        WaitReason.ForNetwork -> "The phone is offline. The download continues when it is back online."
-        WaitReason.Retrying -> "The connection dropped. The phone retries the download by itself."
+        WaitReason.Connecting -> "Waiting for GitHub to start sending the file. On some networks this takes up to a minute."
+        WaitReason.Retrying -> "The connection dropped. The download starts again in a moment."
     }
+    UpdateProgress.ReadyToInstall -> "The update is downloaded. Android asks you to confirm the install. Your data is kept."
     UpdateProgress.Ready -> "Android asks you to confirm the install. Your data is kept."
 }
 

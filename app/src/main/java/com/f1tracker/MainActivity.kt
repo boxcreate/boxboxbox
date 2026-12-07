@@ -6,6 +6,7 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.*
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import com.f1tracker.data.local.F1DataProvider
 import com.f1tracker.ui.redesign.shell.UpdateProgress
@@ -128,6 +129,7 @@ class MainActivity : ComponentActivity() {
             var showUpdateDialog by remember { mutableStateOf(false) }
             var updateProgress by remember { mutableStateOf<UpdateProgress>(UpdateProgress.Ready) }
             var downloadJob by remember { mutableStateOf<Job?>(null) }
+            var downloadedUpdate by remember { mutableStateOf<android.net.Uri?>(null) }
             
             // Check for updates on startup
             LaunchedEffect(Unit) {
@@ -160,22 +162,31 @@ class MainActivity : ComponentActivity() {
                         sizeBytes = status.sizeBytes,
                         progress = updateProgress,
                         onUpdate = {
-                            com.f1tracker.util.AnalyticsLogger.appUpdateStarted(status.release.tagName)
-                            updateProgress = UpdateProgress.Waiting(WaitReason.Queued)
                             val downloader = ApkDownloader(this@MainActivity)
-                            downloadJob?.cancel()
-                            downloadJob = lifecycleScope.launch {
-                                downloader.download(status.downloadUrl).collect { state ->
-                                    when (state) {
-                                        is DownloadState.Waiting -> updateProgress = UpdateProgress.Waiting(state.reason)
-                                        is DownloadState.Downloading -> updateProgress = UpdateProgress.Downloading(state.progress)
-                                        is DownloadState.Downloaded -> {
-                                            downloader.installApk(state.uri)
-                                            updateProgress = UpdateProgress.Ready
-                                            showUpdateDialog = false
+                            val ready = downloadedUpdate
+                            if (updateProgress == UpdateProgress.ReadyToInstall && ready != null) {
+                                downloader.installApk(ready)
+                            } else {
+                                com.f1tracker.util.AnalyticsLogger.appUpdateStarted(status.release.tagName)
+                                updateProgress = UpdateProgress.Waiting(WaitReason.Connecting)
+                                downloadJob?.cancel()
+                                downloadJob = lifecycleScope.launch {
+                                    downloader.download(status.downloadUrl).collect { state ->
+                                        when (state) {
+                                            is DownloadState.Waiting -> updateProgress = UpdateProgress.Waiting(state.reason)
+                                            is DownloadState.Downloading -> updateProgress = UpdateProgress.Downloading(state.progress)
+                                            is DownloadState.Downloaded -> {
+                                                downloadedUpdate = state.uri
+                                                updateProgress = UpdateProgress.ReadyToInstall
+                                                // The installer opens over the app only while it is in front;
+                                                // otherwise the sheet's Install button opens it later.
+                                                if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
+                                                    downloader.installApk(state.uri)
+                                                }
+                                            }
+                                            is DownloadState.Error -> updateProgress = UpdateProgress.Failed
+                                            DownloadState.Idle -> Unit
                                         }
-                                        is DownloadState.Error -> updateProgress = UpdateProgress.Failed
-                                        DownloadState.Idle -> Unit
                                     }
                                 }
                             }

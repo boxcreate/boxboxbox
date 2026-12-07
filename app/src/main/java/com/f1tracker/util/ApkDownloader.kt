@@ -1,140 +1,145 @@
 package com.f1tracker.util
 
-import android.app.DownloadManager
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import android.os.Build
-import android.os.Environment
 import androidx.core.content.FileProvider
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.suspendCancellableCoroutine
+import okhttp3.Call
+import okhttp3.Callback
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import okhttp3.Response
 import java.io.File
+import java.io.IOException
+import java.util.concurrent.TimeUnit
+import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
 
-/** Why the system download service is holding a download instead of running it. */
+/** Why the download has no progress to show yet. */
 enum class WaitReason {
-    /** Queued; the service has not started it yet. */
-    Queued,
+    /** Connecting, or waiting for the server to start sending the file. */
+    Connecting,
 
-    /** The phone holds large downloads until it is on Wi-Fi. */
-    ForWifi,
-
-    /** There is no connection; the download resumes when the phone is online. */
-    ForNetwork,
-
-    /** A network error interrupted the download; the service retries by itself. */
+    /** An attempt failed; the next one starts shortly. */
     Retrying,
 }
 
 sealed class DownloadState {
     object Idle : DownloadState()
 
-    /** The download is queued or paused by the system for [reason]. */
+    /** No bytes are arriving yet, for [reason]. */
     data class Waiting(val reason: WaitReason) : DownloadState()
 
     data class Downloading(val progress: Int) : DownloadState()
-    data class Downloaded(val uri: Uri, val mimeType: String? = "application/vnd.android.package-archive") : DownloadState()
+    data class Downloaded(val uri: Uri) : DownloadState()
     data class Error(val message: String) : DownloadState()
 }
 
 /**
- * Downloads the update package through the system download service and reports its state.
+ * Downloads the update package inside the app and hands it to the system installer.
  *
- * Some phones queue or pause a download before it runs (for example until the phone is on Wi-Fi);
- * those periods are reported as [DownloadState.Waiting] rather than as 0 % progress. Cancelling
- * the collecting coroutine removes the download from the system queue.
+ * The file is fetched with the app's own HTTP client into the app's cache, rather than through the
+ * system download service: on some phones that service stops a download job after a few seconds
+ * without data and starts it again, so a server that is slow to answer is never reached. Long
+ * timeouts and a few retries cover slow networks. Cancelling the collecting coroutine stops the
+ * transfer and deletes the partial file.
  */
 class ApkDownloader(private val context: Context) {
 
-    private val downloadManager = context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
+    private val client = OkHttpClient.Builder()
+        .connectTimeout(60, TimeUnit.SECONDS)
+        .readTimeout(60, TimeUnit.SECONDS)
+        .followRedirects(true)
+        .followSslRedirects(true)
+        .build()
 
-    fun download(url: String, fileName: String = "BOXBOXBOX-F1-update.apk"): Flow<DownloadState> = flow {
-        emit(DownloadState.Waiting(WaitReason.Queued))
+    fun download(url: String): Flow<DownloadState> = flow {
+        val dir = File(context.cacheDir, UPDATE_DIR).apply { mkdirs() }
+        // Earlier packages are no longer needed once a new download starts.
+        dir.listFiles()?.forEach { it.delete() }
+        val target = File(dir, FILE_NAME)
+        val partial = File(dir, "$FILE_NAME.part")
 
-        // Delete an earlier copy so the new file keeps its name.
-        try {
-            val file = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), fileName)
-            if (file.exists()) file.delete()
-        } catch (e: Exception) {
-            // The system renames the new file instead.
-        }
-
-        val request = DownloadManager.Request(Uri.parse(url))
-            .setTitle("BOX BOX BOX update")
-            .setDescription("Downloading the new version")
-            .setMimeType(APK_MIME_TYPE)
-            .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE)
-            .setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, fileName)
-            .setAllowedNetworkTypes(DownloadManager.Request.NETWORK_WIFI or DownloadManager.Request.NETWORK_MOBILE)
-
-        val downloadId = downloadManager.enqueue(request)
-        android.util.Log.d(TAG, "Download started with ID: $downloadId")
-
-        var completed = false
-        try {
-            while (true) {
-                val step = poll(downloadId, fileName)
-                emit(step)
-                if (step is DownloadState.Downloaded) {
-                    completed = true
-                    break
+        var attempt = 1
+        while (true) {
+            emit(DownloadState.Waiting(WaitReason.Connecting))
+            try {
+                fetch(url, partial) { percent -> emit(DownloadState.Downloading(percent)) }
+                if (!partial.renameTo(target)) throw IOException("Could not save the update")
+                val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", target)
+                emit(DownloadState.Downloaded(uri))
+                return@flow
+            } catch (e: CancellationException) {
+                partial.delete()
+                throw e
+            } catch (e: IOException) {
+                partial.delete()
+                android.util.Log.w(TAG, "Download attempt $attempt failed", e)
+                if (attempt >= MAX_ATTEMPTS) {
+                    emit(DownloadState.Error(e.message ?: "Download failed"))
+                    return@flow
                 }
-                if (step is DownloadState.Error) break
-                delay(POLL_INTERVAL_MS)
+                emit(DownloadState.Waiting(WaitReason.Retrying))
+                delay(RETRY_DELAY_MS * attempt)
+                attempt++
             }
-        } finally {
-            // A cancelled or failed download is removed so it does not finish in the background.
-            if (!completed) downloadManager.remove(downloadId)
         }
     }.distinctUntilChanged().flowOn(Dispatchers.IO)
 
-    /** Reads the current state of [downloadId] from the system download service. */
-    private fun poll(downloadId: Long, fileName: String): DownloadState {
-        downloadManager.query(DownloadManager.Query().setFilterById(downloadId)).use { cursor ->
-            if (!cursor.moveToFirst()) return DownloadState.Error("Download cancelled")
-            val status = cursor.getInt(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS))
-            return when (status) {
-                DownloadManager.STATUS_SUCCESSFUL -> downloaded(downloadId, fileName)
-                DownloadManager.STATUS_FAILED -> {
-                    val reason = cursor.getInt(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_REASON))
-                    android.util.Log.e(TAG, "Download failed, reason $reason")
-                    DownloadState.Error("Download failed")
+    /** Streams [url] into [file], reporting whole percentages through [onProgress]. */
+    private suspend fun fetch(url: String, file: File, onProgress: suspend (Int) -> Unit) {
+        val request = Request.Builder()
+            .url(url)
+            .header("User-Agent", "BOXBOXBOX/2.0 (Android)")
+            .build()
+        val call = client.newCall(request)
+        val response = call.await()
+        try {
+            if (!response.isSuccessful) throw IOException("Server answered ${response.code}")
+            val body = response.body ?: throw IOException("Empty response")
+            val total = body.contentLength()
+            var done = 0L
+            var reported = -1
+            onProgress(0)
+            body.byteStream().use { input ->
+                file.outputStream().use { output ->
+                    val buffer = ByteArray(BUFFER_SIZE)
+                    while (true) {
+                        currentCoroutineContext().ensureActive()
+                        val read = input.read(buffer)
+                        if (read < 0) break
+                        output.write(buffer, 0, read)
+                        done += read
+                        if (total > 0) {
+                            val percent = (done * 100 / total).toInt().coerceIn(0, 99)
+                            if (percent != reported) {
+                                reported = percent
+                                onProgress(percent)
+                            }
+                        }
+                    }
                 }
-                DownloadManager.STATUS_PAUSED -> {
-                    val reason = cursor.getInt(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_REASON))
-                    DownloadState.Waiting(pauseReason(reason))
-                }
-                DownloadManager.STATUS_RUNNING -> {
-                    val done = cursor.getLong(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR))
-                    val total = cursor.getLong(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_TOTAL_SIZE_BYTES))
-                    DownloadState.Downloading(if (total > 0) (done * 100 / total).toInt().coerceIn(0, 99) else 0)
-                }
-                else -> DownloadState.Waiting(WaitReason.Queued)
             }
+            if (total > 0 && done != total) throw IOException("The download ended early")
+        } catch (e: CancellationException) {
+            call.cancel()
+            throw e
+        } finally {
+            response.close()
         }
     }
 
-    private fun downloaded(downloadId: Long, fileName: String): DownloadState {
-        val uri = downloadManager.getUriForDownloadedFile(downloadId)
-        if (uri != null) {
-            android.util.Log.d(TAG, "Download URI: $uri")
-            return DownloadState.Downloaded(uri, downloadManager.getMimeTypeForDownloadedFile(downloadId))
-        }
-        // Fall back to the file path when the service returns no URI.
-        val file = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), fileName)
-        if (!file.exists()) return DownloadState.Error("Failed to get download URI")
-        val fileUri = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-            FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
-        } else {
-            Uri.fromFile(file)
-        }
-        return DownloadState.Downloaded(fileUri)
-    }
-
+    /** Starts the system installer for a downloaded package. */
     fun installApk(uri: Uri) {
         try {
             val intent = Intent(Intent.ACTION_VIEW)
@@ -142,20 +147,31 @@ class ApkDownloader(private val context: Context) {
             intent.setDataAndType(uri, APK_MIME_TYPE)
             context.startActivity(intent)
         } catch (e: Exception) {
-            e.printStackTrace()
+            android.util.Log.e(TAG, "Could not open the installer", e)
         }
     }
 
     private companion object {
         const val TAG = "ApkDownloader"
         const val APK_MIME_TYPE = "application/vnd.android.package-archive"
-        const val POLL_INTERVAL_MS = 250L
-
-        fun pauseReason(reason: Int): WaitReason = when (reason) {
-            DownloadManager.PAUSED_QUEUED_FOR_WIFI -> WaitReason.ForWifi
-            DownloadManager.PAUSED_WAITING_FOR_NETWORK -> WaitReason.ForNetwork
-            DownloadManager.PAUSED_WAITING_TO_RETRY -> WaitReason.Retrying
-            else -> WaitReason.Queued
-        }
+        const val UPDATE_DIR = "updates"
+        const val FILE_NAME = "boxboxbox-update.apk"
+        const val MAX_ATTEMPTS = 3
+        const val RETRY_DELAY_MS = 3_000L
+        const val BUFFER_SIZE = 64 * 1024
     }
+}
+
+/** Runs the call without blocking; cancelling the coroutine cancels the request. */
+private suspend fun Call.await(): Response = suspendCancellableCoroutine { continuation ->
+    continuation.invokeOnCancellation { cancel() }
+    enqueue(object : Callback {
+        override fun onResponse(call: Call, response: Response) {
+            continuation.resume(response) { response.close() }
+        }
+
+        override fun onFailure(call: Call, e: IOException) {
+            if (!continuation.isCancelled) continuation.resumeWithException(e)
+        }
+    })
 }
