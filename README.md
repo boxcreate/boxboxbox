@@ -19,13 +19,32 @@
 
 ## Screens
 
-| Home, race day | Home, season end | Calendar | Race |
-|:---:|:---:|:---:|:---:|
-| <img src="screenshots/home-live.jpg" width="200" alt="Home during a race: the leader, lap count and top three"> | <img src="screenshots/home.jpg" width="200" alt="Home after the final race: the world champion and the final top three"> | <img src="screenshots/calendar.jpg" width="200" alt="Calendar with the podium of each finished round"> | <img src="screenshots/race.jpg" width="200" alt="Race page with the winner, circuit facts and podium"> |
-
-| Classification | Standings | Live | Feed |
-|:---:|:---:|:---:|:---:|
-| <img src="screenshots/race-results.jpg" width="200" alt="Race classification with gaps and places gained"> | <img src="screenshots/standings.jpg" width="200" alt="Drivers' championship standings"> | <img src="screenshots/live.jpg" width="200" alt="Live page after the chequered flag"> | <img src="screenshots/feed.jpg" width="200" alt="Feed of videos, news and social posts"> |
+<table>
+  <tr>
+    <th width="25%">Home, race day</th>
+    <th width="25%">Home, season end</th>
+    <th width="25%">Calendar</th>
+    <th width="25%">Race</th>
+  </tr>
+  <tr>
+    <td width="25%"><img src="screenshots/home-live.jpg" width="100%" alt="Home during a race: the leader, lap count and top three"></td>
+    <td width="25%"><img src="screenshots/home.jpg" width="100%" alt="Home after the final race: the world champion and the final top three"></td>
+    <td width="25%"><img src="screenshots/calendar.jpg" width="100%" alt="Calendar with the podium of each finished round"></td>
+    <td width="25%"><img src="screenshots/race.jpg" width="100%" alt="Race page with the winner, circuit facts and podium"></td>
+  </tr>
+  <tr>
+    <th width="25%">Classification</th>
+    <th width="25%">Standings</th>
+    <th width="25%">Live</th>
+    <th width="25%">Feed</th>
+  </tr>
+  <tr>
+    <td width="25%"><img src="screenshots/race-results.jpg" width="100%" alt="Race classification with gaps and places gained"></td>
+    <td width="25%"><img src="screenshots/standings.jpg" width="100%" alt="Drivers' championship standings"></td>
+    <td width="25%"><img src="screenshots/live.jpg" width="100%" alt="Live page after the chequered flag"></td>
+    <td width="25%"><img src="screenshots/feed.jpg" width="100%" alt="Feed of videos, news and social posts"></td>
+  </tr>
+</table>
 
 ## Features
 
