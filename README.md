@@ -47,7 +47,8 @@ as the session runs.
 | Calendar | The full season with session times in the device time zone, the podium of every finished round, and pages for each round, its circuit and its key sessions. |
 | Live | Live timing from the official Formula 1 feed: timing tower, track map with battles on track, team radio, race control and stewards' decisions, tyre strategy, race analysis (race trace, lap times by tyre, fastest and ideal laps), the championship as it stands, and the live commentary stream. Each driver opens a sheet with sectors, speed traps, position by lap and team radio. |
 | Standings | Drivers' standings for every season since 1950 and constructors' standings since 1958. |
-| Feed | News, YouTube videos, Instagram posts and reels, podcasts with an in-app player, and Hotlap, a time-trial game on real circuit layouts. |
+| Feed | News, YouTube videos, Instagram posts and reels, and podcasts with an in-app player. Reels play in the app. |
+| Games | Hotlap, a time trial on real circuit layouts; Pit stop, a four-wheel change against the clock; and Strategy, a daily race in which every player makes the same tyre, pace and pit calls. Each game has an online leaderboard. |
 | Notifications | Session reminders and news alerts through Firebase Cloud Messaging. |
 | Updates | The app checks GitHub Releases for a newer version and offers to download and install it. |
 
