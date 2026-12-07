@@ -47,6 +47,15 @@ import kotlin.math.*
 
 enum class HotlapState { NAME_ENTRY, READY, COUNTDOWN, PLAYING, DNF, FINISHED }
 
+/** Length of each countdown beat before the first lap of a session. */
+private const val FirstCountdownBeatMs = 500L
+
+/** Length of each countdown beat on a retry, so another attempt starts in under a second. */
+private const val RetryCountdownBeatMs = 250L
+
+/** Pause after a lap ends before Retry accepts a tap, so a late steering tap does not restart. */
+private const val RetryArmDelayMs = 350L
+
 data class TrackData(
     val name: String,
     val location: String,
@@ -164,6 +173,8 @@ fun HotlapGame(
         if (playerName.isEmpty()) HotlapState.NAME_ENTRY else HotlapState.READY
     ) }
     var countdownValue by remember { mutableIntStateOf(3) }
+    // Laps started in this session: the first gets the full countdown, retries a quick one.
+    var lapsStarted by remember { mutableIntStateOf(0) }
     var startTime by remember { mutableLongStateOf(0L) }
     var lapTimeMs by remember { mutableLongStateOf(0L) }
     var isNewPB by remember { mutableStateOf(false) }  // Track if last finish was a PB
@@ -222,7 +233,6 @@ fun HotlapGame(
     var yourRank by remember { mutableIntStateOf(0) }
     
     // Name entry dialog state
-    var nameInput by remember { mutableStateOf("") }
     
     val carSpeed = 0.30f  // units per second
     val steerSpeed = 3.6f  // radians per second
@@ -348,15 +358,16 @@ fun HotlapGame(
             showSettings = false     // Auto-close settings when game starts
             currentLapRecording = mutableListOf()
             currentGhostFrame = 0
+            val beat = if (lapsStarted > 1) RetryCountdownBeatMs else FirstCountdownBeatMs
             countdownValue = 3
             playSound("countdown")
-            delay(500L)
+            delay(beat)
             countdownValue = 2
             playSound("countdown")
-            delay(500L)
+            delay(beat)
             countdownValue = 1
             playSound("countdown")
-            delay(500L)
+            delay(beat)
             playSound("go")
             gameState = HotlapState.PLAYING
             startTime = System.currentTimeMillis() // Set start time when game begins
@@ -758,7 +769,7 @@ fun HotlapGame(
     LaunchedEffect(gameState) {
         if (gameState == HotlapState.DNF || gameState == HotlapState.FINISHED) {
             retryArmed = false
-            delay(700L)
+            delay(RetryArmDelayMs)
             retryArmed = true
         } else {
             retryArmed = true
@@ -782,6 +793,7 @@ fun HotlapGame(
         liveDelta = null
         sectorTimes = listOf(0L, 0L, 0L)
         sectorResults = listOf(-1, -1, -1)
+        lapsStarted++
         // Show the car on the start line during the countdown
         trackData?.points?.let { pts ->
             if (pts.size > 1) {
@@ -810,44 +822,15 @@ fun HotlapGame(
     val extraBottom = with(density) { (navBottomPx - spaceBelowPx).coerceAtLeast(0).toDp() }
 
     if (gameState == HotlapState.NAME_ENTRY) {
-        Dialog(onDismissRequest = onBack) {
-            Box(
-                modifier = Modifier
-                    .background(Color.White, RoundedCornerShape(16.dp))
-                    .border(3.dp, Color.Black, RoundedCornerShape(16.dp))
-                    .padding(24.dp)
-            ) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("ENTER NAME", fontFamily = pixelFont, fontSize = 14.sp, color = Color.Black)
-                    Spacer(Modifier.height(16.dp))
-                    OutlinedTextField(
-                        value = nameInput,
-                        onValueChange = { input ->
-                            if (input.length <= 10) {
-                                nameInput = input.filter { it.isLetterOrDigit() }.uppercase()
-                            }
-                        },
-                        singleLine = true,
-                        modifier = Modifier.width(200.dp)
-                    )
-                    Spacer(Modifier.height(16.dp))
-                    Box(
-                        modifier = Modifier
-                            .background(Color(0xFF00AA00), RoundedCornerShape(4.dp))
-                            .clickable {
-                                if (nameInput.isNotEmpty()) {
-                                    playerName = nameInput
-                                    prefs.edit().putString("player_name", playerName).apply()
-                                    gameState = HotlapState.READY
-                                }
-                            }
-                            .padding(horizontal = 24.dp, vertical = 12.dp)
-                    ) {
-                        Text("OK", fontFamily = pixelFont, fontSize = 12.sp, color = Color.White)
-                    }
-                }
-            }
-        }
+        // The same name dialog as the other games; the name is shared by all of them.
+        com.f1tracker.ui.games.PlayerNameDialog(
+            initial = playerName,
+            onSave = { name ->
+                playerName = com.f1tracker.ui.games.GamePlayer.setName(context, name).name
+                gameState = HotlapState.READY
+            },
+            onDismiss = onBack,
+        )
     }
     
     BoxWithConstraints(

@@ -20,6 +20,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -51,8 +52,13 @@ fun PlayerNameDialog(
     var name by remember { mutableStateOf(initial) }
     val clean = GamePlayer.cleanName(name)
     val focus = remember { FocusRequester() }
-    LaunchedEffect(Unit) { focus.requestFocus() }
     Dialog(onDismissRequest = onDismiss) {
+        // The dialog's window composes after this function, so the field is focused from inside it,
+        // once the field exists; focus is a convenience and never worth a crash.
+        LaunchedEffect(Unit) {
+            withFrameNanos { }
+            runCatching { focus.requestFocus() }
+        }
         Column(
             Modifier
                 .fillMaxWidth()
