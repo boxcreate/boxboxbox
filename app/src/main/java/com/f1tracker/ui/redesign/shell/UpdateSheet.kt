@@ -22,6 +22,7 @@ import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -33,6 +34,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.f1tracker.data.models.GitHubRelease
@@ -43,6 +45,7 @@ import com.f1tracker.ui.design.paddock.CardButton
 import com.f1tracker.ui.design.paddock.CardRadius
 import com.f1tracker.ui.design.paddock.FitWidth
 import com.f1tracker.ui.design.paddock.cardDisplayTitle
+import com.f1tracker.util.WaitReason
 import kotlinx.coroutines.launch
 import java.time.OffsetDateTime
 import java.time.format.DateTimeFormatter
@@ -52,6 +55,9 @@ import java.util.Locale
 internal sealed interface UpdateProgress {
     /** Not started: the sheet offers the update. */
     object Ready : UpdateProgress
+
+    /** The phone's download service holds the download for [reason]; nothing has arrived yet. */
+    data class Waiting(val reason: WaitReason) : UpdateProgress
 
     /** The package is downloading; [percent] runs from 0 to 100. */
     data class Downloading(val percent: Int) : UpdateProgress
@@ -63,8 +69,8 @@ internal sealed interface UpdateProgress {
 /**
  * The update offer as a bottom sheet: one card extending from a brand panel (the stacked wordmark
  * and the new version number on pink), then the version and release date, the release notes, and
- * the actions. While the package downloads the sheet cannot be dismissed and the update button
- * shows the progress.
+ * the actions. While the package downloads the sheet cannot be swiped away; the update button
+ * becomes a progress bar that says when the phone is holding the download, with a cancel button.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -73,10 +79,11 @@ internal fun UpdateSheet(
     sizeBytes: Long,
     progress: UpdateProgress,
     onUpdate: () -> Unit,
+    onCancel: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     val colors = BoxTheme.colors
-    val downloading by rememberUpdatedState(progress is UpdateProgress.Downloading)
+    val downloading by rememberUpdatedState(progress.isActive)
     val sheetState = rememberModalBottomSheetState(
         skipPartiallyExpanded = true,
         confirmValueChange = { it != SheetValue.Hidden || !downloading },
@@ -101,9 +108,14 @@ internal fun UpdateSheet(
             progress = progress,
             onUpdate = onUpdate,
             onLater = close,
+            onCancel = onCancel,
         )
     }
 }
+
+/** True while the download is queued, paused or running. */
+private val UpdateProgress.isActive: Boolean
+    get() = this is UpdateProgress.Downloading || this is UpdateProgress.Waiting
 
 @Composable
 private fun UpdateSheetContent(
@@ -112,6 +124,7 @@ private fun UpdateSheetContent(
     progress: UpdateProgress,
     onUpdate: () -> Unit,
     onLater: () -> Unit,
+    onCancel: () -> Unit,
 ) {
     val colors = BoxTheme.colors
     val type = BoxTheme.type
@@ -120,10 +133,15 @@ private fun UpdateSheetContent(
     val facts = remember(release.publishedAt, sizeBytes) {
         listOfNotNull(releaseDate(release.publishedAt), downloadSize(sizeBytes)).joinToString(", ")
     }
+    val scroll = rememberScrollState()
+    // Each change of state brings the actions and the line that explains them into view.
+    LaunchedEffect(progress::class, (progress as? UpdateProgress.Waiting)?.reason) {
+        if (progress != UpdateProgress.Ready) scroll.animateScrollTo(scroll.maxValue)
+    }
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .verticalScroll(rememberScrollState())
+            .verticalScroll(scroll)
             .padding(bottom = 20.dp),
     ) {
         BrandPanel(version)
@@ -169,15 +187,13 @@ private fun UpdateSheetContent(
             progress = progress,
             onUpdate = onUpdate,
             onLater = onLater,
+            onCancel = onCancel,
             modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 24.dp),
         )
         Text(
-            text = when (progress) {
-                is UpdateProgress.Failed -> "The download did not finish. Check the connection and try again."
-                else -> "Android asks you to confirm the install. Your data is kept."
-            },
+            text = progressNote(progress),
             style = type.caption,
-            color = if (progress is UpdateProgress.Failed) colors.textSoft else colors.text2,
+            color = if (progress is UpdateProgress.Failed || progress is UpdateProgress.Waiting) colors.textSoft else colors.text2,
             modifier = Modifier.padding(start = 18.dp, end = 18.dp, top = 12.dp),
         )
     }
@@ -260,52 +276,20 @@ private fun NoteLine(note: ReleaseNote) {
     }
 }
 
-/** Later and Update side by side; while downloading, one bar that fills with the progress. */
+/** Later and Update side by side; while downloading, a progress bar and a cancel button. */
 @Composable
 private fun UpdateActions(
     progress: UpdateProgress,
     onUpdate: () -> Unit,
     onLater: () -> Unit,
+    onCancel: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val colors = BoxTheme.colors
-    if (progress is UpdateProgress.Downloading) {
-        val fraction = (progress.percent.coerceIn(0, 100) / 100f)
-        Box(
-            modifier = modifier
-                .fillMaxWidth()
-                .height(52.dp)
-                .clip(ButtonShape)
-                .background(colors.raised)
-                .clearAndSetSemantics { contentDescription = "Downloading update, ${progress.percent} percent" },
-        ) {
-            Box(
-                Modifier
-                    .fillMaxHeight()
-                    .fillMaxWidth(fraction)
-                    .background(colors.pink.copy(alpha = 0.32f)),
-            )
-            Row(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(horizontal = 18.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    text = "Downloading",
-                    style = BoxTheme.type.button.copy(fontSize = 16.sp),
-                    color = colors.text,
-                    modifier = Modifier.weight(1f),
-                )
-                Text(
-                    text = "${progress.percent}%",
-                    style = BoxTheme.type.timing.copy(fontSize = 16.sp),
-                    color = colors.text,
-                )
-            }
-        }
-    } else {
-        Row(modifier = modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+    Row(modifier = modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        if (progress.isActive) {
+            DownloadBar(progress, Modifier.weight(1f))
+            CardButton(text = "Cancel", onClick = onCancel, primary = false, modifier = Modifier.width(112.dp))
+        } else {
             CardButton(text = "Later", onClick = onLater, primary = false, modifier = Modifier.weight(1f))
             CardButton(
                 text = if (progress is UpdateProgress.Failed) "Try again" else "Update",
@@ -314,6 +298,83 @@ private fun UpdateActions(
             )
         }
     }
+}
+
+/**
+ * The update button while the download is under way: it fills with the progress, or names what
+ * the phone is waiting for when the system holds the download.
+ */
+@Composable
+private fun DownloadBar(progress: UpdateProgress, modifier: Modifier = Modifier) {
+    val colors = BoxTheme.colors
+    val percent = (progress as? UpdateProgress.Downloading)?.percent?.coerceIn(0, 100)
+    val label = when (progress) {
+        is UpdateProgress.Waiting -> waitLabel(progress.reason)
+        else -> "Downloading"
+    }
+    Box(
+        modifier = modifier
+            .height(52.dp)
+            .clip(ButtonShape)
+            .background(colors.raised)
+            .clearAndSetSemantics {
+                contentDescription = if (percent != null) "Downloading update, $percent percent" else label
+            },
+    ) {
+        if (percent != null) {
+            Box(
+                Modifier
+                    .fillMaxHeight()
+                    .fillMaxWidth(percent / 100f)
+                    .background(colors.pink.copy(alpha = 0.32f)),
+            )
+        }
+        Row(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 18.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = label,
+                style = BoxTheme.type.button.copy(fontSize = 16.sp),
+                color = colors.text,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+            if (percent != null) {
+                Text(
+                    text = "$percent%",
+                    style = BoxTheme.type.timing.copy(fontSize = 16.sp),
+                    color = colors.text,
+                    maxLines = 1,
+                    softWrap = false,
+                )
+            }
+        }
+    }
+}
+
+/** The short label of the download bar while the phone holds the download. */
+private fun waitLabel(reason: WaitReason): String = when (reason) {
+    WaitReason.Queued -> "Waiting to start"
+    WaitReason.ForWifi -> "Waiting for Wi-Fi"
+    WaitReason.ForNetwork -> "No connection"
+    WaitReason.Retrying -> "Retrying"
+}
+
+/** The line under the actions: what happens next, or why the download is waiting. */
+private fun progressNote(progress: UpdateProgress): String = when (progress) {
+    is UpdateProgress.Failed -> "The download did not finish. Check the connection and try again."
+    is UpdateProgress.Downloading -> "Android asks you to confirm the install when the download finishes. Your data is kept."
+    is UpdateProgress.Waiting -> when (progress.reason) {
+        WaitReason.Queued -> "Your phone has queued the download. It starts as soon as the phone allows."
+        WaitReason.ForWifi -> "Your phone holds large downloads until it is on Wi-Fi. Connect to Wi-Fi, or cancel and try later."
+        WaitReason.ForNetwork -> "The phone is offline. The download continues when it is back online."
+        WaitReason.Retrying -> "The connection dropped. The phone retries the download by itself."
+    }
+    UpdateProgress.Ready -> "Android asks you to confirm the install. Your data is kept."
 }
 
 /** Height of the brand panel at the top of the sheet. */

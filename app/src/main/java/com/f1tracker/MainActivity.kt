@@ -16,6 +16,8 @@ import com.f1tracker.ui.design.BoxColors
 import com.f1tracker.ui.design.BoxTheme
 import com.f1tracker.util.ApkDownloader
 import com.f1tracker.util.DownloadState
+import com.f1tracker.util.WaitReason
+import kotlinx.coroutines.Job
 import com.f1tracker.util.UpdateChecker
 import com.f1tracker.util.UpdateStatus
 import dagger.hilt.android.AndroidEntryPoint
@@ -125,6 +127,7 @@ class MainActivity : ComponentActivity() {
             var updateStatus by remember { mutableStateOf<UpdateStatus?>(null) }
             var showUpdateDialog by remember { mutableStateOf(false) }
             var updateProgress by remember { mutableStateOf<UpdateProgress>(UpdateProgress.Ready) }
+            var downloadJob by remember { mutableStateOf<Job?>(null) }
             
             // Check for updates on startup
             LaunchedEffect(Unit) {
@@ -158,11 +161,13 @@ class MainActivity : ComponentActivity() {
                         progress = updateProgress,
                         onUpdate = {
                             com.f1tracker.util.AnalyticsLogger.appUpdateStarted(status.release.tagName)
-                            updateProgress = UpdateProgress.Downloading(0)
+                            updateProgress = UpdateProgress.Waiting(WaitReason.Queued)
                             val downloader = ApkDownloader(this@MainActivity)
-                            lifecycleScope.launch {
+                            downloadJob?.cancel()
+                            downloadJob = lifecycleScope.launch {
                                 downloader.download(status.downloadUrl).collect { state ->
                                     when (state) {
+                                        is DownloadState.Waiting -> updateProgress = UpdateProgress.Waiting(state.reason)
                                         is DownloadState.Downloading -> updateProgress = UpdateProgress.Downloading(state.progress)
                                         is DownloadState.Downloaded -> {
                                             downloader.installApk(state.uri)
@@ -174,6 +179,11 @@ class MainActivity : ComponentActivity() {
                                     }
                                 }
                             }
+                        },
+                        onCancel = {
+                            downloadJob?.cancel()
+                            downloadJob = null
+                            updateProgress = UpdateProgress.Ready
                         },
                         onDismiss = {
                             showUpdateDialog = false
