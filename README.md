@@ -1,35 +1,51 @@
-# BOX BOX BOX
+<p align="center">
+  <img src="screenshots/banner.png" alt="BOX BOX BOX: Home during a race, a race page, the champion, final standings and a finished session" width="100%">
+</p>
 
-An unofficial Formula 1 companion app for Android: race weekend schedules, live timing,
-results, championship standings, news, videos, podcasts and social content.
+<p align="center">
+  An unofficial Formula 1 companion app for Android. It follows each race weekend as it happens,
+  with live timing, results, championship standings, news, videos and podcasts.
+</p>
 
-[Download the latest APK](https://github.com/boxcreate/boxboxbox/releases/latest/download/boxboxbox.apk)
+<p align="center">
+  <a href="https://github.com/boxcreate/boxboxbox/releases/latest/download/boxboxbox.apk"><img src="https://img.shields.io/github/v/release/boxcreate/boxboxbox?style=for-the-badge&label=Download%20APK&color=FF0080&logo=android&logoColor=white" alt="Download the latest APK"></a>
+</p>
 
-[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
-![Platform](https://img.shields.io/badge/Platform-Android-3DDC84.svg)
-![Language](https://img.shields.io/badge/Language-Kotlin-7F52FF.svg)
+<p align="center">
+  <a href="https://www.gnu.org/licenses/gpl-3.0"><img src="https://img.shields.io/badge/License-GPLv3-262626?style=flat-square" alt="License: GPL v3"></a>
+  <img src="https://img.shields.io/badge/Android-8.0%2B-262626?style=flat-square&logo=android&logoColor=white" alt="Android 8.0 or later">
+  <img src="https://img.shields.io/badge/Kotlin-Jetpack%20Compose-262626?style=flat-square&logo=kotlin&logoColor=white" alt="Kotlin and Jetpack Compose">
+</p>
+
+## Screens
+
+| Home, race day | Home, season end | Calendar | Race |
+|:---:|:---:|:---:|:---:|
+| <img src="screenshots/home-live.jpg" width="200" alt="Home during a race: the leader, lap count and top three"> | <img src="screenshots/home.jpg" width="200" alt="Home after the final race: the world champion and the final top three"> | <img src="screenshots/calendar.jpg" width="200" alt="Calendar with the podium of each finished round"> | <img src="screenshots/race.jpg" width="200" alt="Race page with the winner, circuit facts and podium"> |
+
+| Classification | Standings | Live | Feed |
+|:---:|:---:|:---:|:---:|
+| <img src="screenshots/race-results.jpg" width="200" alt="Race classification with gaps and places gained"> | <img src="screenshots/standings.jpg" width="200" alt="Drivers' championship standings"> | <img src="screenshots/live.jpg" width="200" alt="Live page after the chequered flag"> | <img src="screenshots/feed.jpg" width="200" alt="Feed of videos, news and social posts"> |
 
 ## Features
 
 | Area | Description |
 |---|---|
-| Home | Countdown to the next session, the current race weekend schedule, results of completed sessions, the last race podium and championship summaries. |
-| Schedule | Full season calendar with session times in the device time zone, circuit details and results for completed rounds. |
-| Live | Live timing leaderboard during sessions. |
-| Standings | Drivers' and constructors' championship standings for the current and previous seasons. |
-| Feed | News, YouTube videos, podcasts with an in-app audio player, and Instagram posts and reels. |
-| Games | Hotlap, a time-trial mini game on real circuit layouts. |
+| Home | Follows the race weekend: a countdown before each session, the leader and top three while it runs, the result at the flag, and the champion when the season ends. Also shows the weekend's sessions, the championship, the latest news, team radio and F1 Fantasy prices and points. |
+| Calendar | The full season with session times in the device time zone, the podium of every finished round, and pages for each round, its circuit and its key sessions. |
+| Live | Live timing from the official Formula 1 feed: timing tower, track map, race control messages, tyres, race analysis and the championship as it stands. Each driver opens a sheet with sectors, speed traps, position by lap and team radio. |
+| Standings | Drivers' standings for every season since 1950 and constructors' standings since 1958. |
+| Feed | News, YouTube videos, Instagram posts and reels, podcasts with an in-app player, and Hotlap, a time-trial game on real circuit layouts. |
 | Notifications | Session reminders and news alerts through Firebase Cloud Messaging. |
+| Updates | The app checks GitHub Releases for a newer version and offers to download and install it. |
 
-## Screenshots
+## Design
 
-| Home | Schedule | Live timing | Standings |
-|---|---|---|---|
-| <img src="screenshots/home.png" width="200" alt="Home"> | <img src="screenshots/schedule.png" width="200" alt="Schedule"> | <img src="screenshots/live_race_view.jpg" width="200" alt="Live timing"> | <img src="screenshots/driver_standings.png" width="200" alt="Driver standings"> |
-
-| Race details | Feed | Videos | Podcasts |
-|---|---|---|---|
-| <img src="screenshots/race_details.png" width="200" alt="Race details"> | <img src="screenshots/latest_feed.png" width="200" alt="Feed"> | <img src="screenshots/videos_feed.png" width="200" alt="Videos"> | <img src="screenshots/podcasts_player.png" width="200" alt="Podcast player"> |
+The app is built from a small set of large cards led by photographs: driver portraits on team
+colours with race number art, car renders for teams, and the host country's flag with the circuit
+outline for races without photographs. The rules are written down in
+[docs/design-language.md](docs/design-language.md), and every screen uses the shared components
+in `app/src/main/java/com/f1tracker/ui/design/paddock`.
 
 ## Technology
 
@@ -51,10 +67,15 @@ results, championship standings, news, videos, podcasts and social content.
 | Source | Used for |
 |---|---|
 | [Jolpica F1 API](https://github.com/jolpica/jolpica-f1) (Ergast-compatible) | Schedules, results and standings |
-| PlanetF1 live leaderboard | Live timing |
+| Formula 1 live timing | Live timing, race control messages and team radio |
+| [OpenF1](https://openf1.org) | Session data where Jolpica has none |
+| [MultiViewer](https://multiviewer.app) | Circuit outlines and corner positions |
+| Formula 1 media | Driver portraits, race number art and car renders |
+| F1 Fantasy | Driver and constructor prices and points |
 | ESPN | Session identifiers and supplementary race data |
 | Open-Meteo | Circuit weather |
-| YouTube RSS | Videos |
+| flagcdn | Country flags |
+| YouTube Data API | Videos |
 | Instagram Graph API | Instagram posts and reels |
 | RSS feeds | News and podcasts |
 
@@ -83,7 +104,7 @@ RELEASE_KEY_ALIAS=...
 RELEASE_KEY_PASSWORD=...
 ```
 
-Then run `./gradlew assembleRelease`.
+Then run `./gradlew assembleRelease`. The same values can be supplied as environment variables.
 
 Firebase features require an `app/google-services.json` file, which is not included.
 
