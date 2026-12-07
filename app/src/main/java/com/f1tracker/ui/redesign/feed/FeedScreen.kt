@@ -250,6 +250,7 @@ fun FeedScreen(
             onPlayEpisode = onPlayEpisode,
             onPlayPause = onPlayPause,
             onOpenGame = { game -> context.openGame(game) },
+            onOpenGames = { onSelectFilter(FeedFilter.Games) },
         )
     }
 

@@ -1,5 +1,9 @@
 package com.f1tracker.ui.redesign.feed
 
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.fillMaxWidth
+import com.f1tracker.ui.design.paddock.CardCarousel
+import com.f1tracker.ui.design.paddock.CardSectionHeader
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -50,6 +54,7 @@ internal class LatestActions(
     val onPlayEpisode: (PodcastEpisode) -> Unit,
     val onPlayPause: () -> Unit,
     val onOpenGame: (com.f1tracker.ui.games.Game) -> Unit,
+    val onOpenGames: () -> Unit,
 )
 
 /**
@@ -124,6 +129,7 @@ internal fun LatestGrid(
                             val tile = rememberTile(row.tile, currentEpisode, isPlaying, actions, hero = true)
                             StoryCard(tile = tile, lead = true)
                         }
+                        LatestRow.Games -> LatestGames(actions)
                         is LatestRow.Strip -> NewsBento(
                             columns = row.columns.map { column ->
                                 when (column) {
@@ -140,6 +146,21 @@ internal fun LatestGrid(
                     }
                 }
             }
+        }
+    }
+}
+
+/** The games in Latest: a header with a link to the Games tab, then a swipe of game cards. */
+@Composable
+private fun LatestGames(actions: LatestActions) {
+    Column(Modifier.fillMaxWidth()) {
+        CardSectionHeader(title = "Games", action = "All games", onAction = actions.onOpenGames, first = true)
+        CardCarousel(items = com.f1tracker.ui.games.Game.entries, key = { it.key }) { game, width ->
+            com.f1tracker.ui.games.GameCard(
+                game = game,
+                onPlay = { actions.onOpenGame(game) },
+                modifier = Modifier.width(width),
+            )
         }
     }
 }
@@ -195,18 +216,6 @@ private fun LatestTile.toNewsTile(current: Boolean, playing: Boolean, actions: L
             playing = playing,
             onToggle = { if (current) actions.onPlayPause() else actions.onPlayEpisode(episode) },
         ),
-    )
-    is LatestTile.GameTile -> NewsTile(
-        key = key,
-        image = game.artwork,
-        title = game.title,
-        source = game.tagline,
-        details = emptyList(),
-        clickLabel = "Play ${game.title}",
-        onClick = { actions.onOpenGame(game) },
-        badge = "Game",
-        badgeIcon = BoxIcons.Play,
-        imageAlignment = game.artAlignment,
     )
 }
 

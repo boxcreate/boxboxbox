@@ -43,10 +43,7 @@ internal sealed interface LatestTile {
         override val key: String get() = "episode-${episode.audioUrl}"
     }
 
-    /** A game; one is featured in the first block, where it shows without scrolling. */
-    data class GameTile(val game: com.f1tracker.ui.games.Game) : LatestTile {
-        override val key: String get() = "game-${game.key}"
-    }
+
 }
 
 /** Row of the Latest list. */
@@ -64,6 +61,11 @@ internal sealed interface LatestRow {
      */
     data class Strip(val columns: List<LatestColumn>) : LatestRow {
         override val key: String get() = "strip-${columns.first().key}"
+    }
+
+    /** The games, as a header and a swipe of game cards, the same as on Home. */
+    object Games : LatestRow {
+        override val key: String get() = "games"
     }
 }
 
@@ -88,8 +90,8 @@ private const val MaxLatestBlocks = 6
  * Interleaves the newest videos, Instagram posts and reels, news and podcast episodes into rows.
  * Each block is a video hero, then a strip of tiles swiped sideways (the news bento of Home, at
  * Home's sizes): a post or reel as a large tile beside a story and a reel, then a podcast episode as
- * a large tile beside two stories. In the first block the story beside the post is replaced by the
- * day's featured game, so a game shows without scrolling.
+ * a large tile beside two stories. The games follow the first video, where they show without
+ * scrolling.
  * A block left with a single tile shows it as a hero, so no strip is a lone tile.
  *
  * [posts] arrive curated and newest first. Reel tiles take only reels that play in the app, since
@@ -141,20 +143,16 @@ internal fun buildLatestRows(
         }
     }
 
-    // The first block always gives its top-right tile, which shows without scrolling, to a game; a
-    // different game is featured each day.
-    val featuredGame = com.f1tracker.ui.games.Game.entries.let { games ->
-        games[java.time.LocalDate.now().dayOfYear % games.size]
-    }
-    var gamePlaced = false
     for (block in 0 until MaxLatestBlocks) {
         videoQueue.removeFirstOrNull()?.let { rows += LatestRow.Hero(LatestTile.Video(it)) }
+        // The games come right after the first video, so they show without scrolling.
+        if (block == 0) rows += LatestRow.Games
 
         val social: LatestTile? = postQueue.removeFirstOrNull()?.let { LatestTile.Post(it) }
             ?: reelQueue.removeFirstOrNull()?.let { LatestTile.Reel(it) }
         val first = listOfNotNull(
             social ?: nextStory(),
-            if (!gamePlaced) LatestTile.GameTile(featuredGame).also { gamePlaced = true } else nextStory(),
+            nextStory(),
             reelQueue.removeFirstOrNull()?.let { LatestTile.Reel(it) } ?: nextStory(),
         )
 
