@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="screenshots/banner.png" alt="BOX BOX BOX: Home during a race, a race page, the champion, final standings and a finished session" width="100%">
+  <img src="screenshots/banner.png" alt="BOX BOX BOX: Home during a race, the live timing tower, the track map, the race trace and a driver sheet" width="100%">
 </p>
 
 <p align="center">
@@ -17,13 +17,26 @@
   <img src="https://img.shields.io/badge/Kotlin-Jetpack%20Compose-262626?style=flat-square&logo=kotlin&logoColor=white" alt="Kotlin and Jetpack Compose">
 </p>
 
-## Screens
+## Live timing
+
+During every session the app connects to the official Formula 1 live timing feed. The timing
+tower, track map, race analysis, team radio, stewards' decisions and live commentary all update
+as the session runs.
 
 <p align="center">
-  <img src="screenshots/screens-1.png" width="100%" alt="Home on race day with the leader and top three, Home at season end with the world champion, the calendar with each round's podium, and a race page">
+  <img src="screenshots/live-1.png" width="100%" alt="The timing tower with live commentary on air, the track map with battles on track, the race trace, and team radio with the stewards' decisions">
 </p>
 <p align="center">
-  <img src="screenshots/screens-2.png" width="100%" alt="Race classification with gaps and places gained, drivers' standings, the Live page after the chequered flag, and the feed">
+  <img src="screenshots/live-2.png" width="100%" alt="Tyre strategy for every driver, fastest laps with ideal laps, a driver's detail sheet with sectors and speed traps, and the championship as it stands">
+</p>
+
+## Race weekend and results
+
+<p align="center">
+  <img src="screenshots/weekend-1.png" width="100%" alt="Home on race day with the leader and top three, Home at season end with the world champion, the calendar with each round's podium, and a race page">
+</p>
+<p align="center">
+  <img src="screenshots/weekend-2.png" width="100%" alt="Race classification with gaps and places gained, drivers' standings, the Live page after the chequered flag, and the feed">
 </p>
 
 ## Features
@@ -32,7 +45,7 @@
 |---|---|
 | Home | Follows the race weekend: a countdown before each session, the leader and top three while it runs, the result at the flag, and the champion when the season ends. Also shows the weekend's sessions, the championship, the latest news, team radio and F1 Fantasy prices and points. |
 | Calendar | The full season with session times in the device time zone, the podium of every finished round, and pages for each round, its circuit and its key sessions. |
-| Live | Live timing from the official Formula 1 feed: timing tower, track map, race control messages, tyres, race analysis and the championship as it stands. Each driver opens a sheet with sectors, speed traps, position by lap and team radio. |
+| Live | Live timing from the official Formula 1 feed: timing tower, track map with battles on track, team radio, race control and stewards' decisions, tyre strategy, race analysis (race trace, lap times by tyre, fastest and ideal laps), the championship as it stands, and the live commentary stream. Each driver opens a sheet with sectors, speed traps, position by lap and team radio. |
 | Standings | Drivers' standings for every season since 1950 and constructors' standings since 1958. |
 | Feed | News, YouTube videos, Instagram posts and reels, podcasts with an in-app player, and Hotlap, a time-trial game on real circuit layouts. |
 | Notifications | Session reminders and news alerts through Firebase Cloud Messaging. |
