@@ -28,9 +28,6 @@ private sealed interface PitScreen {
     data class Board(val from: PitScreen) : PitScreen
 }
 
-/** Leaderboard entries read, enough to know the player's rank well below the top rows shown. */
-private const val BOARD_DEPTH = 200
-
 /**
  * Pit stop: the player is the whole crew. Call the car onto its marks, time the four wheel guns off
  * and on, and release the car on the green light; the stationary time is the score.
@@ -121,7 +118,6 @@ fun PitStopGame(onExit: () -> Unit) {
                         PitStopPlay(
                             setup = runSetup,
                             team = team,
-                            best = best,
                             practice = practice,
                             onFinished = { finish(it, team) },
                             onAbandon = { screen = PitScreen.Intro },

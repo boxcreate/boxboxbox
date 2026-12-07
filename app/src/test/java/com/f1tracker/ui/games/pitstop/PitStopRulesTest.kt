@@ -138,10 +138,10 @@ class PitStopRulesTest {
     }
 
     @Test
-    fun `corners map to the quarters of the screen of a car that faces the player`() {
-        assertEquals(Corner.RearRight, Corner.at(left = true, front = false))
-        assertEquals(Corner.RearLeft, Corner.at(left = false, front = false))
-        assertEquals(Corner.FrontRight, Corner.at(left = true, front = true))
-        assertEquals(Corner.FrontLeft, Corner.at(left = false, front = true))
+    fun `corners map to the quarters of the screen of a car that faces up`() {
+        assertEquals(Corner.FrontLeft, Corner.at(left = true, front = true))
+        assertEquals(Corner.FrontRight, Corner.at(left = false, front = true))
+        assertEquals(Corner.RearLeft, Corner.at(left = true, front = false))
+        assertEquals(Corner.RearRight, Corner.at(left = false, front = false))
     }
 }

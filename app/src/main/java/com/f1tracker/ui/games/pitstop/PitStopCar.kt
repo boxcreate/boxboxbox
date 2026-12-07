@@ -12,8 +12,9 @@ import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.lerp
 
 /*
- * A top-down Formula 1 car, drawn in metres: x across the car (0 on the centre line), y along it with
- * the front axle at 0 and the nose towards positive y. The caller scales one metre to pixels.
+ * A top-down Formula 1 car, drawn in metres: x across the car (0 on the centre line, the car's left
+ * negative), y along it with the front axle at 0 and the nose towards positive y. The caller scales
+ * one metre to pixels and says whether the nose points up the screen.
  */
 
 /** Car dimensions in metres. */
@@ -35,7 +36,7 @@ internal object CarSpec {
 
     /** The centre of a corner's tyre in car metres. */
     fun wheelCenter(corner: Corner): Offset {
-        // The car faces the player, so its right-hand side is on the left of the screen (negative x).
+        // The car faces up the screen, so its left-hand side is on the left (negative x).
         val side = if (corner.onScreenLeft) -1f else 1f
         return if (corner.front) Offset(side * FRONT_TRACK, 0f) else Offset(side * REAR_TRACK, -WHEELBASE)
     }
@@ -111,18 +112,19 @@ private val halo: Path by lazy {
 }
 
 /**
- * Draws the car with its front axle centre at [axle], one metre = [scale] pixels, and each wheel as
- * [wheels] says.
+ * Draws the car with its front axle centre at [axle], one metre = [scale] pixels, the nose up the
+ * screen when [noseUp] (down otherwise), and each wheel as [wheels] says.
  */
 internal fun DrawScope.drawCar(
     axle: Offset,
     scale: Float,
     livery: CarLivery,
+    noseUp: Boolean = true,
     wheels: (Corner) -> WheelLook = { WheelLook() },
 ) {
     withTransform({
         translate(axle.x, axle.y)
-        scale(scale, scale, pivot = Offset.Zero)
+        scale(scale, if (noseUp) -scale else scale, pivot = Offset.Zero)
     }) {
         val hair = 1f / scale
         drawPath(floorOutline, livery.floor)

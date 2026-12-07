@@ -56,8 +56,8 @@ import kotlin.math.sin
 /** How long the car takes to leave the box after the release, before the result shows. */
 private const val DRIVE_OFF_MS = 1300L
 
-/** How long tap feedback stays on a meter. */
-private const val FEEDBACK_MS = 850L
+/** How long a tap's verdict fills its station. */
+private const val FLASH_MS = 420L
 
 /** How long the verdict on the stop stays under the light. */
 private const val STOP_NOTE_MS = 1800L
@@ -78,7 +78,6 @@ private const val QUARTER_FLASH_MS = 180L
 internal fun PitStopPlay(
     setup: PitStopSetup,
     team: TeamLook,
-    best: Long?,
     practice: Boolean,
     onFinished: (PitStopResult) -> Unit,
     onAbandon: () -> Unit,
@@ -127,21 +126,10 @@ internal fun PitStopPlay(
         Box(
             Modifier
                 .fillMaxWidth()
-                .height(92.dp),
+                .height(96.dp),
         ) {
             PitStopTopBar(icon = CloseIcon, iconLabel = "Close", onIcon = onClose, modifier = Modifier.align(Alignment.TopStart))
             ClockBlock(engine = engine, now = now, team = team, practice = practice, modifier = Modifier.align(Alignment.Center))
-            if (best != null && !practice) {
-                Column(
-                    Modifier
-                        .align(Alignment.TopEnd)
-                        .padding(top = 12.dp, end = Gutter),
-                    horizontalAlignment = Alignment.End,
-                ) {
-                    Text(text = "Best", style = BoxTheme.type.caption, color = BoxTheme.colors.text2, maxLines = 1)
-                    Text(text = formatStop(best, 2), style = BoxTheme.type.timing, color = BoxTheme.colors.textSoft, maxLines = 1)
-                }
-            }
         }
         Box(
             Modifier
@@ -167,7 +155,7 @@ internal fun PitStopPlay(
                 },
             )
             InstructionLine(engine = engine, now = now, practice = practice, modifier = Modifier.align(Alignment.TopCenter))
-            UnsafeBanner(engine = engine, now = now, modifier = Modifier.align(Alignment.TopCenter))
+            UnsafeBanner(engine = engine, now = now, modifier = Modifier.align(Alignment.BottomCenter))
         }
         ReleaseButton(engine = engine, now = now, onPress = press)
     }
@@ -186,7 +174,7 @@ private fun tapBuzz(grade: TapGrade): Buzz = when (grade) {
     TapGrade.CrossThreaded -> Buzz.Alarm
 }
 
-/** The stationary clock and the line under it. */
+/** The stationary clock and the line under it: the crew, then the verdict on the stop, then the clock's name. */
 @Composable
 private fun ClockBlock(engine: PitStopEngine, now: Long, team: TeamLook, practice: Boolean, modifier: Modifier = Modifier) {
     val colors = BoxTheme.colors
@@ -197,18 +185,32 @@ private fun ClockBlock(engine: PitStopEngine, now: Long, team: TeamLook, practic
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         Text(
             text = formatStop(clock, if (released) 3 else 2),
-            style = type.countdown.copy(fontSize = 44.sp, lineHeight = 50.sp),
+            style = type.countdown.copy(fontSize = 50.sp, lineHeight = 56.sp),
             color = if (stopped) colors.text else colors.textFaint,
             maxLines = 1,
             modifier = Modifier.semantics { contentDescription = "Stationary time ${formatStop(clock, 2)} seconds" },
         )
+        val arrival = engine.arrival
+        val stopAge = engine.stopMs?.let { now - it } ?: Long.MAX_VALUE
         val (line, lineColor) = when {
             engine.unsafeAtMs != null && !released -> "Includes 5.0 s for an unsafe release" to colors.lost
+            arrival != null && stopAge < STOP_NOTE_MS && !released -> stopNote(arrival, colors)
             practice -> "Practice, not scored" to colors.pinkTonalText
             stopped -> "Stationary time" to colors.text2
             else -> "${team.name} crew" to colors.text2
         }
-        Text(text = line, style = type.label, color = lineColor, maxLines = 1)
+        Text(text = line, style = type.labelStrong.copy(fontSize = 14.sp, lineHeight = 18.sp), color = lineColor, maxLines = 1)
+    }
+}
+
+/** The verdict on where the car stopped, in its colour. */
+private fun stopNote(arrival: ArrivalResult, colors: com.f1tracker.ui.design.BoxColors): Pair<String, Color> {
+    val where = if (arrival.offsetM < 0) "short" else "long"
+    return when (arrival.grade) {
+        StopGrade.Perfect -> "Perfect stop" to colors.purple
+        StopGrade.Good -> "Good stop, ${formatDistance(arrival.offsetM)} $where" to colors.green
+        StopGrade.Poor -> "${formatDistance(arrival.offsetM)} $where ${formatCost(arrival.penaltyMs)}" to colors.yellow
+        StopGrade.Overshoot -> "Overshot, push back ${formatCost(arrival.penaltyMs)}" to colors.lost
     }
 }
 
@@ -247,7 +249,7 @@ private fun InstructionLine(engine: PitStopEngine, now: Long, practice: Boolean,
         when (step) {
             Step.Arrive -> "Tap Stop when the front wheels reach the line"
             Step.CrewMoving -> if (overshoot) "Too far. The crew pushes the car back to the line" else "The crew moves to the car"
-            Step.FirstOff -> "Tap the highlighted wheel when its needle is in the green"
+            Step.FirstOff -> "Tap the front-left wheel when its needle is in the green"
             Step.FirstOn -> "Tap it again to fit the new nut"
             Step.OtherThree, Step.Wheels -> "Now do the other three wheels. They run at the same time"
             Step.Jacks -> "When the light turns green, tap Go"
@@ -302,7 +304,7 @@ private fun UnsafeBanner(engine: PitStopEngine, now: Long, modifier: Modifier = 
     }
 }
 
-/** The field: pit box, tap quarters, car, meters, light and feedback, with the four quarters taking taps. */
+/** The field: pit box, car, wheel stations and light, with the four quarters taking taps. */
 @Composable
 private fun PitField(
     engine: PitStopEngine,
@@ -324,11 +326,9 @@ private fun PitField(
         text = colors.text,
         text2 = colors.text2,
     )
-    val labelStyle = type.labelStrong.copy(color = colors.text, fontSize = 14.sp)
-    val quietLabelStyle = labelStyle.copy(color = colors.text2)
-    val feedbackStyle = type.cardTitle.copy(fontSize = 15.sp)
-    val splitStyle = type.timing.copy(color = colors.text, fontSize = 16.sp)
-    val stopNoteStyle = type.labelStrong.copy(fontSize = 14.sp)
+    val labelStyle = type.labelStrong.copy(fontSize = 13.sp, lineHeight = 16.sp)
+    val flashStyle = type.cardTitle.copy(fontSize = 15.sp, lineHeight = 18.sp, fontWeight = FontWeight.ExtraBold)
+    val doneStyle = type.timing.copy(fontSize = 16.sp)
     val tap by rememberUpdatedState(onFieldTap)
     Canvas(
         Modifier
@@ -354,15 +354,18 @@ private fun PitField(
         val pulse = (0.75f + 0.25f * sin(now / 1000f * 2f * PI.toFloat() * 1.4f)).coerceIn(0.5f, 1f)
         val bob = 4f * g.dp * sin(now / 1000f * 2f * PI.toFloat() * 1.6f)
         val released = engine.releasedMs
-        val stopped = engine.stopMs != null
-        drawPitBox(g)
+        val stop = engine.stopMs
+        val stopped = stop != null
+        // The box markings guide the stop, then step back for the wheels.
+        val markings = if (stop == null) 1f else (1f - (now - stop) / 400f).coerceIn(0.25f, 1f)
+        drawPitBox(g, markings)
 
-        // The four tap areas, once the car is in the box.
+        val baseOffset = engine.carOffset(now)
         if (stopped && released == null) {
             val guided = engine.guided
             drawQuarters(
                 g,
-                engine.carOffset(now),
+                baseOffset,
                 flash = { corner ->
                     val age = now - touched[corner.ordinal]
                     if (age in 0 until QUARTER_FLASH_MS) 1f - age / QUARTER_FLASH_MS.toFloat() else 0f
@@ -384,7 +387,6 @@ private fun PitField(
             drawLine(colors.pink, Offset(g.centerX - half, g.markerY), Offset(g.centerX + half, g.markerY), 4f * g.dp, alpha = pulse)
         }
 
-        val baseOffset = engine.carOffset(now)
         val driveOff = if (released != null) {
             val dt = (now - released).coerceAtLeast(0L) / 1000.0
             16.0 * dt * dt / 2.0
@@ -392,8 +394,7 @@ private fun PitField(
             0.0
         }
         val carOffset = baseOffset + driveOff
-        val axle = g.toScreen(carOffset, Offset.Zero)
-        drawCar(axle, g.scale, livery) { corner -> wheelLook(engine.corners.getValue(corner), now) }
+        drawCar(g.toScreen(carOffset, Offset.Zero), g.scale, livery) { corner -> wheelLook(engine.corners.getValue(corner), now) }
 
         // Guns turning on the nuts.
         engine.corners.values.forEach { run ->
@@ -420,15 +421,13 @@ private fun PitField(
             greenColor = colors.green,
         )
 
-        // Meters, their labels and the feedback of each tap.
-        if (stopped) {
-            val stop = engine.stopMs!!
+        // The wheel stations: each carries its step and flashes the verdict of each tap.
+        if (stop != null) {
             val fadeIn = ((now - stop) / 220f).coerceIn(0f, 1f)
             val fadeOut = if (released != null) (1f - (now - released) / 260f).coerceIn(0f, 1f) else 1f
             val alpha = fadeIn * fadeOut
-            val overshoot = engine.arrival?.grade == StopGrade.Overshoot
             engine.corners.values.forEach { run ->
-                val rect = g.meterRect(run.corner, baseOffset)
+                val rect = g.stationRect(run.corner, baseOffset)
                 val last = run.taps.lastOrNull()
                 val mode = when (run.stage) {
                     CornerStage.Waiting -> MeterMode.Waiting
@@ -443,86 +442,41 @@ private fun PitField(
                     MeterMode.Frozen -> last?.let { run.needlePosition(it.atMs) } ?: 0.0
                     else -> run.needlePosition(now)
                 }
-                val flashAge = last?.let { now - it.atMs } ?: Long.MAX_VALUE
-                val flashColor = last?.let { gradeColor(it.grade, palette) }
-                drawMeter(
-                    g, rect, mode, target, needle, palette, alpha,
-                    flash = flashColor,
-                    flashAlpha = if (flashAge in 0..320) 1f - flashAge / 320f else 0f,
-                )
-
-                // The station's step, above the bar against the outer edge.
-                val labelY = rect.top - 22f * g.dp
-                val heldForGuide = engine.guided != null && run.stage == CornerStage.Waiting && engine.crewReadyMs?.let { now >= it } == true
-                val (status, statusStyle) = when (run.stage) {
-                    CornerStage.Waiting -> when {
-                        heldForGuide -> "Wait"
-                        overshoot -> "Pushing back"
-                        else -> "Crew moving"
-                    } to quietLabelStyle
-                    CornerStage.Needle, CornerStage.Working, CornerStage.Slipped ->
-                        (if (run.nut == Nut.Off) "Gun off" else "Gun on") to labelStyle
-                    CornerStage.Swap -> "Changing" to labelStyle.copy(color = colors.textSoft)
-                    CornerStage.Done -> "Done" to labelStyle.copy(color = colors.green)
+                val label = when (run.stage) {
+                    CornerStage.Waiting -> "Wait"
+                    CornerStage.Needle, CornerStage.Working, CornerStage.Slipped -> if (run.nut == Nut.Off) "Gun off" else "Gun on"
+                    CornerStage.Swap -> "Changing"
+                    CornerStage.Done -> "Done"
                 }
-                if (run.corner.onScreenLeft) {
-                    drawEdgeText(measurer, status, rect.left + 2f * g.dp, labelY, statusStyle, alpha = alpha)
-                } else {
-                    drawEdgeText(measurer, status, rect.right - 2f * g.dp, labelY, statusStyle, alignRight = true, alpha = alpha)
-                }
-                if (run.stage == CornerStage.Done) {
-                    val split = run.finishMs!! - stop
-                    drawCentredText(measurer, formatStop(split, 2), rect.center, splitStyle, alpha)
-                }
-
-                // Feedback of the last tap, rising and fading.
-                val showingFeedback = last != null && flashAge in 0 until FEEDBACK_MS && released == null
-                if (showingFeedback) {
-                    val progress = flashAge / FEEDBACK_MS.toFloat()
-                    val rise = 10f * g.dp * progress
-                    val fade = if (progress < 0.65f) 1f else 1f - (progress - 0.65f) / 0.35f
-                    val text = when (last!!.grade) {
-                        TapGrade.Perfect -> "Perfect"
-                        TapGrade.Good -> "Good ${formatCost(last.costMs)}"
-                        TapGrade.Slipped -> "Slipped ${formatCost(last.costMs)}"
-                        TapGrade.CrossThreaded -> "Cross-thread ${formatCost(last.costMs)}"
-                    }
-                    drawCentredText(
-                        measurer,
-                        text,
-                        Offset(rect.center.x, rect.top - 54f * g.dp - rise),
-                        feedbackStyle.copy(color = gradeColor(last.grade, palette), fontWeight = FontWeight.Bold),
-                        alpha * fade,
-                        minX = g.gutter,
-                        maxX = g.width - g.gutter,
+                val age = last?.let { now - it.atMs } ?: Long.MAX_VALUE
+                val flash = if (last != null && age in 0 until FLASH_MS && released == null) {
+                    StationFlash(
+                        color = gradeColor(last.grade, palette),
+                        text = when (last.grade) {
+                            TapGrade.Perfect -> "Perfect"
+                            TapGrade.Good -> "Good +${formatStop(last.costMs, 2)}"
+                            TapGrade.Slipped -> "Slip +${formatStop(last.costMs, 2)}"
+                            TapGrade.CrossThreaded -> "Cross-thread"
+                        },
+                        progress = 1f - age / FLASH_MS.toFloat(),
                     )
+                } else {
+                    null
                 }
-
-                // In the practice stop, a pointer over the station to tap next.
-                val pointAt = practice && released == null && !showingFeedback && when (step) {
-                    Step.FirstOff, Step.FirstOn -> run.corner == engine.guided && run.stage == CornerStage.Needle
-                    else -> false
-                }
-                if (pointAt) {
-                    drawPointer(Offset(rect.center.x, rect.top - 36f * g.dp + bob), colors.pink, g.dp)
-                }
-            }
-
-            // The verdict on the stop, under the light.
-            val arrival = engine.arrival
-            val age = now - stop
-            if (arrival != null && age < STOP_NOTE_MS && released == null) {
-                val fade = if (age < STOP_NOTE_MS - 400) 1f else (STOP_NOTE_MS - age) / 400f
-                val (note, noteColor) = stopNote(arrival, palette)
-                drawCentredText(
-                    measurer,
-                    note,
-                    Offset(g.centerX, g.lightCenter.y + 34f * g.dp),
-                    stopNoteStyle.copy(color = noteColor),
-                    fade.coerceIn(0f, 1f),
-                    minX = g.gutter,
-                    maxX = g.width - g.gutter,
+                drawStation(
+                    g, rect, mode, target, needle, palette, alpha, measurer,
+                    label = label,
+                    labelStyle = labelStyle,
+                    flashStyle = flashStyle,
+                    flash = flash,
+                    doneText = run.finishMs?.let { "Done  ${formatStop(it - stop, 2)}" },
                 )
+
+                // In the practice stop, a pointer onto the station to tap next.
+                val pointAt = practice && released == null && flash == null &&
+                    (step == Step.FirstOff || step == Step.FirstOn) &&
+                    run.corner == engine.guided && run.stage == CornerStage.Needle
+                if (pointAt) drawPointer(Offset(rect.center.x, rect.top - 8f * g.dp + bob), colors.pink, g.dp)
             }
         }
 
@@ -538,16 +492,6 @@ private fun gradeColor(grade: TapGrade, palette: MeterPalette) = when (grade) {
     TapGrade.Good -> palette.green
     TapGrade.Slipped -> palette.slip
     TapGrade.CrossThreaded -> palette.lost
-}
-
-private fun stopNote(arrival: ArrivalResult, palette: MeterPalette): Pair<String, Color> {
-    val where = if (arrival.offsetM < 0) "short" else "long"
-    return when (arrival.grade) {
-        StopGrade.Perfect -> "Perfect stop" to palette.perfect
-        StopGrade.Good -> "Good stop, ${formatDistance(arrival.offsetM)} $where ${formatCost(arrival.penaltyMs)}" to palette.green
-        StopGrade.Poor -> "${formatDistance(arrival.offsetM)} $where, crew moving ${formatCost(arrival.penaltyMs)}" to palette.slip
-        StopGrade.Overshoot -> "Overshot by ${formatDistance(arrival.offsetM)}, push back ${formatCost(arrival.penaltyMs)}" to palette.lost
-    }
 }
 
 /** The tyre at [run]'s corner: the old one until it comes off, the new one sliding in during the swap. */
@@ -584,7 +528,7 @@ private fun ReleaseButton(engine: PitStopEngine, now: Long, onPress: (Long) -> U
             .padding(horizontal = Gutter, vertical = 12.dp)
             .height(64.dp)
             .clip(ButtonShape)
-            .background(if (active) colors.pink else colors.raised)
+            .background(if (active) colors.pink else colors.tile)
             .semantics {
                 role = Role.Button
                 contentDescription = if (held) "Go, the light is red" else label
@@ -610,13 +554,9 @@ private fun ReleaseButton(engine: PitStopEngine, now: Long, onPress: (Long) -> U
                 Spacer(Modifier.width(10.dp))
             }
             Text(
-                text = if (held) "Go when green" else label,
+                text = label,
                 style = type.button.copy(fontSize = 20.sp, lineHeight = 24.sp),
-                color = when {
-                    active -> colors.onPink
-                    phase == PitStopEngine.Phase.Released -> colors.textFaint
-                    else -> colors.text2
-                },
+                color = if (active) colors.onPink else colors.textFaint,
                 textAlign = TextAlign.Center,
             )
         }

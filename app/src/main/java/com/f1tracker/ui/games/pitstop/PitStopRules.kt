@@ -12,17 +12,18 @@ import kotlin.random.Random
  */
 
 /**
- * The four corners of the car as they sit on screen. The car drives in from the top of the screen,
- * nose first, so it faces the player and its right-hand side is on the left of the screen.
+ * The four corners of the car as they sit on screen. The car drives in from the bottom of the
+ * screen and stops facing up, so its left-hand side is on the left of the screen and its front
+ * wheels are at the top: every corner sits where its name says.
  */
 enum class Corner(val label: String, val onScreenLeft: Boolean, val front: Boolean) {
-    RearRight("Rear right", onScreenLeft = true, front = false),
-    RearLeft("Rear left", onScreenLeft = false, front = false),
-    FrontRight("Front right", onScreenLeft = true, front = true),
-    FrontLeft("Front left", onScreenLeft = false, front = true);
+    FrontLeft("Front left", onScreenLeft = true, front = true),
+    FrontRight("Front right", onScreenLeft = false, front = true),
+    RearLeft("Rear left", onScreenLeft = true, front = false),
+    RearRight("Rear right", onScreenLeft = false, front = false);
 
     companion object {
-        /** The corner whose quarter of the screen is on the [left] or right, at the [front] or rear. */
+        /** The corner whose quarter of the screen is on the [left] or right, at the [front] (top) or rear. */
         fun at(left: Boolean, front: Boolean): Corner = entries.first { it.onScreenLeft == left && it.front == front }
     }
 }
@@ -260,8 +261,8 @@ object PitStopRules {
     /** How much slower the needles run in the guided practice stop. */
     const val PRACTICE_SLOWDOWN = 2L
 
-    /** The corner the practice stop teaches first: the front wheel on the left of the screen. */
-    val PRACTICE_CORNER = Corner.FrontRight
+    /** The corner the practice stop teaches first: the front left, at the top left of the screen. */
+    val PRACTICE_CORNER = Corner.FrontLeft
 
     /** A layout for the guided practice stop: like [newSetup], with every needle at half speed. */
     fun practiceSetup(random: Random, teamCount: Int): PitStopSetup {

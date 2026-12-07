@@ -67,6 +67,9 @@ internal class BoardView(val state: LeaderboardState, val uid: String) {
     val rank: Int? = entries.indexOfFirst { it.uid == uid }.takeIf { it >= 0 }?.plus(1)
     val mine: LeaderboardEntry? = rank?.let { entries[it - 1] }
     val loading: Boolean get() = state is LeaderboardState.Loading
+
+    /** True when every entry on the board was read, so the count of entries is the number of players. */
+    val complete: Boolean get() = state is LeaderboardState.Ready && entries.size < BOARD_DEPTH
     val failed: Boolean get() = state is LeaderboardState.Failed
 }
 
@@ -81,6 +84,9 @@ internal data class FinishedStop(
 
 /** How many leaderboard rows the leaderboard screen lists. */
 internal const val BOARD_ROWS = 50
+
+/** Leaderboard entries read, enough to know the player's rank well below the top rows shown. */
+internal const val BOARD_DEPTH = 200
 
 /** Space between the cards of a screen. */
 private val CardGap = 12.dp
@@ -115,7 +121,7 @@ internal fun PitStopIntro(
         ) {
             PhotoCard(
                 modifier = Modifier.padding(horizontal = Gutter),
-                photoHeight = 188.dp,
+                photoHeight = 150.dp,
                 photo = {
                     Image(
                         painter = painterResource(R.drawable.game_pitstop),
@@ -228,23 +234,26 @@ private fun MeterDiagram() {
             .background(FieldColors.asphalt)
             .padding(horizontal = 12.dp, vertical = 10.dp),
     ) {
-        Text(text = "Gun off", style = type.labelStrong, color = colors.text)
-        Spacer(Modifier.height(8.dp))
+        val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+        val labelStyle = type.labelStrong.copy(fontSize = 13.sp, lineHeight = 16.sp)
         Canvas(
             Modifier
                 .fillMaxWidth()
-                .height(34.dp)
-                .padding(top = 6.dp),
+                .height(54.dp)
+                .padding(vertical = 6.dp),
         ) {
             val g = FieldGeometry(size.width, size.height, density)
             val rect = androidx.compose.ui.geometry.Rect(0f, 0f, size.width, size.height)
-            drawMeter(g, rect, MeterMode.Live, target = 0.68, needle = 0.6, palette = palette, alpha = 1f)
+            drawStation(
+                g, rect, MeterMode.Live, target = 0.68, needle = 0.6, palette = palette, alpha = 1f,
+                measurer = measurer, label = "Gun off", labelStyle = labelStyle, flashStyle = labelStyle,
+            )
         }
         Spacer(Modifier.height(10.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
             LegendDot(colors.purple, "Perfect")
             LegendDot(colors.green.copy(alpha = 0.6f), "Good")
-            LegendDot(FieldColors.meterTrack, "Outside: the gun slips")
+            LegendDot(FieldColors.meterTrack, "Outside: slip")
         }
     }
 }
@@ -410,134 +419,101 @@ private fun ResultHero(stop: FinishedStop, board: BoardView, hasName: Boolean, o
     val colors = BoxTheme.colors
     val type = BoxTheme.type
     val result = stop.result
-    val livery = CarLivery(carBodyColor(stop.team.color))
-    PhotoCard(
-        modifier = Modifier.padding(horizontal = Gutter),
-        photoHeight = 156.dp,
-        photo = {
-            Box(
-                Modifier
-                    .matchParentSize()
-                    .background(panelColor(stop.team.color)),
-            )
-            Canvas(Modifier.matchParentSize()) {
-                // Between the tag at the top and the team name at the bottom.
-                val scale = minOf(size.width * 0.66f / CarSpec.LENGTH, size.height * 0.44f / (2f * CarSpec.HALF_WIDTH))
-                val middle = (CarSpec.NOSE - CarSpec.WHEELBASE - CarSpec.TAIL) / 2f
-                translate(size.width / 2f, size.height * 0.52f) {
-                    rotate(-90f, pivot = Offset.Zero) {
-                        drawCar(Offset(0f, -middle * scale), scale, livery) { WheelLook(fresh = true) }
-                    }
-                }
-            }
-            Text(
-                text = stop.team.name,
-                style = type.labelStrong,
-                color = colors.text,
-                modifier = Modifier
-                    .align(Alignment.BottomStart)
-                    .padding(12.dp),
-            )
-            if (stop.practice) {
-                Tag(
-                    text = "Practice, not scored",
-                    modifier = Modifier
-                        .align(Alignment.TopStart)
-                        .padding(12.dp),
-                )
-            } else if (stop.personalBest && stop.previousBest != null) {
-                Tag(
-                    text = "New personal best",
-                    modifier = Modifier
-                        .align(Alignment.TopStart)
-                        .padding(12.dp),
-                )
-            }
-        },
+    Column(
+        Modifier
+            .padding(horizontal = Gutter)
+            .fillMaxWidth()
+            .clip(CardShape)
+            .background(colors.card),
     ) {
-        Row(
-            Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 12.dp),
-            verticalAlignment = Alignment.Bottom,
+        // The time first, on the team's colour.
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .background(panelColor(stop.team.color))
+                .padding(start = 16.dp, end = 12.dp, top = 12.dp, bottom = 16.dp),
         ) {
-            Column(Modifier.weight(1f)) {
-                Text(text = "Stationary time", style = type.label, color = colors.text2)
-                Spacer(Modifier.height(2.dp))
+            Column {
+                Text(text = "${stop.team.name} crew", style = type.labelStrong, color = colors.textOnMedia, maxLines = 1)
+                Spacer(Modifier.height(18.dp))
+                Text(text = "Stationary time", style = type.label, color = colors.textOnMedia, maxLines = 1)
                 Text(
                     text = "${formatStop(result.totalMs)} s",
-                    style = type.countdown.copy(fontSize = 38.sp, lineHeight = 44.sp),
+                    style = type.countdown.copy(fontSize = 40.sp, lineHeight = 46.sp),
                     color = colors.text,
                     maxLines = 1,
                 )
             }
-            if (board.rank != null && !stop.practice) {
-                Column(horizontalAlignment = Alignment.End) {
-                    Text(text = "Your rank", style = type.label, color = colors.text2)
-                    Text(text = board.rank.toString(), style = type.figureLarge, color = colors.text, maxLines = 1)
-                }
+            when {
+                stop.practice -> Tag(text = "Practice, not scored", modifier = Modifier.align(Alignment.TopEnd))
+                stop.personalBest && stop.previousBest != null -> Tag(text = "New personal best", modifier = Modifier.align(Alignment.TopEnd))
+                stop.previousBest == null -> Tag(text = "First stop", modifier = Modifier.align(Alignment.TopEnd))
             }
         }
-        Box(
-            Modifier
-                .padding(start = 16.dp)
-                .fillMaxWidth()
-                .height(1.dp)
-                .background(colors.divider),
-        )
         if (stop.practice) {
             Text(
                 text = "Well done. In a real stop the needles run twice as fast and your time goes on the leaderboard.",
                 style = type.body,
                 color = colors.textSoft,
-                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 10.dp),
+                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 14.dp),
             )
-            return@PhotoCard
-        }
-        val best = stop.previousBest
-        CompareRow(
-            label = "Your best",
-            value = when {
-                best == null -> "First stop"
-                stop.personalBest -> "${formatStop(result.totalMs)} s"
-                else -> "${formatStop(best)} s"
-            },
-            note = when {
-                best == null -> null
-                stop.personalBest -> formatDelta(result.totalMs - best) to colors.green
-                else -> formatDelta(result.totalMs - best) to colors.text2
-            },
-        )
-        val leader = board.leader
-        val leaderIsYou = leader != null && leader.uid == board.uid
-        CompareRow(
-            label = when {
-                leader == null -> "Leader"
-                leaderIsYou -> "Leader, you"
-                else -> "Leader, ${leader.name}"
-            },
-            value = leader?.let { "${formatStop(it.score)} s" } ?: if (board.loading) "Loading" else "None yet",
-            note = leader?.takeUnless { leaderIsYou && it.score == result.totalMs }?.let {
-                formatDelta(result.totalMs - it.score) to colors.text2
-            },
-        )
-        if (!hasName) {
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 52.dp)
-                    .tap("Add your name", onAddName)
-                    .padding(horizontal = 16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    text = "Add your name to join the leaderboard",
-                    style = type.action,
-                    color = colors.pinkTonalText,
-                    modifier = Modifier.weight(1f),
+        } else {
+            Spacer(Modifier.height(4.dp))
+            if (hasName) {
+                CompareRow(
+                    label = "Your rank",
+                    value = board.rank?.let { rank -> if (board.complete) "$rank of ${board.entries.size}" else rank.toString() }
+                        ?: if (board.loading) "Loading" else "Saving",
+                    note = null,
                 )
-                androidx.compose.material3.Icon(BoxIcons.ChevronRight, contentDescription = null, tint = colors.pinkTonalText, modifier = Modifier.size(18.dp))
             }
+            val best = stop.previousBest
+            CompareRow(
+                label = "Your best",
+                value = when {
+                    best == null -> "${formatStop(result.totalMs)} s"
+                    stop.personalBest -> "${formatStop(result.totalMs)} s"
+                    else -> "${formatStop(best)} s"
+                },
+                note = when {
+                    best == null -> null
+                    stop.personalBest -> formatDelta(result.totalMs - best) to colors.green
+                    else -> formatDelta(result.totalMs - best) to colors.text2
+                },
+            )
+            val leader = board.leader
+            val leaderIsYou = leader != null && leader.uid == board.uid
+            CompareRow(
+                label = when {
+                    leader == null -> "Leader"
+                    leaderIsYou -> "Leader, you"
+                    else -> "Leader, ${leader.name}"
+                },
+                value = leader?.let { "${formatStop(it.score)} s" } ?: if (board.loading) "Loading" else "None yet",
+                note = leader?.takeUnless { leaderIsYou && it.score == result.totalMs }?.let {
+                    formatDelta(result.totalMs - it.score) to colors.text2
+                },
+            )
+            if (!hasName) {
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 52.dp)
+                        .tap("Add your name", onAddName)
+                        .padding(horizontal = 16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = "Add your name to join the leaderboard",
+                        style = type.action,
+                        color = colors.pinkTonalText,
+                        modifier = Modifier.weight(1f),
+                    )
+                    androidx.compose.material3.Icon(BoxIcons.ChevronRight, contentDescription = null, tint = colors.pinkTonalText, modifier = Modifier.size(18.dp))
+                }
+            }
+            Spacer(Modifier.height(6.dp))
         }
-        Spacer(Modifier.height(6.dp))
     }
 }
 
@@ -656,8 +632,8 @@ private fun CornerGrid(result: PitStopResult) {
     Column(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(28.dp)) {
-                CornerCell(byCorner.getValue(Corner.RearRight), slowest == Corner.RearRight, alignEnd = false)
-                CornerCell(byCorner.getValue(Corner.FrontRight), slowest == Corner.FrontRight, alignEnd = false)
+                CornerCell(byCorner.getValue(Corner.FrontLeft), slowest == Corner.FrontLeft, alignEnd = false)
+                CornerCell(byCorner.getValue(Corner.RearLeft), slowest == Corner.RearLeft, alignEnd = false)
             }
             Canvas(
                 Modifier
@@ -666,12 +642,12 @@ private fun CornerGrid(result: PitStopResult) {
                     .height(150.dp),
             ) {
                 val scale = size.height / (CarSpec.LENGTH + 0.1f)
-                val axleY = size.height - (CarSpec.NOSE + 0.05f) * scale
+                val axleY = (CarSpec.NOSE + 0.05f) * scale
                 drawCar(Offset(size.width / 2f, axleY), scale, CarLivery(Color(0xFF3A3A3A))) { WheelLook(fresh = true) }
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(28.dp), horizontalAlignment = Alignment.End) {
-                CornerCell(byCorner.getValue(Corner.RearLeft), slowest == Corner.RearLeft, alignEnd = true)
-                CornerCell(byCorner.getValue(Corner.FrontLeft), slowest == Corner.FrontLeft, alignEnd = true)
+                CornerCell(byCorner.getValue(Corner.FrontRight), slowest == Corner.FrontRight, alignEnd = true)
+                CornerCell(byCorner.getValue(Corner.RearRight), slowest == Corner.RearRight, alignEnd = true)
             }
         }
         Spacer(Modifier.height(14.dp))
