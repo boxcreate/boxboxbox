@@ -8,6 +8,7 @@ import com.f1tracker.data.models.RacesResponse
 import com.f1tracker.data.models.SprintResponse
 import retrofit2.http.GET
 import retrofit2.http.Path
+import retrofit2.http.Query
 import retrofit2.http.Url
 
 interface F1ApiService {
@@ -66,6 +67,28 @@ interface F1ApiService {
         @Path("season") season: String = SeasonConfig.CURRENT_SEASON,
         @Path("circuitId") circuitId: String
     ): SprintResponse
+
+    /** Classified race results of one round. */
+    @GET("ergast/f1/{season}/{round}/results/")
+    suspend fun getRaceResultsForRound(
+        @Path("season") season: String,
+        @Path("round") round: String,
+        @Query("limit") limit: Int = 100
+    ): RacesResponse
+
+    /** Winner of every completed round of a season: one result per race. */
+    @GET("ergast/f1/{season}/results/1/")
+    suspend fun getSeasonWinners(
+        @Path("season") season: String,
+        @Query("limit") limit: Int = 100
+    ): RacesResponse
+
+    /** Races held at a circuit in chronological order; the first entry is the circuit's first Grand Prix. */
+    @GET("ergast/f1/circuits/{circuitId}/races/")
+    suspend fun getRacesAtCircuit(
+        @Path("circuitId") circuitId: String,
+        @Query("limit") limit: Int = 1
+    ): RacesResponse
 
     @GET
     suspend fun getInstagramFeed(@Url url: String): List<com.f1tracker.data.models.InstagramPost>

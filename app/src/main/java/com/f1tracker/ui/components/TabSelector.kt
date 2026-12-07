@@ -57,7 +57,7 @@ fun TabSelector(
                 .fillMaxHeight()
                 .offset(x = indicatorOffset)
                 .clip(RoundedCornerShape(8.dp))
-                .background(Color(0xFFFF0080).copy(alpha = 0.4f)) // Reduced opacity to match aesthetic
+                .background(Color(0xFFFF0080).copy(alpha = 0.4f))
         )
         
         // Tab Text
@@ -73,7 +73,7 @@ fun TabSelector(
                     Text(
                         text = title,
                         fontFamily = brigendsFont,
-                        fontSize = 10.sp, // Reduced to prevent overflow for "CONSTRUCTORS"
+                        fontSize = 10.sp, // Sized to prevent overflow for "CONSTRUCTORS"
                         color = if (selectedTab == index) Color.White else Color.White.copy(alpha = 0.5f),
                         letterSpacing = 1.sp,
                         fontWeight = FontWeight.Bold

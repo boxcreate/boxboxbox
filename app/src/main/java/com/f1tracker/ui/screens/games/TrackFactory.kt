@@ -4,8 +4,9 @@ import androidx.compose.ui.geometry.Offset
 import kotlin.math.*
 
 /**
- * Track factory with Masters Circuit only.
- * Scaled up to fill more of the available space.
+ * Hotlap track catalogue. Masters Circuit is the original level; the other levels are fixed
+ * layouts based on real circuits (see [TrackLevels]). Every track id has its own leaderboard,
+ * ghosts, sector records and personal bests, so ids and geometry must never change.
  */
 object TrackFactory {
 
@@ -16,7 +17,18 @@ object TrackFactory {
         val generator: () -> List<Offset>
     )
 
+    /** Tracks in picker order, easiest first, with the original Masters Circuit last. */
     val tracks = listOf(
+        TrackDefinition("track_monza", "Monza", 1) { TrackLevels.monza() },
+        TrackDefinition("track_villeneuve", "Montreal", 1) { TrackLevels.montreal() },
+        TrackDefinition("track_red_bull_ring", "Spielberg", 2) { TrackLevels.spielberg() },
+        TrackDefinition("track_vegas", "Las Vegas", 2) { TrackLevels.lasVegas() },
+        TrackDefinition("track_silverstone", "Silverstone", 3) { TrackLevels.silverstone() },
+        TrackDefinition("track_spa", "Spa", 3) { TrackLevels.spa() },
+        TrackDefinition("track_albert_park", "Melbourne", 3) { TrackLevels.melbourne() },
+        TrackDefinition("track_bahrain", "Sakhir", 3) { TrackLevels.sakhir() },
+        TrackDefinition("track_zandvoort", "Zandvoort", 4) { TrackLevels.zandvoort() },
+        TrackDefinition("track_losail", "Lusail", 4) { TrackLevels.lusail() },
         TrackDefinition("track_masters", "Masters Circuit", 5) { generateMasters() }
     )
 
@@ -27,8 +39,7 @@ object TrackFactory {
     }
 
     /**
-     * Masters Circuit - scaled up from original 0.15-0.82 range to 0.10-0.90 range.
-     * This fills more of the available canvas space.
+     * Masters Circuit, scaled to fill the available canvas space.
      */
     private fun generateMasters(): List<Offset> {
         // Original coordinates from GeoJSON
@@ -64,7 +75,7 @@ object TrackFactory {
             maxY = maxOf(maxY, p.y)
         }
         
-        // Scale up to use more space (0.05 to 0.95 instead of 0.15 to 0.82)
+        // Scale to the 0.05 to 0.95 range
         val targetMin = 0.05f
         val targetMax = 0.95f
         val targetRange = targetMax - targetMin

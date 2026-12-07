@@ -334,7 +334,7 @@ fun RaceDetailScreen(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(60.dp) // Reduced height
+                    .height(60.dp)
                     .background(
                         if (showStickyHeader) Color.Black.copy(alpha = 0.95f) else Color.Transparent
                     )
@@ -342,7 +342,7 @@ fun RaceDetailScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(horizontal = 16.dp), // Removed top padding
+                        .padding(horizontal = 16.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     IconButton(
@@ -386,10 +386,6 @@ fun RaceDetailScreen(
     }
 }
 
-// ... (RaceHeaderSection and ScheduleSection remain unchanged) ...
-
-
-
 private fun getFlagColorsForDetail(country: String): Pair<Color, Color> {
     return when (country.lowercase()) {
         "australia" -> Pair(Color(0xFF00008B), Color(0xFFFFD700))
@@ -417,8 +413,6 @@ private fun getFlagColorsForDetail(country: String): Pair<Color, Color> {
         else -> Pair(Color(0xFF1A0033), Color(0xFFFF0080))
     }
 }
-
-// ... (Other helper functions remain unchanged) ...
 
 @Composable
 private fun RaceHeaderSection(
@@ -702,7 +696,7 @@ private fun PodiumDriverCard(
                     modifier = Modifier
                         .fillMaxWidth()
                         .scale(2.2f)
-                        .offset(y = 60.dp), // Increased offset to shift headshot down
+                        .offset(y = 60.dp), // Offset to shift headshot down
                     contentScale = ContentScale.FillWidth,
                     alignment = Alignment.TopCenter
                 )
@@ -789,7 +783,7 @@ private fun getCircuitLayoutImage(circuitId: String): Int {
         "losail" -> R.drawable.layout_qatar
         "yas_marina" -> R.drawable.layout_abu_dhabi
         "jeddah" -> R.drawable.layout_saudi_arabia
-        "miami" -> R.drawable.miami_circuit // Fallback or if layout exists
+        "miami" -> R.drawable.miami_circuit
         "imola" -> R.drawable.layout_emilia_romagna
         "baku" -> R.drawable.layout_baku
         "zandvoort" -> R.drawable.layout_netherlands

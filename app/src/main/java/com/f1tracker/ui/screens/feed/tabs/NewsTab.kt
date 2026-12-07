@@ -1,13 +1,11 @@
 package com.f1tracker.ui.screens.feed.tabs
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.ExperimentalMaterialApi
 import androidx.compose.material.pullrefresh.PullRefreshIndicator
 import androidx.compose.material.pullrefresh.pullRefresh
@@ -17,13 +15,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.f1tracker.data.models.NewsArticle
+import com.f1tracker.ui.design.BoxTheme
+import com.f1tracker.ui.design.components.EmptyState
+import com.f1tracker.ui.design.components.PillChip
+import com.f1tracker.ui.design.components.PillChipVariant
 import com.f1tracker.util.NewsCategorizer
 import com.f1tracker.util.NewsCategory
 
@@ -37,7 +38,8 @@ fun NewsTab(
     isRefreshing: Boolean,
     onRefresh: () -> Unit,
     selectedFilter: String,
-    onFilterSelected: (String) -> Unit
+    onFilterSelected: (String) -> Unit,
+    contentPadding: PaddingValues = PaddingValues(bottom = 16.dp)
 ) {
     val pullRefreshState = rememberPullRefreshState(
         refreshing = isRefreshing,
@@ -72,44 +74,47 @@ fun NewsTab(
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             state = listState,
-            contentPadding = PaddingValues(bottom = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            contentPadding = contentPadding,
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            item {
+            item(key = "news-filters", contentType = "filters") {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(vertical = 16.dp, horizontal = 20.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween
+                        .horizontalScroll(rememberScrollState())
+                        .padding(horizontal = 16.dp, vertical = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     tabs.forEach { tab ->
-                        val isSelected = selectedFilter == tab
-                        Box(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(50))
-                                .background(if (isSelected) Color(0xFFFF0080) else Color(0xFF1A1A1A))
-                                .border(
-                                    width = 1.dp,
-                                    color = if (isSelected) Color(0xFFFF0080) else Color.White.copy(alpha = 0.1f),
-                                    shape = RoundedCornerShape(50)
-                                )
-                                .clickable { onFilterSelected(tab) }
-                                .padding(horizontal = 12.dp, vertical = 6.dp)
-                        ) {
-                            Text(
-                                text = tab,
-                                fontFamily = michromaFont,
-                                fontSize = 9.sp,
-                                color = if (isSelected) Color.White else Color.White.copy(alpha = 0.7f),
-                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
-                            )
-                        }
+                        PillChip(
+                            text = tab.lowercase().replaceFirstChar { it.uppercase() },
+                            variant = if (selectedFilter == tab) PillChipVariant.Selected else PillChipVariant.Tonal,
+                            role = Role.Tab,
+                            onClick = { onFilterSelected(tab) }
+                        )
                     }
                 }
             }
 
-            items(filteredArticles) { article ->
-                Box(modifier = Modifier.padding(horizontal = 16.dp)) {
+            if (filteredArticles.isEmpty()) {
+                item(key = "news-empty", contentType = "empty") {
+                    EmptyState(
+                        title = if (articles.isEmpty()) "Loading news" else "No stories",
+                        message = if (articles.isEmpty()) {
+                            "Stories appear here as soon as they load. Pull down to refresh."
+                        } else {
+                            "There are no stories in this category right now."
+                        }
+                    )
+                }
+            }
+
+            items(
+                filteredArticles.distinctBy { "${it.id}-${it.headline.hashCode()}" },
+                key = { "news-${it.id}-${it.headline.hashCode()}" },
+                contentType = { "article" }
+            ) { article ->
+                Box(modifier = Modifier.padding(horizontal = 12.dp)) {
                     com.f1tracker.ui.components.NewsCard(
                         article = article,
                         onNewsClick = onNewsClick,
@@ -124,8 +129,8 @@ fun NewsTab(
             refreshing = isRefreshing,
             state = pullRefreshState,
             modifier = Modifier.align(Alignment.TopCenter),
-            backgroundColor = Color.Black,
-            contentColor = Color(0xFFFF0080)
+            backgroundColor = BoxTheme.colors.tile,
+            contentColor = BoxTheme.colors.pink
         )
     }
 }

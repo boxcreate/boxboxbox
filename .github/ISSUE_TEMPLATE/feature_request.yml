@@ -1,16 +1,16 @@
-name: 💡 Feature Request
+name: Feature request
 description: Suggest a new feature or improvement
 labels: ["enhancement"]
 body:
   - type: markdown
     attributes:
       value: |
-        Got an idea to make BOXBOXBOX even better? We'd love to hear it! 🏎️
+        Describe a feature or improvement for the app.
 
   - type: dropdown
     id: area
     attributes:
-      label: Which area does this relate to?
+      label: Area
       options:
         - Live Timing
         - Live Stream Player
@@ -28,24 +28,24 @@ body:
   - type: textarea
     id: description
     attributes:
-      label: Describe the feature
-      description: "What would you like to see? Be as detailed as possible."
-      placeholder: "It would be great if the app could show tire strategy data during live sessions..."
+      label: Feature description
+      description: "Describe the proposed feature in detail."
+      placeholder: "Show tyre strategy data during live sessions."
     validations:
       required: true
 
   - type: textarea
     id: motivation
     attributes:
-      label: Why is this useful?
-      description: "How would this improve your F1 watching experience?"
+      label: Motivation
+      description: "Describe the problem this feature solves."
     validations:
       required: false
 
   - type: textarea
     id: mockups
     attributes:
-      label: Mockups / References
-      description: "Any screenshots, sketches, or links to similar features in other apps?"
+      label: Mockups or references
+      description: "Screenshots, sketches or links to similar features in other apps."
     validations:
       required: false

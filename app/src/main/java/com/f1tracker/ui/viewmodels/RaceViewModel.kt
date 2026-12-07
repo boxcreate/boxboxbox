@@ -128,7 +128,7 @@ class RaceViewModel @Inject constructor(
                 return@launch
             }
             
-            // 3. Engine is running, let's pre-fetch streams!
+            // 3. Engine is running; pre-fetch streams
             fetchAceStreams()
         }
     }
@@ -212,9 +212,6 @@ class RaceViewModel @Inject constructor(
                 allRacesCache = races
                 _allRaces.value = races
                 
-                // Fetch results for completed races (using the correct year)
-                loadCompletedRaceResults(races, yearToUse)
-                
                 updateFilteredRaces(races)
                 updateRaceWeekendState()
             }.onFailure { e ->
@@ -223,80 +220,6 @@ class RaceViewModel @Inject constructor(
         }
     }
     
-    private fun loadCompletedRaceResults(races: List<Race>, year: String) {
-        viewModelScope.launch {
-            try {
-                Log.d("RaceViewModel", "Fetching results for completed races...")
-                
-                // Check which races are completed
-                val now = LocalDateTime.now(ZoneId.of("UTC"))
-                val completedRacesList = races.filter { race ->
-                    try {
-                        val raceDateTime = LocalDateTime.parse("${race.date}T${race.time}", DateTimeFormatter.ISO_DATE_TIME)
-                        raceDateTime.isBefore(now)
-                    } catch (e: Exception) {
-                        false
-                    }
-                }
-                
-                Log.d("RaceViewModel", "Found ${completedRacesList.size} completed races")
-                
-                // Fetch results for each completed race
-                val updatedRaces = races.map { race ->
-                    val isCompleted = completedRacesList.any { it.round == race.round }
-                    if (isCompleted) {
-                        try {
-                            val result = repository.getRaceResultsByCircuit(year, race.circuit.circuitId)
-                            val raceWithResults = result.getOrNull()
-                            if (raceWithResults?.results != null) {
-                                Log.d("RaceViewModel", "Round ${race.round} (${race.raceName}): ${raceWithResults.results.size} results")
-                                race.copy(results = raceWithResults.results)
-                            } else {
-                                Log.d("RaceViewModel", "Round ${race.round} (${race.raceName}): No results found")
-                                race
-                            }
-                        } catch (e: Exception) {
-                            Log.e("RaceViewModel", "Failed to fetch results for ${race.raceName}", e)
-                            race
-                        }
-                    } else {
-                        race
-                    }
-                }
-                
-                allRacesCache = updatedRaces
-                _allRaces.value = allRacesCache
-                updateFilteredRaces(allRacesCache)
-                
-                Log.d("RaceViewModel", "Updated completed races: ${_completedRaces.value.size} races")
-                _completedRaces.value.forEach { race ->
-                    Log.d("RaceViewModel", "Completed race ${race.round}: results=${race.results?.size ?: 0}")
-                }
-            } catch (e: Exception) {
-                Log.e("RaceViewModel", "Failed to load race results", e)
-            }
-        }
-    }
-    
-    private fun Race.copy(results: List<com.f1tracker.data.models.RaceResult>?): Race {
-        return Race(
-            season = this.season,
-            round = this.round,
-            url = this.url,
-            raceName = this.raceName,
-            circuit = this.circuit,
-            date = this.date,
-            time = this.time,
-            firstPractice = this.firstPractice,
-            secondPractice = this.secondPractice,
-            thirdPractice = this.thirdPractice,
-            qualifying = this.qualifying,
-            sprint = this.sprint,
-            sprintQualifying = this.sprintQualifying,
-            results = results
-        )
-    }
-
     fun loadLastRaceResult() {
         viewModelScope.launch {
             // Dynamic year fetching: try current year first, then fallback
@@ -603,7 +526,6 @@ class RaceViewModel @Inject constructor(
         }
 
         // Fetch ESPN session results for completed sessions
-        // Fetch ESPN session results for completed sessions
         val sessionResults = try {
             val round = race.round.toIntOrNull() ?: 0
             if (round > 0) {
@@ -650,7 +572,7 @@ class RaceViewModel @Inject constructor(
 
     private fun findCurrentSession(events: List<Pair<SessionType, SessionInfo>>, now: LocalDateTime): SessionEvent? {
         Log.d("SignalR-Debug", "=== findCurrentSession ===")
-        Log.d("SignalR-Debug", "Current time (IST): $now")
+        Log.d("SignalR-Debug", "Current time (local): $now")
         Log.d("SignalR-Debug", "Number of events to check: ${events.size}")
         
         events.forEach { (type, session) ->
@@ -659,8 +581,8 @@ class RaceViewModel @Inject constructor(
             
             Log.d("SignalR-Debug", "Session: ${type.name}")
             Log.d("SignalR-Debug", "  Raw date/time: ${session.date} / ${session.time}")
-            Log.d("SignalR-Debug", "  Start (IST): $sessionStartIST")
-            Log.d("SignalR-Debug", "  End (IST): $sessionEndIST")
+            Log.d("SignalR-Debug", "  Start (local): $sessionStartIST")
+            Log.d("SignalR-Debug", "  End (local): $sessionEndIST")
             Log.d("SignalR-Debug", "  now.isBefore(start): ${now.isBefore(sessionStartIST)}")
             Log.d("SignalR-Debug", "  now.isBefore(end): ${now.isBefore(sessionEndIST)}")
             
@@ -693,7 +615,7 @@ class RaceViewModel @Inject constructor(
         val result = repository.getWeather(latitude, longitude)
         val response = result.getOrNull() ?: return null
 
-        // Convert IST session time back to UTC for comparison
+        // Convert the device-local session time back to UTC for comparison
         val sessionDateTimeUTC = sessionDateTime
             .atZone(ZoneId.systemDefault())
             .withZoneSameInstant(ZoneId.of("UTC"))
@@ -784,7 +706,7 @@ class RaceViewModel @Inject constructor(
 
     private fun parseDateTime(date: String, time: String): LocalDateTime {
         // Ergast API returns UTC (Zulu) time: "2024-11-28T13:30:00Z"
-        // Rule: Always treat as UTC, convert to IST
+        // Always treated as UTC and converted to the device time zone
         val dateTimeString = "${date}T${time}"
         return try {
             val instant = if (time.endsWith("Z")) {
@@ -793,7 +715,7 @@ class RaceViewModel @Inject constructor(
                 // Add Z suffix if missing (Ergast sometimes omits it)
                 java.time.Instant.parse("${dateTimeString}Z")
             }
-            // Convert UTC to IST (Asia/Kolkata = UTC+5:30)
+            // Convert UTC to the device time zone
             instant.atZone(ZoneId.systemDefault()).toLocalDateTime()
         } catch (e: Exception) {
             Log.e("RaceViewModel", "Error parsing Zulu time: $dateTimeString", e)

@@ -51,7 +51,7 @@ fun StandingsScreen(
     val brigendsFont = FontFamily(Font(R.font.brigends_expanded, FontWeight.Normal))
     val michromaFont = FontFamily(Font(R.font.michroma, FontWeight.Normal))
     
-    // selectedTab is now passed as a parameter
+    // selectedTab is passed as a parameter
     
     val selectedYear by viewModel.selectedYear.collectAsState()
     val driverStandings by viewModel.driverStandings.collectAsState()
@@ -324,7 +324,7 @@ private fun PodiumDriverCard(
                     modifier = Modifier
                         .fillMaxWidth()
                         .scale(2.2f)
-                        .offset(y = 80.dp), // Increased offset to shift headshot down further
+                        .offset(y = 80.dp), // Offset to shift headshot down
                     contentScale = ContentScale.FillWidth,
                     alignment = Alignment.TopCenter
                 )
@@ -383,7 +383,7 @@ private fun PodiumDriverCard(
             Text(
                 text = displayName.uppercase(),
                 fontFamily = brigendsFont,
-                fontSize = 10.sp, // Reduced font size
+                fontSize = 10.sp,
                 color = Color.White,
                 textAlign = TextAlign.Center,
                 maxLines = 2,
@@ -493,21 +493,21 @@ private fun DriverStandingRow(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 20.dp, vertical = 10.dp), // Reduced vertical padding
+            .padding(horizontal = 20.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         // Position
         Text(
             text = position.toString(),
             fontFamily = michromaFont,
-            fontSize = 12.sp, // Reduced from 14.sp
+            fontSize = 12.sp,
             color = Color.White.copy(alpha = 0.5f),
-            modifier = Modifier.width(28.dp), // Reduced width
+            modifier = Modifier.width(28.dp),
             maxLines = 1,
             textAlign = TextAlign.End
         )
         
-        Spacer(modifier = Modifier.width(12.dp)) // Reduced spacing
+        Spacer(modifier = Modifier.width(12.dp))
         
         // Driver Headshot (Small circle)
         if (driverInfo?.headshotF1 != null) {
@@ -515,7 +515,7 @@ private fun DriverStandingRow(
                 model = driverInfo.headshotF1,
                 contentDescription = null,
                 modifier = Modifier
-                    .size(36.dp) // Reduced from 40.dp
+                    .size(36.dp)
                     .clip(CircleShape)
                     .background(Color.White.copy(alpha = 0.1f)),
                 contentScale = ContentScale.Crop,
@@ -525,13 +525,13 @@ private fun DriverStandingRow(
             // Fallback circle
             Box(
                 modifier = Modifier
-                    .size(36.dp) // Reduced from 40.dp
+                    .size(36.dp)
                     .clip(CircleShape)
                     .background(Color.White.copy(alpha = 0.1f))
             )
         }
         
-        Spacer(modifier = Modifier.width(12.dp)) // Reduced spacing
+        Spacer(modifier = Modifier.width(12.dp))
         
         // Name & Team
         Column(modifier = Modifier.weight(1f)) {
@@ -548,7 +548,7 @@ private fun DriverStandingRow(
             Text(
                 text = displayName,
                 fontFamily = michromaFont,
-                fontSize = 12.sp, // Reduced from 14.sp
+                fontSize = 12.sp,
                 color = Color.White,
                 maxLines = 1,
                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
@@ -556,7 +556,7 @@ private fun DriverStandingRow(
             Text(
                 text = teamInfo?.name ?: standing.constructors.firstOrNull()?.name ?: "",
                 fontFamily = michromaFont,
-                fontSize = 9.sp, // Reduced from 10.sp
+                fontSize = 9.sp,
                 color = Color.White.copy(alpha = 0.5f),
                 maxLines = 1,
                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
@@ -569,7 +569,7 @@ private fun DriverStandingRow(
         Text(
             text = standing.points,
             fontFamily = michromaFont,
-            fontSize = 14.sp, // Reduced from 16.sp
+            fontSize = 14.sp,
             color = Color(0xFFFF0080),
             fontWeight = FontWeight.Bold
         )

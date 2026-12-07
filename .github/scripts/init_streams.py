@@ -29,7 +29,7 @@ def initialize_firebase():
 def upload_stream_configs():
     print("Uploading stream configs to live_config/streams...")
     
-    # The default URLs with NO custom JS right now (handled locally as fallback for now if empty)
+    # Default stream entries. Custom CSS and JavaScript are empty; the app applies its built-in defaults.
     streams = [
         {
             "name": "sky",

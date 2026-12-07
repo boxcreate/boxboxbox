@@ -3,14 +3,19 @@ package com.f1tracker.ui.viewmodels
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.f1tracker.data.instagram.InstagramCuration
 import com.f1tracker.data.models.F1Video
+import com.f1tracker.data.models.InstagramPost
 import com.f1tracker.data.models.Podcast
 import com.f1tracker.data.repository.F1Repository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.time.Instant
 import javax.inject.Inject
 
 @HiltViewModel
@@ -54,7 +59,7 @@ class MultimediaViewModel @Inject constructor(
         viewModelScope.launch {
             val result = repository.getInstagramFeed()
             result.onSuccess { posts ->
-                _instagramPosts.value = sortByEngagement(posts)
+                _instagramPosts.value = curateInstagram(posts)
             }.onFailure { e ->
                 Log.e("MultimediaViewModel", "Failed to load Instagram feed", e)
             }
@@ -66,101 +71,21 @@ class MultimediaViewModel @Inject constructor(
             _isInstagramRefreshing.value = true
             val result = repository.getInstagramFeed(forceRefresh = true)
             result.onSuccess { posts ->
-                _instagramPosts.value = sortByEngagement(posts)
+                _instagramPosts.value = curateInstagram(posts)
             }.onFailure { e ->
                 Log.e("MultimediaViewModel", "Failed to refresh Instagram feed", e)
             }
             _isInstagramRefreshing.value = false
         }
     }
-    
-    /**
-     * Re-shuffle posts without refetching for fresh feel on tab visits.
-     * Uses the same scoring algorithm with new random seeds.
-     */
-    fun reshuffleInstagramFeed() {
-        val current = _instagramPosts.value
-        if (current.isNotEmpty()) {
-            _instagramPosts.value = sortByEngagement(current)
-            Log.d("MultimediaViewModel", "Feed reshuffled with ${current.size} posts")
-        }
-    }
-    /**
- * Score posts by engagement with balanced time decay and high randomization.
- * Formula: (likes + comments*3) / (hours_ago + 2)^1.7
- * Moderate time decay to allow variety while surfacing newer content.
- * High randomization ensures fresh feel on each refresh.
- */
-private fun sortByEngagement(posts: List<com.f1tracker.data.models.InstagramPost>): List<com.f1tracker.data.models.InstagramPost> {
-    val now = java.time.Instant.now()
-    
-    fun getScore(post: com.f1tracker.data.models.InstagramPost): Double {
-        val likes = post.like_count.toDouble()
-        val comments = post.comments_count.toDouble()
-        val engagement = likes + (comments * 3)
-        
-        val hoursAgo = try {
-            val postTime = java.time.Instant.parse(post.timestamp)
-            java.time.Duration.between(postTime, now).toHours().toDouble()
-        } catch (e: Exception) { 100.0 }
-        
-        // MODERATE time decay: power 1.7 (was 2.0) - allows more variety
-        // 24h old = 338x penalty, 48h old = 1265x penalty
-        val timeDecay = Math.pow(hoursAgo + 2.0, 1.7)
-        var score = engagement / timeDecay
-        
-        // Boost videos
-        if (post.media_type == "VIDEO") {
-            score *= 1.2
-        }
-        
-        // F1 debuff - they dominate too much
-        if (post.author == "f1") {
-            score *= 0.25
-        }
-        
-        // HIGH randomization (±40%) so each refresh feels completely fresh
-        val randomFactor = 0.60 + (Math.random() * 0.80)
-        return score * randomFactor
-    }
-    
-    val scoredPosts = posts.map { it to getScore(it) }
-        .sortedByDescending { it.second }
-    
-    Log.d("MultimediaViewModel", "Feed scoring: Top 5 scores: ${scoredPosts.take(5).map { "${it.first.author}:${it.second.toInt()}" }}")
-    
-    // Take top 30 and shuffle them for maximum variety
-    val top30 = scoredPosts.take(30).map { it.first }.toMutableList()
-    top30.shuffle()
-    
-    // Add remaining posts in score order
-    val remaining = scoredPosts.drop(30).map { it.first }
-    val allPosts = (top30 + remaining).toMutableList()
-    
-    // Author diversity: max 2 consecutive from same author
-    val diversified = mutableListOf<com.f1tracker.data.models.InstagramPost>()
-    val pending = allPosts.toMutableList()
-    
-    while (pending.isNotEmpty()) {
-        val lastAuthor = diversified.lastOrNull()?.author
-        val consecutiveCount = if (lastAuthor != null) {
-            diversified.takeLastWhile { it.author == lastAuthor }.size
-        } else 0
-        
-        val nextPost = if (consecutiveCount >= 2) {
-            pending.firstOrNull { it.author != lastAuthor } ?: pending.first()
-        } else {
-            pending.first()
-        }
-        
-        diversified.add(nextPost)
-        pending.remove(nextPost)
-    }
-    
-    Log.d("MultimediaViewModel", "Feed diversity: First 10 authors: ${diversified.take(10).map { it.author }}")
-    return diversified
-}
 
+    /**
+     * Orders the Instagram posts with [InstagramCuration.curateFeed]: one entry per post, posts whose
+     * signed media URLs have expired removed, newest first, and no more than two posts in a row
+     * from one account. The order is deterministic, so a refresh does not reshuffle the list.
+     */
+    private suspend fun curateInstagram(posts: List<InstagramPost>): List<InstagramPost> =
+        withContext(Dispatchers.Default) { InstagramCuration.curateFeed(posts, Instant.now()) }
 
     /**
      * Load videos from multiple sources:
@@ -248,7 +173,7 @@ private fun sortByEngagement(posts: List<com.f1tracker.data.models.InstagramPost
     /**
      * Calculate smart score for video ranking.
      * Score = (freshness * 0.35) + (engagement * 0.25) + (channelQuality * 0.25) + (contentType * 0.15)
-     * F1 official channel gets a debuff and faster age decay to balance their dominance.
+     * The official F1 channel is down-weighted and decays faster so other channels appear.
      */
     private fun calculateSmartScore(video: F1Video): Double {
         val now = java.time.Instant.now()
@@ -269,7 +194,7 @@ private fun sortByEngagement(posts: List<com.f1tracker.data.models.InstagramPost
         val maxViews = 10_000_000.0
         val engagementScore = Math.min(video.viewCount / maxViews, 1.0)
         
-        // Channel quality score with F1 debuff
+        // Channel quality score, down-weighted for the official F1 channel
         val channelScore = if (isOfficialF1) video.channelScore * 0.6 else video.channelScore
         
         // Content type boost (session content preferred)

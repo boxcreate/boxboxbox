@@ -1,516 +1,585 @@
-
 package com.f1tracker.ui.screens
 
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
-import android.view.ViewGroup.LayoutParams.MATCH_PARENT
-import android.widget.FrameLayout
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.ui.draw.alpha
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.pager.VerticalPager
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.VerticalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.Share
-import androidx.compose.material.icons.filled.Verified
-import androidx.compose.material3.Icon
+import androidx.compose.material.icons.filled.OpenInNew
+import androidx.compose.material.icons.filled.VolumeOff
+import androidx.compose.material.icons.filled.VolumeUp
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalLifecycleOwner
-import androidx.compose.ui.text.font.Font
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.viewinterop.AndroidView
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
-import androidx.media3.common.MediaItem
-import androidx.media3.common.Player
-import androidx.media3.exoplayer.ExoPlayer
-import androidx.media3.ui.AspectRatioFrameLayout
-import androidx.media3.ui.PlayerView
-import coil.compose.AsyncImage
-import com.f1tracker.R
+import com.f1tracker.data.instagram.InstagramCuration
+import com.f1tracker.data.instagram.coverUrl
+import com.f1tracker.data.instagram.isCarouselPost
+import com.f1tracker.data.instagram.isVideo
+import com.f1tracker.data.instagram.playableVideoUrl
+import com.f1tracker.data.instagram.shortcode
+import com.f1tracker.data.instagram.stillUrl
+import com.f1tracker.data.models.InstagramMedia
 import com.f1tracker.data.models.InstagramPost
-import com.f1tracker.ui.theme.F1TrackerTheme
+import com.f1tracker.ui.design.BoxIcons
+import com.f1tracker.ui.design.BoxTheme
+import com.f1tracker.ui.design.components.EmptyState
+import com.f1tracker.ui.design.components.SkeletonBlock
+import com.f1tracker.ui.design.paddock.CardButton
+import com.f1tracker.ui.design.paddock.CardShape
+import com.f1tracker.ui.design.paddock.Gutter
+import com.f1tracker.ui.design.quietClickable
+import com.f1tracker.ui.redesign.feed.MediaImage
+import com.f1tracker.ui.redesign.feed.PlayBadge
+import com.f1tracker.ui.redesign.feed.ReelMediaCache
+import com.f1tracker.ui.redesign.feed.ReelPlayer
+import com.f1tracker.ui.redesign.feed.ReelSurface
+import com.f1tracker.ui.redesign.feed.SlideDots
+import com.f1tracker.ui.redesign.feed.SquareIconButton
+import com.f1tracker.ui.design.paddock.WholeWordText
+import com.f1tracker.ui.redesign.feed.handle
+import com.f1tracker.ui.redesign.feed.prefetchImages
+import com.f1tracker.ui.redesign.feed.relativeAge
+import com.f1tracker.ui.redesign.feed.rememberReelPlayer
 import com.f1tracker.ui.viewmodels.ReelsViewModel
-import com.f1tracker.util.InstagramConstants
-import com.f1tracker.ui.components.GlassmorphicLoadingIndicator
-import com.f1tracker.ui.util.ExoPlayerPool
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeoutOrNull
 
 @AndroidEntryPoint
 class ReelsActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            F1TrackerTheme {
+            BoxTheme {
                 ReelsScreen(onClose = { finish() })
             }
         }
     }
 }
 
-@OptIn(ExperimentalFoundationApi::class)
+/** Reels after the active one whose covers are fetched ahead. */
+private const val CoverPrefetchCount = 3
+
+/** Reels after the active one whose first seconds of video are fetched ahead. */
+private const val VideoPrefetchCount = 2
+
+/** Delay before a loading indicator appears over a reel that has not started yet. */
+private const val SpinnerDelayMs = 600L
+
+/**
+ * Full-screen vertical reels player.
+ *
+ * One [ReelPlayer] serves every page: the settled page loads its video into it, the cover stays on
+ * screen until the first frame is drawn, and the next reels' covers and first seconds of video are
+ * fetched ahead into the caches. Reels whose video Instagram withholds, and reels that fail to
+ * play, show their cover with a way to open them in Instagram. The list opens at
+ * [startPermalink] when it is in the list. The host provides the way back; [onClose] is kept for
+ * callers that pass it.
+ */
+@Suppress("UNUSED_PARAMETER")
 @Composable
 fun ReelsScreen(
     viewModel: ReelsViewModel = hiltViewModel(),
     onClose: () -> Unit,
     startPermalink: String? = null,
-    refreshTrigger: Long = 0L
+    refreshTrigger: Long = 0L,
 ) {
     val reels by viewModel.reels.collectAsState()
-    val michromaFont = FontFamily(Font(R.font.michroma, FontWeight.Normal))
-    
-    // Handle start_permalink from Intent if not passed explicitly (fallback)
+    val isLoading by viewModel.isLoading.collectAsState()
+    val loadFailed by viewModel.loadFailed.collectAsState()
     val context = LocalContext.current
-    val activity = context as? android.app.Activity
-    val effectiveStartPermalink = startPermalink ?: activity?.intent?.getStringExtra("start_permalink")
-    
-    if (reels.isEmpty()) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(Color.Black),
-            contentAlignment = Alignment.Center
-        ) {
-            GlassmorphicLoadingIndicator()
+    val effectiveStartPermalink = startPermalink
+        ?: (context as? android.app.Activity)?.intent?.getStringExtra("start_permalink")
+    val colors = BoxTheme.colors
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(colors.ground),
+    ) {
+        when {
+            reels.isNotEmpty() -> ReelsPager(
+                reels = reels,
+                startPermalink = effectiveStartPermalink,
+                refreshTrigger = refreshTrigger,
+                onVideoError = viewModel::onVideoError,
+            )
+            isLoading -> ReelSkeleton()
+            else -> EmptyState(
+                title = if (loadFailed) "Reels did not load" else "No reels right now",
+                message = if (loadFailed) {
+                    "Check your connection and try again."
+                } else {
+                    "New reels appear here as the accounts post them."
+                },
+                icon = BoxIcons.Feed,
+                actionLabel = "Try again",
+                onAction = viewModel::refresh,
+                modifier = Modifier.align(Alignment.Center),
+            )
         }
-        return
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun ReelsPager(
+    reels: List<InstagramPost>,
+    startPermalink: String?,
+    refreshTrigger: Long,
+    onVideoError: () -> Unit,
+) {
+    val context = LocalContext.current
+    val reelPlayer = rememberReelPlayer()
+    var muted by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(muted) { reelPlayer.setMuted(muted) }
+    val currentOnVideoError by rememberUpdatedState(onVideoError)
+    DisposableEffect(reelPlayer) {
+        reelPlayer.onError = { currentOnVideoError() }
+        onDispose { reelPlayer.onError = {} }
     }
 
-    // Find initial index
-    val initialIndex = remember(reels, effectiveStartPermalink) {
-        if (effectiveStartPermalink != null) {
-            reels.indexOfFirst { it.permalink == effectiveStartPermalink }.coerceAtLeast(0)
-        } else {
-            0
-        }
+    val initialPage = remember { startIndex(reels, startPermalink) }
+    val pagerState = rememberPagerState(initialPage = initialPage) { reels.size }
+    val currentReels by rememberUpdatedState(reels)
+
+    // Keeps the reel on screen when a reload reorders the list.
+    var settledId by remember { mutableStateOf(reels.getOrNull(initialPage)?.id) }
+    LaunchedEffect(pagerState.settledPage) { settledId = currentReels.getOrNull(pagerState.settledPage)?.id }
+    LaunchedEffect(reels) {
+        val index = reels.indexOfFirst { it.id == settledId }
+        if (index >= 0 && index != pagerState.currentPage) pagerState.scrollToPage(index)
     }
 
-    val pagerState = rememberPagerState(initialPage = initialIndex, pageCount = { reels.size })
-
-    // Handle Refresh Trigger
     LaunchedEffect(refreshTrigger) {
-        if (refreshTrigger > 0) {
-            pagerState.animateScrollToPage(0)
-            // viewModel.refreshReels() // If we had a refresh function
+        if (refreshTrigger > 0) pagerState.animateScrollToPage(0)
+    }
+
+    // Fetches the next covers at once and the next videos once the active one has started.
+    LaunchedEffect(pagerState.settledPage, reels) {
+        val page = pagerState.settledPage
+        prefetchImages(context, (page + 1..page + CoverPrefetchCount).mapNotNull { reels.getOrNull(it)?.coverUrl() })
+        val activeKey = reels.getOrNull(page)?.playableVideoUrl()?.let(InstagramCuration::cacheKey)
+        if (activeKey != null) {
+            withTimeoutOrNull(2_500) { snapshotFlow { reelPlayer.firstFrameKey }.first { it == activeKey } }
         }
+        (page + 1..page + VideoPrefetchCount)
+            .mapNotNull { reels.getOrNull(it)?.playableVideoUrl() }
+            .forEach { ReelMediaCache.prefetch(context, it) }
     }
 
     VerticalPager(
         state = pagerState,
-        beyondBoundsPageCount = 1, // Preload next page
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Color.Black)
+        key = { reels[it].id },
+        beyondBoundsPageCount = 1,
+        modifier = Modifier.fillMaxSize(),
     ) { page ->
-        // Preload next video logic could go here, but ExoPlayer handles buffering.
-        // We can optimize by creating the player for page + 1 but not playing it.
-        
-        ReelItem(
+        ReelPage(
             post = reels[page],
-            isPlaying = (pagerState.currentPage == page),
-            michromaFont = michromaFont,
-            onClose = onClose,
-            onVideoError = { viewModel.onVideoError() }
+            active = page == pagerState.settledPage,
+            reelPlayer = reelPlayer,
+            muted = muted,
+            onToggleMute = { muted = !muted },
         )
     }
 }
 
+/** Index of the reel with [permalink], matched by shortcode as well; 0 when it is not listed. */
+private fun startIndex(reels: List<InstagramPost>, permalink: String?): Int {
+    if (permalink.isNullOrBlank()) return 0
+    val exact = reels.indexOfFirst { it.permalink == permalink }
+    if (exact >= 0) return exact
+    val code = InstagramCuration.ShortcodePattern.find(permalink)?.groupValues?.getOrNull(1) ?: return 0
+    return reels.indexOfFirst { it.shortcode() == code }.coerceAtLeast(0)
+}
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun ReelItem(
+private fun ReelPage(
     post: InstagramPost,
-    isPlaying: Boolean,
-    michromaFont: FontFamily,
-    onClose: () -> Unit,
-    onVideoError: () -> Unit = {}
+    active: Boolean,
+    reelPlayer: ReelPlayer,
+    muted: Boolean,
+    onToggleMute: () -> Unit,
 ) {
     val context = LocalContext.current
-    val isCarousel = post.media_type == "CAROUSEL_ALBUM" && !post.children?.data.isNullOrEmpty()
-    
-    android.util.Log.d("ReelsDebug", "Post ID: ${post.id}, Type: ${post.media_type}, Children: ${post.children?.data?.size}, isCarousel: $isCarousel")
-    
-    Box(modifier = Modifier.fillMaxSize()) {
-        if (post.media_type == "CAROUSEL_ALBUM") {
-            if (!post.children?.data.isNullOrEmpty()) {
-                val children = post.children!!.data
-                val pagerState = rememberPagerState(pageCount = { children.size })
-                
-                HorizontalPager(
-                    state = pagerState,
-                    modifier = Modifier.fillMaxSize()
-                ) { page ->
-                    val child = children[page]
-                    // Only play video if the parent ReelItem is playing AND this is the current slide
-                    val isChildPlaying = isPlaying && pagerState.currentPage == page
-                    
-                    ReelMediaItem(
-                        mediaUrl = child.media_url,
-                        thumbnailUrl = child.thumbnail_url,
-                        mediaType = child.media_type,
-                        isPlaying = isChildPlaying,
-                        onVideoError = onVideoError
-                    )
-                }
-                
-                // Carousel Indicator
-                if (children.size > 1) {
-                    Row(
-                        modifier = Modifier
-                            .align(Alignment.TopCenter)
-                            .padding(top = 16.dp),
-                        horizontalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        repeat(children.size) { iteration ->
-                            val color = if (pagerState.currentPage == iteration) Color.White else Color.White.copy(alpha = 0.5f)
-                            Box(
-                                modifier = Modifier
-                                    .size(6.dp)
-                                    .clip(CircleShape)
-                                    .background(color)
-                            )
-                        }
-                    }
-                }
-            } else {
-                // Loading state for carousel with missing children
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(Color.Black),
-                    contentAlignment = Alignment.Center
-                ) {
-                    GlassmorphicLoadingIndicator()
-                }
+    val colors = BoxTheme.colors
+    val openInInstagram = {
+        runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(post.permalink))) }
+        Unit
+    }
+    val items = post.children?.data.orEmpty()
+    val carouselPager = if (post.isCarouselPost() && items.isNotEmpty()) rememberPagerState { items.size } else null
+    val showsSoundControl = if (carouselPager != null) {
+        items.getOrNull(carouselPager.settledPage)?.let { it.isVideo() && !it.media_url.isNullOrBlank() } == true
+    } else {
+        post.playableVideoUrl() != null
+    }
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(colors.ground),
+    ) {
+        if (carouselPager != null) {
+            HorizontalPager(
+                state = carouselPager,
+                key = { items[it].id },
+                modifier = Modifier.fillMaxSize(),
+            ) { slide ->
+                CarouselSlide(
+                    item = items[slide],
+                    active = active && slide == carouselPager.settledPage,
+                    reelPlayer = reelPlayer,
+                    muted = muted,
+                    onOpenInInstagram = openInInstagram,
+                )
             }
         } else {
-            ReelMediaItem(
-                mediaUrl = post.media_url,
-                thumbnailUrl = post.thumbnail_url,
-                mediaType = post.media_type,
-                isPlaying = isPlaying,
-                onVideoError = onVideoError
+            ReelVideo(
+                cover = post.coverUrl(),
+                url = post.playableVideoUrl(),
+                active = active,
+                reelPlayer = reelPlayer,
+                muted = muted,
+                onOpenInInstagram = openInInstagram,
             )
         }
 
-        // 2. Gradient Overlay (Bottom 40% for better readability)
         Box(
             modifier = Modifier
-                .fillMaxWidth()
-                .fillMaxHeight(0.4f)
                 .align(Alignment.BottomCenter)
+                .fillMaxWidth()
+                .fillMaxHeight(0.38f)
                 .background(
                     Brush.verticalGradient(
-                        colors = listOf(Color.Transparent, Color.Black.copy(alpha = 0.6f), Color.Black.copy(alpha = 0.95f))
-                    )
-                )
+                        listOf(Color.Transparent, colors.ground.copy(alpha = 0.55f), colors.ground.copy(alpha = 0.92f)),
+                    ),
+                ),
         )
 
-        // 3. Metadata HUD (Premium Layout)
-        Column(
-            modifier = Modifier
-                .align(Alignment.BottomStart)
-                .padding(horizontal = 16.dp, vertical = 24.dp)
-                .fillMaxWidth(0.85f) 
-        ) {
-            // Author Row with Glass Effect
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
+        if (carouselPager != null && items.size > 1) {
+            SlideDots(
+                count = items.size,
+                selected = carouselPager.currentPage,
                 modifier = Modifier
-                    .clip(CircleShape)
-                    .background(Color.Black.copy(alpha = 0.3f)) // Subtle backing
-                    .padding(end = 12.dp)
-            ) {
-                val safeAuthor = post.author ?: "f1"
-                val isOfficial = InstagramConstants.isOfficialAccount(safeAuthor)
-                
-                Box(
-                    modifier = Modifier
-                        .size(36.dp)
-                        .clip(CircleShape)
-                        .background(if (isOfficial) Color.White else Color(0xFFFFD700)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = safeAuthor.take(2).uppercase(),
-                        fontFamily = michromaFont,
-                        fontSize = 12.sp,
-                        color = Color.Black,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
-                
-                Spacer(modifier = Modifier.width(10.dp))
-                
-                Text(
-                    text = "@$safeAuthor",
-                    color = if (isOfficial) Color.White else Color(0xFFFFD700),
-                    fontFamily = michromaFont,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Bold,
-                    style = androidx.compose.ui.text.TextStyle(shadow = androidx.compose.ui.graphics.Shadow(Color.Black, androidx.compose.ui.geometry.Offset(2f, 2f), 4f))
-                )
-                
-                if (isOfficial) {
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Icon(
-                        imageVector = Icons.Filled.Verified,
-                        contentDescription = "Verified",
-                        tint = Color(0xFF1DA1F2),
-                        modifier = Modifier.size(16.dp)
-                    )
-                }
-            }
-            
-            Spacer(modifier = Modifier.height(12.dp))
-            
-            // Caption
-            post.caption?.let { caption ->
-                Text(
-                    text = caption,
-                    color = Color.White.copy(alpha = 0.9f),
-                    fontSize = 14.sp,
-                    maxLines = 3,
-                    overflow = TextOverflow.Ellipsis,
-                    lineHeight = 20.sp,
-                    style = androidx.compose.ui.text.TextStyle(shadow = androidx.compose.ui.graphics.Shadow(Color.Black, androidx.compose.ui.geometry.Offset(1f, 1f), 2f))
-                )
-            }
+                    .align(Alignment.TopCenter)
+                    .padding(top = 16.dp)
+                    .semantics { contentDescription = "Slide ${carouselPager.currentPage + 1} of ${items.size}" },
+            )
         }
 
-        // 4. Right Side Actions (Glassmorphic Buttons)
+        ReelDetails(
+            post = post,
+            modifier = Modifier
+                .align(Alignment.BottomStart)
+                .padding(start = 16.dp, end = 76.dp, bottom = 20.dp),
+        )
+
         Column(
             modifier = Modifier
                 .align(Alignment.BottomEnd)
-                .padding(end = 12.dp, bottom = 40.dp),
+                .padding(end = 16.dp, bottom = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(24.dp)
         ) {
-            // Open in Instagram
-            GlassActionButton(
-                icon = Icons.Default.MoreVert,
-                onClick = {
-                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(post.permalink))
-                    context.startActivity(intent)
-                }
-            )
-
-            // Share
-            GlassActionButton(
-                icon = Icons.Default.Share,
-                onClick = {
-                    val sendIntent = Intent().apply {
-                        action = Intent.ACTION_SEND
-                        putExtra(Intent.EXTRA_TEXT, "Check out this F1 reel: ${post.permalink}")
-                        type = "text/plain"
-                    }
-                    val shareIntent = Intent.createChooser(sendIntent, null)
-                    context.startActivity(shareIntent)
-                }
-            )
-        }
-    }
-}
-
-@Composable
-fun ReelMediaItem(
-    mediaUrl: String?,
-    thumbnailUrl: String?,
-    mediaType: String,
-    isPlaying: Boolean,
-    onVideoError: () -> Unit = {}
-) {
-    val context = LocalContext.current
-    val lifecycleOwner = LocalLifecycleOwner.current
-    
-    // ExoPlayer State - using pool for efficient reuse
-    var exoPlayer by remember { mutableStateOf<ExoPlayer?>(null) }
-    var isVideoReady by remember { mutableStateOf(false) }
-    var hasError by remember { mutableStateOf(false) }
-    
-    // Create/Release Player based on isPlaying and Lifecycle
-    // Using ExoPlayerPool for efficient player reuse
-    // NOTE: Removed isPlaying from keys to allow preloading when composed
-    DisposableEffect(mediaUrl) {
-        if (mediaType == "VIDEO" && mediaUrl != null) {
-            val player = ExoPlayerPool.acquire(context)
-            player.setMediaItem(MediaItem.fromUri(mediaUrl))
-            player.prepare()
-            // Don't play immediately if not active page, but do prepare
-            player.playWhenReady = isPlaying 
-            player.volume = 1f // Ensure volume is up
-            player.repeatMode = Player.REPEAT_MODE_ONE
-            
-            val listener = object : Player.Listener {
-                override fun onPlaybackStateChanged(playbackState: Int) {
-                    if (playbackState == Player.STATE_READY) {
-                        isVideoReady = true
-                        hasError = false
-                    }
-                }
-
-                override fun onPlayerError(error: androidx.media3.common.PlaybackException) {
-                    android.util.Log.e("ReelsDebug", "Player Error for $mediaUrl: ${error.message}", error)
-                    hasError = true
-                    isVideoReady = false
-                    onVideoError() // Trigger refresh of feed data
-                }
-            }
-            player.addListener(listener)
-            exoPlayer = player
-
-            onDispose {
-                player.removeListener(listener)
-                ExoPlayerPool.release(player)
-                exoPlayer = null
-                isVideoReady = false
-                hasError = false
-            }
-        } else {
-            onDispose { 
-                exoPlayer?.let { ExoPlayerPool.release(it) }
-                exoPlayer = null
-            }
-        }
-    }
-
-    // React to isPlaying changes (swipe)
-    LaunchedEffect(isPlaying, exoPlayer) {
-        exoPlayer?.playWhenReady = isPlaying
-        if (isPlaying && hasError) {
-             // Try to prepare again if we come back to a failed video
-             exoPlayer?.prepare()
-        }
-    }
-    
-    // Separate lifecycle handling to pause/resume
-    DisposableEffect(lifecycleOwner, exoPlayer) {
-        val observer = LifecycleEventObserver { _, event ->
-            when (event) {
-                Lifecycle.Event.ON_PAUSE -> exoPlayer?.pause()
-                Lifecycle.Event.ON_RESUME -> if (isPlaying) exoPlayer?.play()
-                else -> {}
-            }
-        }
-        lifecycleOwner.lifecycle.addObserver(observer)
-
-        onDispose {
-            lifecycleOwner.lifecycle.removeObserver(observer)
-        }
-    }
-
-    Box(modifier = Modifier.fillMaxSize()) {
-        // 1. Video Player Layer
-        if (exoPlayer != null) {
-            AndroidView(
-                factory = { ctx ->
-                    PlayerView(ctx).apply {
-                        player = exoPlayer
-                        useController = false
-                        resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT // Changed to FIT
-                        layoutParams = FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT)
-                        setShowBuffering(PlayerView.SHOW_BUFFERING_NEVER) // Handle buffering manually
-                    }
-                },
-                modifier = Modifier
-                    .fillMaxSize()
-                    .alpha(if (isVideoReady) 1f else 0f) // Fade in
-            )
-        }
-        
-        // Thumbnail / Loading State / Image Fallback
-        if (!isVideoReady || hasError) {
-            Box(modifier = Modifier.fillMaxSize()) {
-                AsyncImage(
-                    model = thumbnailUrl ?: mediaUrl,
-                    contentDescription = null,
-                    contentScale = ContentScale.Fit, // Match video fit
-                    modifier = Modifier.fillMaxSize()
+            val actionBackground = colors.ground.copy(alpha = 0.55f)
+            if (showsSoundControl) {
+                SquareIconButton(
+                    icon = if (muted) Icons.Filled.VolumeOff else Icons.Filled.VolumeUp,
+                    contentDescription = if (muted) "Turn sound on" else "Turn sound off",
+                    onClick = onToggleMute,
+                    size = 48.dp,
+                    iconSize = 20.dp,
+                    background = actionBackground,
                 )
-                
-                // Glassmorphic Loading Indicator (only if it's a video trying to load)
-                if (mediaType == "VIDEO" && isPlaying && !hasError) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .background(Color.Black.copy(alpha = 0.3f)),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        GlassmorphicLoadingIndicator()
-                    }
-                }
-                
-                // Error Indicator
-                if (hasError) {
-                     Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .background(Color.Black.copy(alpha = 0.5f)),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Icon(
-                                imageVector = androidx.compose.material.icons.Icons.Default.Close,
-                                contentDescription = "Error",
-                                tint = Color.Red,
-                                modifier = Modifier.size(48.dp)
-                            )
-                            Spacer(modifier = Modifier.height(8.dp))
-                            Text("Video Failed to Load", color = Color.White)
-                        }
-                    }
-                }
             }
+            SquareIconButton(
+                icon = BoxIcons.Share,
+                contentDescription = "Share reel",
+                onClick = {
+                    val send = Intent(Intent.ACTION_SEND).apply {
+                        type = "text/plain"
+                        putExtra(Intent.EXTRA_TEXT, post.permalink)
+                    }
+                    runCatching { context.startActivity(Intent.createChooser(send, null)) }
+                },
+                size = 48.dp,
+                iconSize = 20.dp,
+                background = actionBackground,
+            )
+            SquareIconButton(
+                icon = Icons.Filled.OpenInNew,
+                contentDescription = "Open in Instagram",
+                onClick = openInInstagram,
+                size = 48.dp,
+                iconSize = 19.dp,
+                background = actionBackground,
+            )
         }
     }
 }
 
+/** One carousel slide: a video plays like a reel, an image fits the screen. */
 @Composable
-fun GlassActionButton(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    onClick: () -> Unit,
-    size: androidx.compose.ui.unit.Dp = 48.dp,
-    iconSize: androidx.compose.ui.unit.Dp = 24.dp
+private fun CarouselSlide(
+    item: InstagramMedia,
+    active: Boolean,
+    reelPlayer: ReelPlayer,
+    muted: Boolean,
+    onOpenInInstagram: () -> Unit,
 ) {
-    Box(
-        modifier = Modifier
-            .size(size)
-            .clip(CircleShape)
-            .background(Color.Black.copy(alpha = 0.3f)) // Dark glass
-            .clickable { onClick() }
-            .border(1.dp, Color.White.copy(alpha = 0.2f), CircleShape),
-        contentAlignment = Alignment.Center
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = Color.White,
-            modifier = Modifier.size(iconSize)
+    if (item.isVideo()) {
+        ReelVideo(
+            cover = item.stillUrl(),
+            url = item.media_url?.takeIf { it.isNotBlank() },
+            active = active,
+            reelPlayer = reelPlayer,
+            muted = muted,
+            onOpenInInstagram = onOpenInInstagram,
+        )
+    } else {
+        LaunchedEffect(active) { if (active) reelPlayer.stop() }
+        MediaImage(
+            model = item.stillUrl(),
+            contentScale = ContentScale.Fit,
+            background = BoxTheme.colors.ground,
+            modifier = Modifier.fillMaxSize(),
         )
     }
 }
 
-// GlassmorphicLoadingIndicator now imported from shared components
+/**
+ * A reel's video. While [active], [url] plays through [reelPlayer] and the cover stays above the
+ * surface until the first frame is drawn; a tap pauses and resumes. Without a [url], or after a
+ * playback error, the cover stays with a panel that offers Instagram, and a retry after errors.
+ */
+@Composable
+private fun ReelVideo(
+    cover: String?,
+    url: String?,
+    active: Boolean,
+    reelPlayer: ReelPlayer,
+    muted: Boolean,
+    onOpenInInstagram: () -> Unit,
+) {
+    val colors = BoxTheme.colors
+    val key = remember(url) { url?.let(InstagramCuration::cacheKey) }
+    var paused by remember(url) { mutableStateOf(false) }
+    LaunchedEffect(active, url) {
+        paused = false
+        if (!active) return@LaunchedEffect
+        if (url != null) reelPlayer.play(url, muted) else reelPlayer.stop()
+    }
+    LaunchedEffect(paused) {
+        if (active && key != null && reelPlayer.loadedKey == key) {
+            if (paused) reelPlayer.pause() else reelPlayer.resume()
+        }
+    }
+
+    val failed = key != null && reelPlayer.failedKey == key
+    val showsVideo = active && key != null && !failed && reelPlayer.loadedKey == key
+    val started = showsVideo && reelPlayer.firstFrameKey == key
+    val waiting = showsVideo && (!started || reelPlayer.isBuffering) && !paused
+    var showSpinner by remember { mutableStateOf(false) }
+    LaunchedEffect(waiting) {
+        showSpinner = false
+        if (waiting) {
+            delay(SpinnerDelayMs)
+            showSpinner = true
+        }
+    }
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .then(
+                if (showsVideo) {
+                    Modifier.quietClickable(onClickLabel = if (paused) "Play" else "Pause") { paused = !paused }
+                } else {
+                    Modifier
+                },
+            ),
+    ) {
+        if (showsVideo) {
+            ReelSurface(reelPlayer = reelPlayer, modifier = Modifier.matchParentSize())
+        }
+        if (!started) {
+            MediaImage(
+                model = cover,
+                contentScale = ContentScale.Fit,
+                background = colors.ground,
+                modifier = Modifier.matchParentSize(),
+            )
+        }
+        when {
+            url == null -> UnavailablePanel(
+                title = "This reel plays on Instagram",
+                message = "Instagram does not share this video with other apps, usually because of its music.",
+                primaryLabel = "Watch on Instagram",
+                onPrimary = onOpenInInstagram,
+            )
+            failed -> UnavailablePanel(
+                title = "This reel did not play",
+                message = "Check your connection and try again, or watch it on Instagram.",
+                primaryLabel = "Try again",
+                onPrimary = { reelPlayer.play(url, muted) },
+                secondaryLabel = "Watch on Instagram",
+                onSecondary = onOpenInInstagram,
+            )
+            showsVideo && paused -> PlayBadge(size = 64.dp, modifier = Modifier.align(Alignment.Center))
+            showSpinner -> CircularProgressIndicator(
+                color = colors.text,
+                strokeWidth = 2.5.dp,
+                modifier = Modifier
+                    .align(Alignment.Center)
+                    .size(32.dp),
+            )
+        }
+    }
+}
+
+/** A card over the dimmed cover with the message and one or two actions side by side. */
+@Composable
+private fun BoxScope.UnavailablePanel(
+    title: String,
+    message: String,
+    primaryLabel: String,
+    onPrimary: () -> Unit,
+    secondaryLabel: String? = null,
+    onSecondary: (() -> Unit)? = null,
+) {
+    val colors = BoxTheme.colors
+    Box(
+        modifier = Modifier
+            .matchParentSize()
+            .background(colors.ground.copy(alpha = 0.6f)),
+    )
+    Column(
+        modifier = Modifier
+            .align(Alignment.Center)
+            .padding(horizontal = Gutter)
+            .fillMaxWidth()
+            .clip(CardShape)
+            .background(colors.card)
+            .padding(start = 18.dp, end = 18.dp, top = 18.dp, bottom = 16.dp),
+    ) {
+        Text(text = title, style = BoxTheme.type.cardTitle.copy(fontSize = 18.sp, lineHeight = 23.sp), color = colors.text)
+        Spacer(Modifier.height(6.dp))
+        Text(text = message, style = BoxTheme.type.body, color = colors.textSoft)
+        Spacer(Modifier.height(16.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            CardButton(text = primaryLabel, onClick = onPrimary, modifier = Modifier.weight(1f))
+            if (secondaryLabel != null && onSecondary != null) {
+                CardButton(text = secondaryLabel, onClick = onSecondary, primary = false, modifier = Modifier.weight(1f))
+            }
+        }
+    }
+}
+
+/** Account, age and caption of a reel; a tap on the caption shows more of it. */
+@Composable
+private fun ReelDetails(post: InstagramPost, modifier: Modifier = Modifier) {
+    val colors = BoxTheme.colors
+    var expanded by remember(post.id) { mutableStateOf(false) }
+    val caption = post.caption?.trim().orEmpty()
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = post.handle(),
+                style = BoxTheme.type.rowTitle,
+                color = colors.text,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f, fill = false),
+            )
+            val age = relativeAge(post.timestamp)
+            if (age.isNotEmpty()) {
+                Spacer(Modifier.width(8.dp))
+                Text(text = age, style = BoxTheme.type.caption, color = colors.textOnMedia, maxLines = 1)
+            }
+        }
+        if (caption.isNotEmpty()) {
+            // Cut at a whole word, two lines until tapped.
+            WholeWordText(
+                text = caption,
+                style = BoxTheme.type.body.copy(lineHeight = 20.sp),
+                color = colors.textSoft,
+                maxLines = if (expanded) 8 else 2,
+                modifier = Modifier.quietClickable(onClickLabel = if (expanded) "Show less" else "Show more") { expanded = !expanded },
+            )
+        }
+    }
+}
+
+/** Placeholder while the reels load: the full-bleed frame and the details block of a reel. */
+@Composable
+private fun ReelSkeleton() {
+    Box(Modifier.fillMaxSize()) {
+        SkeletonBlock(Modifier.fillMaxSize(), shape = RectangleShape)
+        Column(
+            modifier = Modifier
+                .align(Alignment.BottomStart)
+                .padding(start = 16.dp, end = 76.dp, bottom = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Box(
+                Modifier
+                    .width(110.dp)
+                    .height(13.dp)
+                    .background(BoxTheme.colors.raised, RoundedCornerShape(4.dp)),
+            )
+            Box(
+                Modifier
+                    .fillMaxWidth(0.8f)
+                    .height(12.dp)
+                    .background(BoxTheme.colors.raised, RoundedCornerShape(4.dp)),
+            )
+        }
+    }
+}

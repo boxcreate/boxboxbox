@@ -1,0 +1,28 @@
+name: Instagram accounts check
+
+on:
+  workflow_dispatch:
+    inputs:
+      candidates:
+        description: 'Usernames to check, separated by commas. Leave empty to check the current list and suggested additions.'
+        required: false
+        default: ''
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-node@v4
+      with:
+        node-version: '20'
+
+    - name: Check accounts
+      env:
+        IG_USER_ID: ${{ secrets.IG_USER_ID }}
+        IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+        CANDIDATES: ${{ inputs.candidates }}
+      run: node .github/scripts/check_ig_accounts.js

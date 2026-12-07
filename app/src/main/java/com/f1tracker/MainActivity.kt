@@ -2,14 +2,18 @@ package com.f1tracker
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.*
 import androidx.lifecycle.lifecycleScope
 import com.f1tracker.data.local.F1DataProvider
-import com.f1tracker.ui.components.DownloadProgressDialog
-import com.f1tracker.ui.components.UpdateDialog
+import com.f1tracker.ui.redesign.shell.UpdateProgress
+import com.f1tracker.ui.redesign.shell.UpdateSheet
 import com.f1tracker.ui.navigation.AppNavigation
-import com.f1tracker.ui.theme.F1TrackerTheme
+import androidx.compose.ui.graphics.toArgb
+import com.f1tracker.ui.design.BoxColors
+import com.f1tracker.ui.design.BoxTheme
 import com.f1tracker.util.ApkDownloader
 import com.f1tracker.util.DownloadState
 import com.f1tracker.util.UpdateChecker
@@ -37,9 +41,19 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        
-        // Handle initial intent
-        handleIntent(intent)
+        com.f1tracker.ui.redesign.today.lab.HomeLab.init(this)
+
+        // Draw behind black system bars with light icons; screens apply the insets themselves.
+        val barColor = BoxColors().ground.toArgb()
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(barColor),
+            navigationBarStyle = SystemBarStyle.dark(barColor),
+        )
+
+        // Handle the launch intent once; a recreated activity has already handled it.
+        if (savedInstanceState == null) {
+            handleIntent(intent)
+        }
         
         // Request notification permission for Android 13+
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
@@ -61,10 +75,6 @@ class MainActivity : ComponentActivity() {
 
         // Load F1 driver and team data from JSON files
         loadF1Data()
-        
-        // Set system bars to black initially for splash screen
-        window.statusBarColor = android.graphics.Color.BLACK
-        window.navigationBarColor = android.graphics.Color.BLACK
         
         // Manage SignalR connection based on session state (persists across navigation)
         lifecycleScope.launch {
@@ -114,7 +124,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             var updateStatus by remember { mutableStateOf<UpdateStatus?>(null) }
             var showUpdateDialog by remember { mutableStateOf(false) }
-            var downloadState by remember { mutableStateOf<DownloadState>(DownloadState.Idle) }
+            var updateProgress by remember { mutableStateOf<UpdateProgress>(UpdateProgress.Ready) }
             
             // Check for updates on startup
             LaunchedEffect(Unit) {
@@ -130,7 +140,7 @@ class MainActivity : ComponentActivity() {
                 }
             }
             
-            F1TrackerTheme {
+            BoxTheme {
                 AppNavigation(
                     updateStatus = updateStatus,
                     showUpdateDialog = showUpdateDialog,
@@ -139,39 +149,36 @@ class MainActivity : ComponentActivity() {
                     onIntentHandled = { intentData.value = null }
                 )
                 
-                // Show update dialog if available
+                // The update offer: a sheet that also shows the download, then hands over to the installer.
                 if (showUpdateDialog && updateStatus is UpdateStatus.UpdateAvailable) {
                     val status = updateStatus as UpdateStatus.UpdateAvailable
-                    UpdateDialog(
+                    UpdateSheet(
                         release = status.release,
-                        onUpdateClick = {
-                            showUpdateDialog = false
+                        sizeBytes = status.sizeBytes,
+                        progress = updateProgress,
+                        onUpdate = {
                             com.f1tracker.util.AnalyticsLogger.appUpdateStarted(status.release.tagName)
-                            // Start download
+                            updateProgress = UpdateProgress.Downloading(0)
                             val downloader = ApkDownloader(this@MainActivity)
                             lifecycleScope.launch {
                                 downloader.download(status.downloadUrl).collect { state ->
-                                    downloadState = state
-                                    if (state is DownloadState.Downloaded) {
-                                        downloader.installApk(state.uri)
-                                        // Reset state after install prompt
-                                        downloadState = DownloadState.Idle
+                                    when (state) {
+                                        is DownloadState.Downloading -> updateProgress = UpdateProgress.Downloading(state.progress)
+                                        is DownloadState.Downloaded -> {
+                                            downloader.installApk(state.uri)
+                                            updateProgress = UpdateProgress.Ready
+                                            showUpdateDialog = false
+                                        }
+                                        is DownloadState.Error -> updateProgress = UpdateProgress.Failed
+                                        DownloadState.Idle -> Unit
                                     }
                                 }
                             }
                         },
                         onDismiss = {
                             showUpdateDialog = false
-                        }
-                    )
-                }
-
-                // Show download progress
-                if (downloadState is DownloadState.Downloading) {
-                    val progress = (downloadState as DownloadState.Downloading).progress
-                    DownloadProgressDialog(
-                        progress = progress,
-                        onDismiss = { /* Cannot dismiss */ }
+                            if (updateProgress is UpdateProgress.Failed) updateProgress = UpdateProgress.Ready
+                        },
                     )
                 }
             }
@@ -184,14 +191,22 @@ class MainActivity : ComponentActivity() {
         handleIntent(intent)
     }
 
+    /**
+     * Reads the notification extras: `url` opens an article or video, `target_tab` selects a tab.
+     * A URL without a tab opens over the news feed; a tab without a URL only switches tabs.
+     */
     private fun handleIntent(intent: android.content.Intent?) {
+        // Design lab extras pick Home's design and data, and show Home.
+        if (com.f1tracker.ui.redesign.today.lab.HomeLab.applyIntent(intent)) {
+            intentData.value = "" to "home"
+            return
+        }
         val url = intent?.getStringExtra("url")
         val targetTab = intent?.getStringExtra("target_tab")
         if (!url.isNullOrEmpty()) {
             intentData.value = url to (targetTab ?: "news")
-        } else if (targetTab == "news") {
-            // Special case for Digest: No URL, just tab navigation
-            intentData.value = "" to "news"
+        } else if (!targetTab.isNullOrBlank()) {
+            intentData.value = "" to targetTab
         }
     }
     

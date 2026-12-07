@@ -43,8 +43,7 @@ import java.time.LocalDateTime
 import java.time.temporal.ChronoUnit
 
 // ═══════════════════════════════════════════════════════════════════════════════
-// PREMIUM 2025 SEASON BREAK SCREEN
-// Editorial magazine style - Clean, typographic, sophisticated
+// 2025 SEASON BREAK SCREEN
 // ═══════════════════════════════════════════════════════════════════════════════
 
 @OptIn(ExperimentalAnimationApi::class, ExperimentalFoundationApi::class)
@@ -186,7 +185,7 @@ fun SeasonBreakScreen(
 }
 
 // ═══════════════════════════════════════════════════════════════════════════════
-// PREMIUM HERO SECTION - Full-bleed driver showcase
+// HERO SECTION - Full-bleed driver image
 // ═══════════════════════════════════════════════════════════════════════════════
 
 @Composable
@@ -278,7 +277,7 @@ private fun PremiumHeroSection(
                     
                     Spacer(modifier = Modifier.height(8.dp))
                     
-                    // Driver name - massive typography
+                    // Driver name - large typography
                     if (champion != null) {
                         Text(
                             text = champion.driver.givenName.uppercase(),

@@ -1,34 +1,45 @@
 package com.f1tracker.ui.screens
 
 import androidx.activity.compose.BackHandler
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.SportsEsports
-import androidx.compose.material.icons.filled.Timer
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.f1tracker.R
+import com.f1tracker.ui.design.BoxDimens
+import com.f1tracker.ui.design.BoxIcons
+import com.f1tracker.ui.design.BoxShapes
+import com.f1tracker.ui.design.BoxTheme
+import com.f1tracker.ui.design.components.BoxButtonSize
+import com.f1tracker.ui.design.components.BoxCard
+import com.f1tracker.ui.design.components.PillChip
+import com.f1tracker.ui.design.components.PillChipSize
+import com.f1tracker.ui.design.components.PrimaryButton
 import com.f1tracker.ui.screens.games.HotlapGame
 
 enum class GameView {
@@ -36,6 +47,16 @@ enum class GameView {
     HOTLAP
 }
 
+/** Height of the featured game card. */
+private val FeaturedGameHeight = 232.dp
+
+/** Height of a game that is not playable yet. */
+private val UpcomingGameHeight = 188.dp
+
+/**
+ * Games page of the Feed: the list of mini games, and the Hotlap game in full screen once it is
+ * opened. [michromaFont] and [brigendsFont] are passed on to the game itself.
+ */
 @Composable
 fun GameScreen(
     michromaFont: FontFamily,
@@ -53,7 +74,7 @@ fun GameScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.Black)
+            .background(BoxTheme.colors.ground)
     ) {
         when (currentView) {
             GameView.LIST -> GameList(
@@ -69,7 +90,7 @@ fun GameScreen(
             GameView.HOTLAP -> HotlapGame(
                 michromaFont = michromaFont,
                 brigendsFont = brigendsFont,
-                onBack = { 
+                onBack = {
                     currentView = GameView.LIST
                     onFullScreenToggle(false)
                 }
@@ -78,6 +99,12 @@ fun GameScreen(
     }
 }
 
+/**
+ * The games as cards: playable games full width with a play button, then the games still to come
+ * side by side, so the page has no half-empty row. [michromaFont] and [brigendsFont] are kept for
+ * callers that pass them; the list is set in the design system's type.
+ */
+@Suppress("UNUSED_PARAMETER")
 @Composable
 fun GameList(
     michromaFont: FontFamily,
@@ -85,152 +112,146 @@ fun GameList(
     onGameClick: (String) -> Unit
 ) {
     val games = listOf(
-        GameItem(
-            id = "hotlap",
-            title = "HOTLAP",
-            description = "REFLEX TEST",
-            icon = Icons.Default.Timer,
-            color = Color(0xFFFF0000), // Red
-            imageRes = R.drawable.game_hotlap,
-            isAvailable = true
-        ),
-        GameItem(
-            id = "strategy",
-            title = "STRATEGY",
-            description = "CALL THE SHOTS",
-            icon = Icons.Default.SportsEsports,
-            color = Color(0xFF00D2BE), // Mercedes Teal
-            imageRes = R.drawable.game_strategy,
-            isAvailable = false
-        ),
-        GameItem(
-            id = "pitstop",
-            title = "PIT STOP",
-            description = "PERFECT TIMING",
-            icon = Icons.Default.SportsEsports,
-            color = Color(0xFFFF8700), // McLaren Orange
-            imageRes = R.drawable.game_pitstop,
-            isAvailable = false
-        )
+        GameItem(id = "hotlap", title = "Hotlap", description = "Reflex test", imageRes = R.drawable.game_hotlap, isAvailable = true),
+        GameItem(id = "strategy", title = "Strategy", description = "Call the shots", imageRes = R.drawable.game_strategy, isAvailable = false),
+        GameItem(id = "pitstop", title = "Pit stop", description = "Perfect timing", imageRes = R.drawable.game_pitstop, isAvailable = false),
     )
-
-    LazyVerticalGrid(
-        columns = GridCells.Fixed(2),
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+    val playable = games.filter { it.isAvailable }
+    val upcoming = games.filter { !it.isAvailable }
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = BoxDimens.cardInset, vertical = 4.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        items(games) { game ->
-            GameCard(
-                game = game,
-                michromaFont = michromaFont,
-                brigendsFont = brigendsFont,
-                onClick = { onGameClick(game.id) }
+        playable.forEach { game -> FeaturedGameCard(game = game, onPlay = { onGameClick(game.id) }) }
+        if (upcoming.isNotEmpty()) {
+            Text(
+                text = "Coming soon",
+                style = BoxTheme.type.sectionTitle,
+                color = BoxTheme.colors.text,
+                modifier = Modifier
+                    .padding(start = BoxDimens.contentInset - BoxDimens.cardInset, top = 18.dp, bottom = 2.dp)
+                    .semantics { heading() },
             )
+            upcoming.chunked(2).forEach { pair ->
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    pair.forEach { game -> UpcomingGameCard(game = game, modifier = Modifier.weight(1f)) }
+                    if (pair.size == 1) Box(Modifier.weight(1f))
+                }
+            }
         }
     }
 }
 
+/** A playable game: its artwork full width, with the title and a play button along the bottom. */
 @Composable
-fun GameCard(
-    game: GameItem,
-    michromaFont: FontFamily,
-    brigendsFont: FontFamily,
-    onClick: () -> Unit
-) {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(220.dp) // Taller for grid
-            .clickable(enabled = game.isAvailable) { onClick() },
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = Color(0xFF121212)),
-        elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
+private fun FeaturedGameCard(game: GameItem, onPlay: () -> Unit) {
+    val colors = BoxTheme.colors
+    BoxCard(
+        shape = BoxShapes.media,
+        onClick = onPlay,
+        onClickLabel = "Play ${game.title}",
+        modifier = Modifier.fillMaxWidth(),
     ) {
-        Box(modifier = Modifier.fillMaxSize()) {
-            // Background Image
-            Image(
-                painter = painterResource(id = game.imageRes),
-                contentDescription = null,
-                modifier = Modifier.fillMaxSize(),
-                contentScale = ContentScale.Crop
-            )
-
-            // Gradient Overlay (Darker at bottom for text)
-            Box(
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(FeaturedGameHeight),
+        ) {
+            GameArtwork(game.imageRes)
+            Row(
                 modifier = Modifier
-                    .fillMaxSize()
-                    .background(
-                        Brush.verticalGradient(
-                            colors = listOf(
-                                Color.Transparent,
-                                Color.Black.copy(alpha = 0.6f),
-                                Color.Black.copy(alpha = 0.9f)
-                            ),
-                            startY = 100f
-                        )
-                    )
-            )
-            
-            // Content
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(12.dp),
-                verticalArrangement = Arrangement.Bottom
+                    .align(Alignment.BottomStart)
+                    .fillMaxWidth()
+                    .padding(start = 16.dp, end = 14.dp, bottom = 14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                // Title
-                Text(
-                    text = game.title,
-                    fontFamily = brigendsFont,
-                    fontSize = 16.sp,
-                    color = Color.White,
-                    letterSpacing = 1.sp,
-                    lineHeight = 18.sp
-                )
-                
-                Spacer(modifier = Modifier.height(4.dp))
-                
-                // Description
-                Text(
-                    text = game.description,
-                    fontFamily = michromaFont,
-                    fontSize = 10.sp,
-                    color = game.color,
-                    fontWeight = FontWeight.Bold
+                GameTitle(game = game, modifier = Modifier.weight(1f))
+                PrimaryButton(
+                    text = "Play",
+                    icon = BoxIcons.Play,
+                    size = BoxButtonSize.Compact,
+                    onClick = onPlay,
                 )
             }
-            
-            // "Play" or "Soon" Badge (Top Right)
-            Box(
+        }
+    }
+}
+
+/** A game that is not playable yet: its artwork with the title and a "Soon" tag. */
+@Composable
+private fun UpcomingGameCard(game: GameItem, modifier: Modifier = Modifier) {
+    BoxCard(shape = BoxShapes.media, modifier = modifier) {
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(UpcomingGameHeight),
+        ) {
+            GameArtwork(game.imageRes, dim = true)
+            GameTitle(
+                game = game,
+                modifier = Modifier
+                    .align(Alignment.BottomStart)
+                    .padding(14.dp),
+            )
+            PillChip(
+                text = "Soon",
+                size = PillChipSize.ExtraSmall,
                 modifier = Modifier
                     .align(Alignment.TopEnd)
-                    .padding(8.dp)
-                    .background(
-                        if (game.isAvailable) game.color else Color.Black.copy(alpha = 0.7f),
-                        RoundedCornerShape(4.dp)
-                    )
-                    .padding(horizontal = 6.dp, vertical = 2.dp)
-            ) {
-                Text(
-                    text = if (game.isAvailable) "PLAY" else "SOON",
-                    fontFamily = michromaFont,
-                    fontSize = 8.sp,
-                    color = if (game.isAvailable) Color.Black else Color.White,
-                    fontWeight = FontWeight.Bold
-                )
-            }
+                    .padding(10.dp),
+            )
         }
     }
 }
 
+/** Game artwork cropped to fill its card, darkened towards the bottom so the title stays legible. */
+@Composable
+private fun GameArtwork(@DrawableRes imageRes: Int, dim: Boolean = false) {
+    val ground = BoxTheme.colors.ground
+    Image(
+        painter = painterResource(id = imageRes),
+        contentDescription = null,
+        contentScale = ContentScale.Crop,
+        alpha = if (dim) 0.7f else 1f,
+        modifier = Modifier.fillMaxSize(),
+    )
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(Brush.verticalGradient(0.35f to ground.copy(alpha = 0f), 1f to ground.copy(alpha = 0.92f))),
+    )
+}
+
+/** Game title over its one-line description. */
+@Composable
+private fun GameTitle(game: GameItem, modifier: Modifier = Modifier) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(
+            text = game.title,
+            style = BoxTheme.type.sectionTitle,
+            color = BoxTheme.colors.text,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Text(
+            text = game.description,
+            style = BoxTheme.type.caption,
+            color = BoxTheme.colors.textOnMedia,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+/** One mini game of the Games page. */
 data class GameItem(
     val id: String,
     val title: String,
     val description: String,
-    val icon: ImageVector,
-    val color: Color,
-    val imageRes: Int,
+    @DrawableRes val imageRes: Int,
     val isAvailable: Boolean
 )

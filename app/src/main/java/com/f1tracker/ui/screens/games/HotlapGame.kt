@@ -1,12 +1,15 @@
 package com.f1tracker.ui.screens.games
 
 import android.content.Context
+import android.view.HapticFeedbackConstants
 import android.media.AudioAttributes
 import android.media.SoundPool
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -19,7 +22,11 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.*
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.findRootCoordinates
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -33,6 +40,7 @@ import com.google.firebase.database.DatabaseError
 import com.google.firebase.database.FirebaseDatabase
 import com.google.firebase.database.ValueEventListener
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.yield
 import org.json.JSONArray
 import org.json.JSONObject
 import kotlin.math.*
@@ -43,8 +51,8 @@ data class TrackData(
     val name: String,
     val location: String,
     val points: List<Offset>,
-    val totalDistance: Float = 0f,    // B5 Fix: Total path length
-    val pointDistances: List<Float> = emptyList() // B5 Fix: Cumulative distance at each point
+    val totalDistance: Float = 0f,    // Total path length
+    val pointDistances: List<Float> = emptyList() // Cumulative distance at each point
 )
 
 data class GhostFrame(
@@ -71,7 +79,7 @@ fun HotlapGame(
     onBack: () -> Unit
 ) {
     val context = LocalContext.current
-    val pixelFont = FontFamily(Font(R.font.press_start_2p, FontWeight.Normal))
+    val pixelFont = remember { FontFamily(Font(R.font.press_start_2p, FontWeight.Normal)) }
     
     val prefs = remember { context.getSharedPreferences("hotlap_game", Context.MODE_PRIVATE) }
     
@@ -85,7 +93,7 @@ fun HotlapGame(
     }
     val soundPool = remember {
         SoundPool.Builder()
-            .setMaxStreams(8)  // Increased for engine loop
+            .setMaxStreams(8)  // Includes a stream for the engine loop
             .setAudioAttributes(
                 AudioAttributes.Builder()
                     .setUsage(AudioAttributes.USAGE_GAME)
@@ -110,6 +118,11 @@ fun HotlapGame(
         )
     }
     
+    // Releasing the pool stops the engine and tyre loops when the game closes, including mid-lap.
+    DisposableEffect(soundPool) {
+        onDispose { soundPool.release() }
+    }
+
     fun playSound(name: String) {
         if (soundEnabled) {
             soundIds[name]?.let { soundPool.play(it, 1f, 1f, 0, 0, 1f) }
@@ -122,7 +135,6 @@ fun HotlapGame(
     val ghostsRef = remember { database.getReference("hotlap/ghosts") }
     val sectorTimesRef = remember { database.getReference("hotlap/sector_times") }
     
-    // Current track ID for storage keys
     // Current track ID for storage keys
     var trackId by remember { mutableStateOf(prefs.getString("last_track_id", "track_masters") ?: "track_masters") }
     // Difficulty Filter State (Null = All, 1=Easy, 3=Med, 5=Hard)
@@ -141,7 +153,7 @@ fun HotlapGame(
         }
         id!!
     }
-    // Load track from Factory instead of GeoJSON
+    // Load track from TrackFactory
     // Use derived state or effect to reload when trackId changes
     var trackData by remember(trackId) { mutableStateOf(TrackFactory.getTrack(trackId)) }
     
@@ -167,7 +179,7 @@ fun HotlapGame(
         prefs.getLong("best_sector_2_$trackId", Long.MAX_VALUE)
     )) }  // PB sector times
     var wrSectorTimes by remember { mutableStateOf(listOf(Long.MAX_VALUE, Long.MAX_VALUE, Long.MAX_VALUE)) }  // WR sector times
-    var sectorTimesLoaded by remember { mutableStateOf(false) }  // B7 Fix: Track when Firebase sector times are loaded
+    var sectorTimesLoaded by remember { mutableStateOf(false) }  // Tracks when Firebase sector times are loaded
     // Sector results: -1=pending, 0=yellow(slower), 1=green(PB), 2=purple(WR)
     var sectorResults by remember { mutableStateOf(listOf(-1, -1, -1)) }
     // Original WR sector times at lap start (for delta display - these don't get updated mid-lap)
@@ -189,7 +201,7 @@ fun HotlapGame(
     var lastSteerTime by remember { mutableLongStateOf(0L) }
     var screechStreamId by remember { mutableIntStateOf(0) }
     
-    // E2 Enhancement: Live Delta
+    // Live delta to the reference ghost
     var liveDelta by remember { mutableStateOf<Long?>(null) }
     
     // Ghost data - track specific
@@ -212,15 +224,30 @@ fun HotlapGame(
     // Name entry dialog state
     var nameInput by remember { mutableStateOf("") }
     
-    val carSpeed = 0.30f  // units per second (was 0.005f per frame at 60fps)
-    val steerSpeed = 3.6f  // radians per second (was 0.06f per frame at 60fps)
+    val carSpeed = 0.30f  // units per second
+    val steerSpeed = 3.6f  // radians per second
     val trackWidth = 0.06f
     
-    // Fetch leaderboard from Firebase
-    LaunchedEffect(trackId) {
-        leaderboardRef.child(trackId).orderByChild("time").limitToFirst(100)
-            .addValueEventListener(object : ValueEventListener {
+    // Id of the selected track, so late Firebase callbacks for a previous track are ignored.
+    val activeTrackId by rememberUpdatedState(trackId)
+    var leaderboardLoaded by remember { mutableStateOf(false) }
+
+    // Leaderboard for the selected track. Track-scoped values are cleared first so nothing from
+    // the previous track is shown or used for PB and WR checks, and the listener is removed
+    // when the track changes or the game closes.
+    DisposableEffect(trackId) {
+        leaderboard = emptyList()
+        leaderboardLoaded = false
+        globalBestTime = Long.MAX_VALUE
+        worldRecordHolder = "---"
+        worldRecordHolderUid = ""
+        wrGhostData = emptyList()
+        yourRank = 0
+        val listenerTrackId = trackId
+        val query = leaderboardRef.child(trackId).orderByChild("time").limitToFirst(100)
+        val listener = object : ValueEventListener {
                 override fun onDataChange(snapshot: DataSnapshot) {
+                    if (listenerTrackId != activeTrackId) return
                     val entries = mutableListOf<LeaderboardEntry>()
                     snapshot.children.forEach { child ->
                         child.getValue(LeaderboardEntry::class.java)?.let { entries.add(it) }
@@ -233,9 +260,10 @@ fun HotlapGame(
                     
                     // Fetch WR ghost if holder changed (check by UID)
                     if (newWrHolderUid != worldRecordHolderUid && newWrHolderUid.isNotEmpty()) {
-                        ghostsRef.child(trackId).child(newWrHolderUid) // Key by UID
+                        ghostsRef.child(listenerTrackId).child(newWrHolderUid) // Key by UID
                             .addListenerForSingleValueEvent(object : ValueEventListener {
                                 override fun onDataChange(ghostSnapshot: DataSnapshot) {
+                                    if (listenerTrackId != activeTrackId) return
                                     val frames = mutableListOf<GhostFrame>()
                                     ghostSnapshot.children.forEach { frame ->
                                         val x = frame.child("x").getValue(Double::class.java)?.toFloat() ?: 0f
@@ -252,14 +280,21 @@ fun HotlapGame(
                     worldRecordHolder = newWrHolderName
                     worldRecordHolderUid = newWrHolderUid
                     
-                    // Rank by UID
-                    yourRank = entries.indexOfFirst { it.uid == playerUuid && it.time == bestLapTimeMs } + 1
-                    if (yourRank == 0 && bestLapTimeMs < Long.MAX_VALUE) {
-                        yourRank = entries.count { it.time < bestLapTimeMs } + 1
+                    // Rank by UID: the player's own entry, otherwise where the local PB would place
+                    val ownIndex = leaderboard.indexOfFirst { it.uid == playerUuid }
+                    yourRank = when {
+                        ownIndex >= 0 -> ownIndex + 1
+                        bestLapTimeMs < Long.MAX_VALUE -> leaderboard.count { it.time < bestLapTimeMs } + 1
+                        else -> 0
                     }
+                    leaderboardLoaded = true
                 }
-                override fun onCancelled(error: DatabaseError) {}
-            })
+                override fun onCancelled(error: DatabaseError) {
+                    leaderboardLoaded = true
+                }
+            }
+        query.addValueEventListener(listener)
+        onDispose { query.removeEventListener(listener) }
     }
     
     // Save best time with track-specific key
@@ -269,25 +304,31 @@ fun HotlapGame(
         }
     }
     
-    // Fetch WR sector times from Firebase
-    LaunchedEffect(trackId) {
-        sectorTimesRef.child(trackId).addValueEventListener(object : ValueEventListener {
+    // Fetch WR sector times from Firebase for the selected track
+    DisposableEffect(trackId) {
+        wrSectorTimes = listOf(Long.MAX_VALUE, Long.MAX_VALUE, Long.MAX_VALUE)
+        sectorTimesLoaded = false
+        val listenerTrackId = trackId
+        val ref = sectorTimesRef.child(trackId)
+        val listener = object : ValueEventListener {
             override fun onDataChange(snapshot: DataSnapshot) {
+                if (listenerTrackId != activeTrackId) return
                 val s1 = snapshot.child("s1").getValue(Long::class.java) ?: Long.MAX_VALUE
                 val s2 = snapshot.child("s2").getValue(Long::class.java) ?: Long.MAX_VALUE
                 val s3 = snapshot.child("s3").getValue(Long::class.java) ?: Long.MAX_VALUE
                 wrSectorTimes = listOf(s1, s2, s3)
-                sectorTimesLoaded = true  // B7 Fix: Mark as loaded when Firebase responds
+                sectorTimesLoaded = true  // Mark as loaded when Firebase responds
             }
             override fun onCancelled(error: DatabaseError) {
-                sectorTimesLoaded = true  // B7 Fix: Also mark loaded on error to not block forever
+                sectorTimesLoaded = true  // Also mark loaded on error so the start button is not blocked
             }
-        })
+        }
+        ref.addValueEventListener(listener)
+        onDispose { ref.removeEventListener(listener) }
     }
     
     LaunchedEffect(Unit) {
-        // No longer need async loading for TrackFactory, it is synchronous.
-        // But if we want to simulate loading or ensure state:
+        // TrackFactory loads tracks synchronously
         if (trackData == null) {
             trackData = TrackFactory.getTrack(trackId)
         }
@@ -327,7 +368,7 @@ fun HotlapGame(
         if (gameState == HotlapState.PLAYING && soundEnabled && engineSoundEnabled) {
             if (engineStreamId == 0) {
                 soundIds["engine"]?.let { id ->
-                    // Increased volume to 100% (1.0f)
+                    // Full volume (1.0f)
                     engineStreamId = soundPool.play(id, 1.0f, 1.0f, 1, -1, 1.0f)
                 }
             }
@@ -346,7 +387,7 @@ fun HotlapGame(
             try {
                 while (true) {
                     val duration = System.currentTimeMillis() - startSteerTime
-                    // Threshold set to 250ms
+                    // Screech starts after 250ms of continuous steering
                     if (duration > 250L && screechStreamId == 0) {
                         soundIds["screech"]?.let { id ->
                             // Volume 50% (0.5f)
@@ -375,7 +416,7 @@ fun HotlapGame(
     LaunchedEffect(carSpeed, engineStreamId) {
         if (engineStreamId != 0) {
             // Speed ranges roughly 0 to 15.0
-            // Pitch range: 0.8 (idle) to 1.3 (max revs) - reduced range to keep it low
+            // Pitch range: 0.8 (idle) to 1.3 (max revs)
             val pitch = 0.8f + (carSpeed / 12.0f).coerceIn(0f, 0.5f)
             soundPool.setRate(engineStreamId, pitch)
         }
@@ -442,7 +483,7 @@ fun HotlapGame(
                         closestPointIndex = i
                     }
                 }
-                // B5 Fix: Use distance-based progress instead of index-based
+                // Use distance-based progress instead of index-based
                 val trackProgress = if (track.totalDistance > 0) {
                     track.pointDistances[closestPointIndex] / track.totalDistance
                 } else {
@@ -496,9 +537,7 @@ fun HotlapGame(
                     
                     // Queue WR sector update for Firebase (don't update local state mid-lap)
                     if (isWRSector) {
-                        // B6 Fix: Don't upload immediately! Only queue.
-                        // val sectorKey = "s${completedSector + 1}"
-                        // sectorTimesRef.child(trackId).child(sectorKey).setValue(sectorTime)
+                        // Queued only; uploaded when the lap is complete
                         pendingWrSectorUpdates[completedSector] = sectorTime
                     }
                     
@@ -507,14 +546,14 @@ fun HotlapGame(
                 }
                 
                 val distToTrack = distanceToTrack(carPosition, track.points)
-                // Added 20% tolerance for kerbs/wheels-on-track
+                // 20% tolerance for kerbs/wheels-on-track
                 if (distToTrack > trackWidth * 1.2f) {
                     gameState = HotlapState.DNF
                     playSound("dnf")
                     break
                 }
                 
-                // E2 Enhancement: Calculate Live Delta
+                // Calculate live delta
                 if (lapTimeMs > 0) {
                    val refGhost = if (wrSectorTimes[0] < Long.MAX_VALUE && wrGhostData.isNotEmpty()) wrGhostData else if (myGhostData.isNotEmpty()) myGhostData else null
                    if (refGhost != null) {
@@ -586,8 +625,7 @@ fun HotlapGame(
                         
                         // Queue WR sector update (don't update local state mid-lap)
                         if (isWRSector) {
-                            // B6 Fix: Don't upload immediately! Only queue.
-                            // sectorTimesRef.child(trackId).child("s3").setValue(sector3Time)
+                            // Queued only; uploaded when the lap is complete
                             pendingWrSectorUpdates[2] = sector3Time
                         }
                     }
@@ -597,7 +635,7 @@ fun HotlapGame(
                         val newWrSectors = wrSectorTimes.toMutableList()
                         pendingWrSectorUpdates.forEach { (sector, time) ->
                             newWrSectors[sector] = time
-                            // B6 Fix: Upload to Firebase NOW that lap is finished
+                            // Upload to Firebase now that the lap is finished
                             val sectorKey = "s${sector + 1}"
                             android.util.Log.d("SectorDebug", "Uploading WR Sector $sectorKey: $time")
                             sectorTimesRef.child(trackId).child(sectorKey).setValue(time)
@@ -681,8 +719,98 @@ fun HotlapGame(
     
 
 
+    // Steering pads. The most recently pressed pad that is still held decides the direction.
+    var leftHeld by remember { mutableStateOf(false) }
+    var rightHeld by remember { mutableStateOf(false) }
+    var lastPressed by remember { mutableIntStateOf(0) }
+    val currentGameState by rememberUpdatedState(gameState)
+
+    fun heldDirection(): Int = when {
+        leftHeld && rightHeld -> lastPressed
+        leftHeld -> -1
+        rightHeld -> 1
+        else -> 0
+    }
+
+    fun syncSteer() {
+        if (currentGameState == HotlapState.PLAYING) steerDirection = heldDirection()
+    }
+
+    // Applies a pad held through the countdown once the lap starts, after the game loop has
+    // reset the steering, and clears pad state when a lap ends.
+    LaunchedEffect(gameState) {
+        when (gameState) {
+            HotlapState.PLAYING -> {
+                yield()
+                steerDirection = heldDirection()
+            }
+            HotlapState.COUNTDOWN -> Unit
+            else -> {
+                leftHeld = false
+                rightHeld = false
+            }
+        }
+    }
+
+    // A short pause before RETRY accepts taps, so steering taps at the end of a lap do not
+    // restart immediately and hide the result.
+    var retryArmed by remember { mutableStateOf(true) }
+    LaunchedEffect(gameState) {
+        if (gameState == HotlapState.DNF || gameState == HotlapState.FINISHED) {
+            retryArmed = false
+            delay(700L)
+            retryArmed = true
+        } else {
+            retryArmed = true
+        }
+    }
+
+    val dataReady = sectorTimesLoaded && leaderboardLoaded
+
+    fun startLap() {
+        if (!dataReady) return
+        when (gameState) {
+            HotlapState.READY -> Unit
+            HotlapState.DNF, HotlapState.FINISHED -> if (!retryArmed) return
+            else -> return
+        }
+        carPathIndex = 0f
+        lapTimeMs = 0L
+        // Capture reference times imperatively
+        originalWrSectorTimes = wrSectorTimes.toList()
+        originalBestSectorTimes = bestSectorTimes.toList()
+        liveDelta = null
+        sectorTimes = listOf(0L, 0L, 0L)
+        sectorResults = listOf(-1, -1, -1)
+        // Show the car on the start line during the countdown
+        trackData?.points?.let { pts ->
+            if (pts.size > 1) {
+                carPosition = pts[0]
+                carAngle = atan2(pts[1].y - pts[0].y, pts[1].x - pts[0].x)
+            }
+        }
+        gameState = HotlapState.COUNTDOWN
+    }
+
+    fun selectTrack(id: String) {
+        trackId = id
+        prefs.edit().putString("last_track_id", id).apply()
+        // Reset Game State on track change
+        if (gameState != HotlapState.NAME_ENTRY) gameState = HotlapState.READY
+        lapTimeMs = 0L
+        liveDelta = null
+        sectorTimes = listOf(0L, 0L, 0L)
+        sectorResults = listOf(-1, -1, -1)
+    }
+
+    val density = LocalDensity.current
+    val navBottomPx = WindowInsets.navigationBars.getBottom(density)
+    var spaceBelowPx by remember { mutableIntStateOf(0) }
+    // Keeps the controls above the system navigation area even if the host does not pad for it.
+    val extraBottom = with(density) { (navBottomPx - spaceBelowPx).coerceAtLeast(0).toDp() }
+
     if (gameState == HotlapState.NAME_ENTRY) {
-        Dialog(onDismissRequest = {}) {
+        Dialog(onDismissRequest = onBack) {
             Box(
                 modifier = Modifier
                     .background(Color.White, RoundedCornerShape(16.dp))
@@ -722,744 +850,763 @@ fun HotlapGame(
         }
     }
     
-    Column(
+    BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.Black),
-        horizontalAlignment = Alignment.CenterHorizontally
+            .background(Color.Black)
+            .onGloballyPositioned { coords ->
+                val root = coords.findRootCoordinates()
+                val bottom = coords.localToRoot(Offset(0f, coords.size.height.toFloat())).y
+                spaceBelowPx = (root.size.height - bottom).roundToInt().coerceAtLeast(0)
+            }
     ) {
-        // Top Bar
-        Row(
+        val padHeight = (maxHeight * 0.2f).coerceIn(150.dp, 180.dp)
+        Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .background(Color.Black)
-                .padding(12.dp),
-            verticalAlignment = Alignment.CenterVertically
+                .fillMaxSize()
+                .background(Color.Black),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = playerName.ifEmpty { "HOTLAP" },
-                    fontFamily = pixelFont,
-                    fontSize = 8.sp,
-                    color = Color.Gray
-                )
-                Text(
-                    text = trackData?.name?.uppercase() ?: "LOADING...",
-                    fontFamily = pixelFont,
-                    fontSize = 10.sp,
-                    color = Color.White,
-                    maxLines = 1
-                )
-            }
-            
-            Box(
-                modifier = Modifier
-                    .background(
-                        when (gameState) {
-                            HotlapState.DNF -> Color.Red
-                            HotlapState.FINISHED -> Color(0xFF00AA00)
-                            else -> Color.White
-                        },
-                        RoundedCornerShape(4.dp)
-                    )
-                    .padding(horizontal = 8.dp, vertical = 4.dp)
-            ) {
-                Text(
-                    text = formatLapTime(lapTimeMs),
-                    fontFamily = pixelFont,
-                    fontSize = 10.sp,
-                    color = when (gameState) {
-                        HotlapState.DNF, HotlapState.FINISHED -> Color.White
-                        else -> Color.Black
-                    }
-                )
-            }
-
-            
-
-        }
-        
-        // Stats Header (PB + WR + Rank)
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 4.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            // Best Time
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .background(Color(0xFFFFD700), RoundedCornerShape(4.dp))
-                    .padding(horizontal = 8.dp, vertical = 3.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = if (bestLapTimeMs < Long.MAX_VALUE) "PB ${formatLapTime(bestLapTimeMs)}" else "PB ---",
-                    fontFamily = pixelFont,
-                    fontSize = 8.sp,
-                    color = Color.Black
-                )
-            }
-            
-            // WR Time
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .background(Color(0xFF00AAFF), RoundedCornerShape(4.dp))
-                    .padding(horizontal = 8.dp, vertical = 3.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = if (globalBestTime < Long.MAX_VALUE) "WR ${formatLapTime(globalBestTime)}" else "WR ---",
-                    fontFamily = pixelFont,
-                    fontSize = 8.sp,
-                    color = Color.White
-                )
-            }
-            
-            // Rank
-            Box(
-                modifier = Modifier
-                    .background(
-                        if (showLeaderboard) Color(0xFFFF6600) else Color(0xFF9933FF),
-                        RoundedCornerShape(4.dp)
-                    )
-                    .clickable { 
-                        showSettings = false  // Close settings when opening leaderboard
-                        showLeaderboard = !showLeaderboard 
-                    }
-                    .padding(horizontal = 8.dp, vertical = 3.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = "Rank: ${if (yourRank > 0) yourRank else "-"}/${leaderboard.size} >",
-                    fontFamily = pixelFont,
-                    fontSize = 8.sp,
-                    color = Color.White
-                )
-            }
-        }
-        
-        Spacer(Modifier.weight(0.3f))
-        
-        // CARD CONTAINER
-        Box(
-            modifier = Modifier
-                .padding(horizontal = 16.dp)
-                .background(Color.White, RoundedCornerShape(16.dp))
-                .border(3.dp, Color.Black, RoundedCornerShape(16.dp))
-                .padding(16.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            Box(
+            // Top Bar
+            Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .aspectRatio(1f)
-                    .background(Color(0xFFEEEEEE), RoundedCornerShape(8.dp))
-                    .border(4.dp, Color.Black, RoundedCornerShape(8.dp)),
-                contentAlignment = Alignment.Center
+                    .background(Color.Black)
+                    .padding(12.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                if (trackData != null) {
-                    GameCanvas(
-                        track = trackData!!,
-                        carPosition = carPosition,
-                        carAngle = carAngle,
-                        gameState = gameState,
-                        trackWidth = trackWidth,
-                        ghostEnabled = myGhostEnabled,
-                        ghostData = myGhostData,
-                        wrGhostEnabled = worldGhostEnabled,
-                        wrGhostData = wrGhostData,
-                        lapTimeMs = lapTimeMs,
-                        sectorResults = sectorResults
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = playerName.ifEmpty { "HOTLAP" },
+                        fontFamily = pixelFont,
+                        fontSize = 8.sp,
+                        color = Color.Gray
+                    )
+                    Text(
+                        text = trackData?.name?.uppercase() ?: "LOADING...",
+                        fontFamily = pixelFont,
+                        fontSize = 10.sp,
+                        color = Color.White,
+                        maxLines = 1
                     )
                 }
-                
-                if (gameState == HotlapState.COUNTDOWN) {
-                    Text(countdownValue.toString(), fontFamily = pixelFont, fontSize = 64.sp, color = Color.Black)
+            
+                Box(
+                    modifier = Modifier
+                        .background(
+                            when (gameState) {
+                                HotlapState.DNF -> Color.Red
+                                HotlapState.FINISHED -> Color(0xFF00AA00)
+                                else -> Color.White
+                            },
+                            RoundedCornerShape(4.dp)
+                        )
+                        .padding(horizontal = 8.dp, vertical = 4.dp)
+                ) {
+                    Text(
+                        text = formatLapTime(lapTimeMs),
+                        fontFamily = pixelFont,
+                        fontSize = 10.sp,
+                        color = when (gameState) {
+                            HotlapState.DNF, HotlapState.FINISHED -> Color.White
+                            else -> Color.Black
+                        }
+                    )
                 }
-                
-                if (gameState == HotlapState.DNF) {
-                    Box(
-                        modifier = Modifier
-                            .background(Color.Red.copy(alpha = 0.9f), RoundedCornerShape(8.dp))
-                            .padding(horizontal = 24.dp, vertical = 16.dp)
-                    ) {
-                        Text("DNF", fontFamily = pixelFont, fontSize = 32.sp, color = Color.White)
+
+            
+
+            }
+        
+            // Stats Header (PB + WR + Rank)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                // Best Time
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .background(Color(0xFFFFD700), RoundedCornerShape(4.dp))
+                        .padding(horizontal = 8.dp, vertical = 3.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = if (bestLapTimeMs < Long.MAX_VALUE) "PB ${formatLapTime(bestLapTimeMs)}" else "PB ---",
+                        fontFamily = pixelFont,
+                        fontSize = 8.sp,
+                        color = Color.Black
+                    )
+                }
+            
+                // WR Time
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .background(Color(0xFF00AAFF), RoundedCornerShape(4.dp))
+                        .padding(horizontal = 8.dp, vertical = 3.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = if (globalBestTime < Long.MAX_VALUE) "WR ${formatLapTime(globalBestTime)}" else "WR ---",
+                        fontFamily = pixelFont,
+                        fontSize = 8.sp,
+                        color = Color.White
+                    )
+                }
+            
+                // Rank
+                Box(
+                    modifier = Modifier
+                        .background(
+                            if (showLeaderboard) Color(0xFFFF6600) else Color(0xFF9933FF),
+                            RoundedCornerShape(4.dp)
+                        )
+                        .clickable { 
+                            showSettings = false  // Close settings when opening leaderboard
+                            showLeaderboard = !showLeaderboard 
+                        }
+                        .padding(horizontal = 8.dp, vertical = 3.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = "Rank: ${if (yourRank > 0) yourRank else "-"}/${leaderboard.size} >",
+                        fontFamily = pixelFont,
+                        fontSize = 8.sp,
+                        color = Color.White
+                    )
+                }
+            }
+        
+            // CARD CONTAINER: the square card fits the space between the header and the controls
+            BoxWithConstraints(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                contentAlignment = Alignment.Center
+            ) {
+            Box(
+                modifier = Modifier
+                    .size(minOf(maxWidth, maxHeight))
+                    .background(Color.White, RoundedCornerShape(16.dp))
+                    .border(3.dp, Color.Black, RoundedCornerShape(16.dp))
+                    .padding(16.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(Color(0xFFEEEEEE), RoundedCornerShape(8.dp))
+                        .border(4.dp, Color.Black, RoundedCornerShape(8.dp)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    if (trackData != null) {
+                        GameCanvas(
+                            track = trackData!!,
+                            carPosition = carPosition,
+                            carAngle = carAngle,
+                            gameState = gameState,
+                            trackWidth = trackWidth,
+                            ghostEnabled = myGhostEnabled,
+                            ghostData = myGhostData,
+                            wrGhostEnabled = worldGhostEnabled,
+                            wrGhostData = wrGhostData,
+                            lapTimeMs = lapTimeMs,
+                            sectorResults = sectorResults
+                        )
                     }
-                }
                 
-                if (gameState == HotlapState.FINISHED) {
-                    Box(
-                        modifier = Modifier
-                            .background(
-                                when {
-                                    isNewWR -> Color(0xFFFFD700).copy(alpha = 0.95f)  // Gold for WR
-                                    isNewPB -> Color(0xFF00FF00).copy(alpha = 0.95f)  // Green for PB
-                                    else -> Color(0xFF00AA00).copy(alpha = 0.9f)  // Normal finish
-                                },
-                                RoundedCornerShape(8.dp)
-                            )
-                            .padding(horizontal = 16.dp, vertical = 12.dp)
-                    ) {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(
-                                text = when {
-                                    isNewWR -> "NEW WORLD RECORD!"
-                                    isNewPB -> "NEW PERSONAL BEST!"
-                                    else -> "FINISH"
-                                },
-                                fontFamily = pixelFont,
-                                fontSize = 12.sp,
-                                color = if (isNewWR || isNewPB) Color.Black else Color.White
-                            )
-                            Spacer(Modifier.height(4.dp))
-                            Text(
-                                text = formatLapTime(lapTimeMs),
-                                fontFamily = pixelFont,
-                                fontSize = 20.sp,
-                                color = if (isNewWR || isNewPB) Color.Black else Color.White
-                            )
-                            Spacer(Modifier.height(8.dp))
+                    if (gameState == HotlapState.COUNTDOWN) {
+                        Text(countdownValue.toString(), fontFamily = pixelFont, fontSize = 64.sp, color = Color.Black)
+                    }
+                
+                    if (gameState == HotlapState.DNF) {
+                        Box(
+                            modifier = Modifier
+                                .background(Color.Red.copy(alpha = 0.9f), RoundedCornerShape(8.dp))
+                                .padding(horizontal = 24.dp, vertical = 16.dp)
+                        ) {
+                            Text("DNF", fontFamily = pixelFont, fontSize = 32.sp, color = Color.White)
+                        }
+                    }
+                
+                    if (gameState == HotlapState.FINISHED) {
+                        Box(
+                            modifier = Modifier
+                                .background(
+                                    when {
+                                        isNewWR -> Color(0xFFFFD700).copy(alpha = 0.95f)  // Gold for WR
+                                        isNewPB -> Color(0xFF00FF00).copy(alpha = 0.95f)  // Green for PB
+                                        else -> Color(0xFF00AA00).copy(alpha = 0.9f)  // Normal finish
+                                    },
+                                    RoundedCornerShape(8.dp)
+                                )
+                                .padding(horizontal = 16.dp, vertical = 12.dp)
+                        ) {
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                Text(
+                                    text = when {
+                                        isNewWR -> "NEW WORLD RECORD!"
+                                        isNewPB -> "NEW PERSONAL BEST!"
+                                        else -> "FINISH"
+                                    },
+                                    fontFamily = pixelFont,
+                                    fontSize = 12.sp,
+                                    color = if (isNewWR || isNewPB) Color.Black else Color.White
+                                )
+                                Spacer(Modifier.height(4.dp))
+                                Text(
+                                    text = formatLapTime(lapTimeMs),
+                                    fontFamily = pixelFont,
+                                    fontSize = 20.sp,
+                                    color = if (isNewWR || isNewPB) Color.Black else Color.White
+                                )
+                                Spacer(Modifier.height(8.dp))
                             
-                            // Sector summary row
-                            Row(
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                for (i in 0 until 3) {
-                                    val sectorTime = sectorTimes[i]
-                                    val wrTime = originalWrSectorTimes[i]  // Use original WR times for delta
-                                    val pbTime = originalBestSectorTimes[i] // Use original PB times for fallback
-                                    val result = sectorResults[i]
+                                // Sector summary row
+                                Row(
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    for (i in 0 until 3) {
+                                        val sectorTime = sectorTimes[i]
+                                        val wrTime = originalWrSectorTimes[i]  // Use original WR times for delta
+                                        val pbTime = originalBestSectorTimes[i] // Use original PB times for fallback
+                                        val result = sectorResults[i]
                                     
-                                    // Calculate delta comparison reference (Priority: WR -> PB)
-                                    val hasValidSectorTime = sectorTime > 0
-                                    val hasValidWrTime = wrTime < Long.MAX_VALUE
-                                    val hasValidPbTime = pbTime < Long.MAX_VALUE
+                                        // Calculate delta comparison reference (Priority: WR -> PB)
+                                        val hasValidSectorTime = sectorTime > 0
+                                        val hasValidWrTime = wrTime < Long.MAX_VALUE
+                                        val hasValidPbTime = pbTime < Long.MAX_VALUE
                                     
-                                    val comparisonTime = if (hasValidWrTime) wrTime else if (hasValidPbTime) pbTime else Long.MAX_VALUE
-                                    val hasValidReference = comparisonTime < Long.MAX_VALUE
+                                        val comparisonTime = if (hasValidWrTime) wrTime else if (hasValidPbTime) pbTime else Long.MAX_VALUE
+                                        val hasValidReference = comparisonTime < Long.MAX_VALUE
                                     
-                                    val delta = if (hasValidSectorTime && hasValidReference) {
-                                        sectorTime - comparisonTime
-                                    } else null
+                                        val delta = if (hasValidSectorTime && hasValidReference) {
+                                            sectorTime - comparisonTime
+                                        } else null
                                     
-                                    val sectorColor = when (result) {
-                                        2 -> Color(0xFF9933FF)  // Purple - WR
-                                        1 -> Color(0xFF00FF00)  // Green - PB
-                                        else -> Color(0xFFFFAA00)  // Yellow - slower
-                                    }
+                                        val sectorColor = when (result) {
+                                            2 -> Color(0xFF9933FF)  // Purple - WR
+                                            1 -> Color(0xFF00FF00)  // Green - PB
+                                            else -> Color(0xFFFFAA00)  // Yellow - slower
+                                        }
                                     
-                                    Column(
-                                        horizontalAlignment = Alignment.CenterHorizontally,
-                                        modifier = Modifier
-                                            .background(sectorColor.copy(alpha = 0.3f), RoundedCornerShape(4.dp))
-                                            .padding(horizontal = 6.dp, vertical = 2.dp)
-                                    ) {
-                                        Text(
-                                            text = "S${i + 1}",
-                                            fontFamily = pixelFont,
-                                            fontSize = 7.sp,
-                                            color = if (isNewWR || isNewPB) Color.Black else Color.White
-                                        )
-                                        Text(
-                                            text = when {
-                                                !hasValidSectorTime -> "---"  // Sector not completed
-                                                !hasValidReference -> "NEW"  // No reference (WR or PB) existed
-                                                delta != null && delta > 0 -> "+${String.format("%.2f", delta / 1000.0)}"
-                                                delta != null && delta < 0 -> String.format("%.2f", delta / 1000.0)
-                                                else -> "0.00"  // Exactly equal (rare)
-                                            },
-                                            fontFamily = pixelFont,
-                                            fontSize = 8.sp,
-                                            color = if (isNewWR || isNewPB) Color.Black else sectorColor
-                                        )
+                                        Column(
+                                            horizontalAlignment = Alignment.CenterHorizontally,
+                                            modifier = Modifier
+                                                .background(sectorColor.copy(alpha = 0.3f), RoundedCornerShape(4.dp))
+                                                .padding(horizontal = 6.dp, vertical = 2.dp)
+                                        ) {
+                                            Text(
+                                                text = "S${i + 1}",
+                                                fontFamily = pixelFont,
+                                                fontSize = 7.sp,
+                                                color = if (isNewWR || isNewPB) Color.Black else Color.White
+                                            )
+                                            Text(
+                                                text = when {
+                                                    !hasValidSectorTime -> "---"  // Sector not completed
+                                                    !hasValidReference -> "NEW"  // No reference (WR or PB) existed
+                                                    delta != null && delta > 0 -> "+${String.format("%.2f", delta / 1000.0)}"
+                                                    delta != null && delta < 0 -> String.format("%.2f", delta / 1000.0)
+                                                    else -> "0.00"  // Exactly equal (rare)
+                                                },
+                                                fontFamily = pixelFont,
+                                                fontSize = 8.sp,
+                                                color = if (isNewWR || isNewPB) Color.Black else sectorColor
+                                            )
+                                        }
                                     }
                                 }
-                            }
                             
-                            // E1 Enhancement: Theoretical Best
-                            val canCalcTheoretical = bestSectorTimes.none { it == Long.MAX_VALUE }
-                            if (canCalcTheoretical) {
-                                val theoreticalBest = bestSectorTimes.sum()
-                                Spacer(Modifier.height(8.dp))
-                                Text(
-                                    text = "THEORETICAL BEST: ${formatLapTime(theoreticalBest)}",
-                                    fontFamily = pixelFont,
-                                    fontSize = 10.sp,
-                                    color = if (isNewWR) Color.Black else Color.Gray
-                                )
+                                // Theoretical best
+                                val canCalcTheoretical = bestSectorTimes.none { it == Long.MAX_VALUE }
+                                if (canCalcTheoretical) {
+                                    val theoreticalBest = bestSectorTimes.sum()
+                                    Spacer(Modifier.height(8.dp))
+                                    Text(
+                                        text = "THEORETICAL BEST: ${formatLapTime(theoreticalBest)}",
+                                        fontFamily = pixelFont,
+                                        fontSize = 10.sp,
+                                        color = if (isNewWR) Color.Black else Color.Gray
+                                    )
+                                }
                             }
                         }
                     }
-                }
                 
-                // Leaderboard overlay
-                if (showLeaderboard) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .background(Color.Black.copy(alpha = 0.95f))
-                            .padding(8.dp)
-                    ) {
-                        Column {
-                            Text(
-                                text = "LEADERBOARD",
-                                fontFamily = pixelFont,
-                                fontSize = 10.sp,
-                                color = Color(0xFFFFD700),
-                                modifier = Modifier.fillMaxWidth(),
-                                textAlign = TextAlign.Center
-                            )
-                            Spacer(Modifier.height(8.dp))
-                            
-                            if (leaderboard.isEmpty()) {
+                    // Leaderboard overlay
+                    if (showLeaderboard) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .background(Color.Black.copy(alpha = 0.95f))
+                                .padding(8.dp)
+                        ) {
+                            Column {
                                 Text(
-                                    text = "NO TIMES YET",
+                                    text = "LEADERBOARD",
                                     fontFamily = pixelFont,
-                                    fontSize = 8.sp,
-                                    color = Color.Gray,
+                                    fontSize = 10.sp,
+                                    color = Color(0xFFFFD700),
                                     modifier = Modifier.fillMaxWidth(),
                                     textAlign = TextAlign.Center
                                 )
-                            } else {
-                                LazyColumn(modifier = Modifier.fillMaxSize()) {
-                                    itemsIndexed(leaderboard.take(10)) { index, entry ->
-                                        val isYou = entry.name == playerName
-                                        Row(
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .background(
-                                                    if (isYou) Color(0xFF00AA00).copy(alpha = 0.3f) else Color.Transparent
+                                Spacer(Modifier.height(8.dp))
+                            
+                                if (leaderboard.isEmpty()) {
+                                    Text(
+                                        text = "NO TIMES YET",
+                                        fontFamily = pixelFont,
+                                        fontSize = 8.sp,
+                                        color = Color.Gray,
+                                        modifier = Modifier.fillMaxWidth(),
+                                        textAlign = TextAlign.Center
+                                    )
+                                } else {
+                                    LazyColumn(modifier = Modifier.fillMaxSize()) {
+                                        itemsIndexed(leaderboard.take(10)) { index, entry ->
+                                            val isYou = entry.uid == playerUuid
+                                            Row(
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .background(
+                                                        if (isYou) Color(0xFF00AA00).copy(alpha = 0.3f) else Color.Transparent
+                                                    )
+                                                    .padding(vertical = 4.dp),
+                                                horizontalArrangement = Arrangement.SpaceBetween
+                                            ) {
+                                                Text(
+                                                    text = "${index + 1}. ${entry.name}",
+                                                    fontFamily = pixelFont,
+                                                    fontSize = 7.sp,
+                                                    color = when (index) {
+                                                        0 -> Color(0xFFFFD700)
+                                                        1 -> Color(0xFFCCCCCC)
+                                                        2 -> Color(0xFFCD7F32)
+                                                        else -> Color.White
+                                                    }
                                                 )
-                                                .padding(vertical = 4.dp),
-                                            horizontalArrangement = Arrangement.SpaceBetween
-                                        ) {
-                                            Text(
-                                                text = "${index + 1}. ${entry.name}",
-                                                fontFamily = pixelFont,
-                                                fontSize = 7.sp,
-                                                color = when (index) {
-                                                    0 -> Color(0xFFFFD700)
-                                                    1 -> Color(0xFFCCCCCC)
-                                                    2 -> Color(0xFFCD7F32)
-                                                    else -> Color.White
-                                                }
-                                            )
-                                            Text(
-                                                text = formatLapTime(entry.time),
-                                                fontFamily = pixelFont,
-                                                fontSize = 7.sp,
-                                                color = Color.White
-                                            )
+                                                Text(
+                                                    text = formatLapTime(entry.time),
+                                                    fontFamily = pixelFont,
+                                                    fontSize = 7.sp,
+                                                    color = Color.White
+                                                )
+                                            }
                                         }
                                     }
                                 }
                             }
                         }
                     }
-                }
                 
-                // Settings overlay (empty for now)
-                if (showSettings) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .background(Color.Black.copy(alpha = 0.95f))
-                            .padding(8.dp)
-                    ) {
-                        Column(
-                            modifier = Modifier.fillMaxSize(),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.Center
+                    // Settings overlay
+                    if (showSettings) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .background(Color.Black.copy(alpha = 0.95f))
+                                .padding(8.dp)
                         ) {
-                            Text(
-                                text = "SETTINGS",
-                                fontFamily = pixelFont,
-                                fontSize = 12.sp,
-                                color = Color(0xFFFFD700)
-                            )
-                            Spacer(Modifier.height(16.dp))
-
-                            // Difficulty Filter
-                            Row(
-                                modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
-                                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                                verticalAlignment = Alignment.CenterVertically
+                            Column(
+                                modifier = Modifier.fillMaxSize(),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.Center
                             ) {
-                                val filters = listOf("ALL" to null, "EASY" to 1, "MED" to 3, "HARD" to 5)
-                                filters.forEach { (label, diff) ->
-                                    Box(
-                                        modifier = Modifier
-                                            .background(
-                                                if (difficultyFilter == diff) Color.White else Color.DarkGray,
-                                                RoundedCornerShape(4.dp)
-                                            )
-                                            .clickable { difficultyFilter = diff }
-                                            .padding(horizontal = 8.dp, vertical = 4.dp)
-                                    ) {
-                                        Text(label, fontFamily = pixelFont, fontSize = 8.sp, color = if (difficultyFilter == diff) Color.Black else Color.White)
-                                    }
-                                }
-                            }
+                                Text(
+                                    text = "SETTINGS",
+                                    fontFamily = pixelFont,
+                                    fontSize = 12.sp,
+                                    color = Color(0xFFFFD700)
+                                )
+                                Spacer(Modifier.height(16.dp))
 
-                            // Track Selection List
-                            Text("SELECT TRACK", fontFamily = pixelFont, fontSize = 10.sp, color = Color.White, modifier = Modifier.padding(bottom = 8.dp))
-                    
-                            LazyColumn(
-                                verticalArrangement = Arrangement.spacedBy(4.dp),
-                                modifier = Modifier.weight(1f).fillMaxWidth()
-                            ) {
-                                val filteredTracks = TrackFactory.tracks.filter { track ->
-                                    when (difficultyFilter) {
-                                        null -> true
-                                        1 -> track.difficulty <= 2
-                                        3 -> track.difficulty == 3
-                                        5 -> track.difficulty >= 4
-                                        else -> true
-                                    }
-                                }
-                                
-                                itemsIndexed(filteredTracks) { _, track ->
-                                    Box(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .background(
-                                                if (track.id == trackId) Color.White else Color(0xFF333333),
-                                                RoundedCornerShape(4.dp)
-                                            )
-                                            .clickable {
-                                                trackId = track.id
-                                                prefs.edit().putString("last_track_id", track.id).apply()
-                                                // Reset Game State on track change
-                                                gameState = HotlapState.READY
-                                                sectorResults = listOf(-1, -1, -1)
-                                            }
-                                            .padding(8.dp)
-                                    ) {
-                                        Row(
-                                            modifier = Modifier.fillMaxWidth(),
-                                            horizontalArrangement = Arrangement.SpaceBetween,
-                                            verticalAlignment = Alignment.CenterVertically
+                                // Difficulty Filter
+                                Row(
+                                    modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    val filters = listOf("ALL" to null, "EASY" to 1, "MED" to 3, "HARD" to 5)
+                                    filters.forEach { (label, diff) ->
+                                        Box(
+                                            modifier = Modifier
+                                                .background(
+                                                    if (difficultyFilter == diff) Color.White else Color.DarkGray,
+                                                    RoundedCornerShape(4.dp)
+                                                )
+                                                .clickable { difficultyFilter = diff }
+                                                .padding(horizontal = 8.dp, vertical = 4.dp)
                                         ) {
-                                            Column {
-                                                Text(
-                                                    text = track.name,
-                                                    fontFamily = pixelFont,
-                                                    fontSize = 8.sp,
-                                                    color = if (track.id == trackId) Color.Black else Color.White
+                                            Text(label, fontFamily = pixelFont, fontSize = 8.sp, color = if (difficultyFilter == diff) Color.Black else Color.White)
+                                        }
+                                    }
+                                }
+
+                                // Track Selection List
+                                Text("SELECT TRACK", fontFamily = pixelFont, fontSize = 10.sp, color = Color.White, modifier = Modifier.padding(bottom = 8.dp))
+                    
+                                LazyColumn(
+                                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                                    modifier = Modifier.weight(1f).fillMaxWidth()
+                                ) {
+                                    val filteredTracks = TrackFactory.tracks.filter { track ->
+                                        when (difficultyFilter) {
+                                            null -> true
+                                            1 -> track.difficulty <= 2
+                                            3 -> track.difficulty == 3
+                                            5 -> track.difficulty >= 4
+                                            else -> true
+                                        }
+                                    }
+                                
+                                    itemsIndexed(filteredTracks) { _, track ->
+                                        Box(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .background(
+                                                    if (track.id == trackId) Color.White else Color(0xFF333333),
+                                                    RoundedCornerShape(4.dp)
                                                 )
-                                                Text(
-                                                    text = "*".repeat(track.difficulty),
-                                                    fontSize = 8.sp,
-                                                    color = if (track.id == trackId) Color.DarkGray else Color.Gray
-                                                )
-                                            }
-                                            if (track.id == trackId) {
-                                                Text("SELECTED", fontSize = 8.sp, color = Color(0xFF00AA00), fontFamily = pixelFont)
+                                                .clickable { selectTrack(track.id) }
+                                                .padding(8.dp)
+                                        ) {
+                                            Row(
+                                                modifier = Modifier.fillMaxWidth(),
+                                                horizontalArrangement = Arrangement.SpaceBetween,
+                                                verticalAlignment = Alignment.CenterVertically
+                                            ) {
+                                                Column {
+                                                    Text(
+                                                        text = track.name,
+                                                        fontFamily = pixelFont,
+                                                        fontSize = 8.sp,
+                                                        color = if (track.id == trackId) Color.Black else Color.White
+                                                    )
+                                                    Text(
+                                                        text = "*".repeat(track.difficulty),
+                                                        fontFamily = pixelFont,
+                                                        fontSize = 8.sp,
+                                                        color = if (track.id == trackId) Color.DarkGray else Color.Gray
+                                                    )
+                                                }
+                                                if (track.id == trackId) {
+                                                    Text("SELECTED", fontSize = 8.sp, color = Color(0xFF00AA00), fontFamily = pixelFont)
+                                                }
                                             }
                                         }
                                     }
                                 }
-                            }
                             
-                            Spacer(Modifier.height(16.dp))
+                                Spacer(Modifier.height(16.dp))
                             
-                            // Sound Toggle
-                            Spacer(Modifier.height(16.dp))
-                            
-                            // Sound Toggle
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier
-                                    .background(
-                                        if (soundEnabled) Color(0xFF00AA00) else Color(0xFF666666),
-                                        RoundedCornerShape(4.dp)
-                                    )
-                                    .clickable { 
-                                        soundEnabled = !soundEnabled
-                                        prefs.edit().putBoolean("sound_enabled", soundEnabled).apply()
-                                    }
-                                    .padding(horizontal = 12.dp, vertical = 8.dp)
-                            ) {
-                                Text(
-                                    text = "SFX: ${if (soundEnabled) "ON" else "OFF"}",
-                                    fontFamily = pixelFont,
-                                    fontSize = 10.sp,
-                                    color = Color.White
-                                )
-                            }
-                            
-                            // Engine Sound Toggle (Sub-menu)
-                            if (soundEnabled) {
-                                Spacer(Modifier.height(8.dp))
+                                // Sound Toggle
                                 Row(
                                     verticalAlignment = Alignment.CenterVertically,
                                     modifier = Modifier
                                         .background(
-                                            if (engineSoundEnabled) Color(0xFF008800) else Color(0xFF555555),
+                                            if (soundEnabled) Color(0xFF00AA00) else Color(0xFF666666),
                                             RoundedCornerShape(4.dp)
                                         )
                                         .clickable { 
-                                            engineSoundEnabled = !engineSoundEnabled
-                                            prefs.edit().putBoolean("engine_sound_enabled", engineSoundEnabled).apply()
+                                            soundEnabled = !soundEnabled
+                                            prefs.edit().putBoolean("sound_enabled", soundEnabled).apply()
                                         }
-                                        .padding(horizontal = 10.dp, vertical = 6.dp)
+                                        .padding(horizontal = 12.dp, vertical = 8.dp)
                                 ) {
                                     Text(
-                                        text = "ENGINE: ${if (engineSoundEnabled) "ON" else "OFF"}",
+                                        text = "SFX: ${if (soundEnabled) "ON" else "OFF"}",
                                         fontFamily = pixelFont,
-                                        fontSize = 8.sp,
+                                        fontSize = 10.sp,
                                         color = Color.White
                                     )
                                 }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        
-        Spacer(Modifier.weight(0.3f))
-        
-        // Action Bar: Ghost Toggles + Rank/Leaderboard + Settings
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(Color.Black)
-                .padding(horizontal = 12.dp, vertical = 6.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            // GHOSTS Container with ME/WR toggles inside
-            Row(
-                modifier = Modifier
-                    .background(Color(0xFF222222), RoundedCornerShape(4.dp))
-                    .padding(4.dp),
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = "GHOSTS",
-                    fontFamily = pixelFont,
-                    fontSize = 7.sp,
-                    color = Color.Gray,
-                    modifier = Modifier.padding(start = 4.dp)
-                )
-                
-                // ME toggle
-                Box(
-                    modifier = Modifier
-                        .background(
-                            if (myGhostEnabled) Color(0xFF00FF00) else Color(0xFF555555),
-                            RoundedCornerShape(3.dp)
-                        )
-                        .clickable { myGhostEnabled = !myGhostEnabled }
-                        .padding(horizontal = 8.dp, vertical = 4.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = "PB",
-                        fontFamily = pixelFont,
-                        fontSize = 8.sp,
-                        color = Color.White
-                    )
-                }
-                
-                // WR toggle
-                Box(
-                    modifier = Modifier
-                        .background(
-                            if (worldGhostEnabled) Color(0xFFFFD700) else Color(0xFF555555),
-                            RoundedCornerShape(3.dp)
-                        )
-                        .clickable { worldGhostEnabled = !worldGhostEnabled }
-                        .padding(horizontal = 8.dp, vertical = 4.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = "WR",
-                        fontFamily = pixelFont,
-                        fontSize = 8.sp,
-                        color = if (worldGhostEnabled) Color.Black else Color.White
-                    )
-                }
-            }
-            
-            Spacer(Modifier.weight(1f))
-            
-            // Settings Button
-            Box(
-                modifier = Modifier
-                    .background(
-                        if (showSettings) Color(0xFFFF6600) else Color(0xFF444444),
-                        RoundedCornerShape(4.dp)
-                    )
-                    .clickable { 
-                        showLeaderboard = false  // Close leaderboard when opening settings
-                        showSettings = !showSettings 
-                    }
-                    .padding(horizontal = 10.dp, vertical = 6.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Text("SETTINGS", fontFamily = pixelFont, fontSize = 8.sp, color = Color.White)
-            }
-        }
-        
-        // CONTROLS
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(Color.Black)
-                .padding(16.dp),
-            horizontalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .height(80.dp)
-                    .background(
-                        if (gameState == HotlapState.PLAYING) Color.White else Color.Gray,
-                        RoundedCornerShape(4.dp)
-                    )
-                    .border(3.dp, Color.Black, RoundedCornerShape(4.dp))
-                    .pointerInput(gameState) {
-                        if (gameState == HotlapState.PLAYING) {
-                            awaitPointerEventScope {
-                                while (true) {
-                                    val event = awaitPointerEvent()
-                                    steerDirection = if (event.changes.any { it.pressed }) -1 else 0
-                                }
-                            }
-                        }
-                    },
-                contentAlignment = Alignment.Center
-            ) {
-                Text("◀", fontSize = 32.sp, color = if (gameState == HotlapState.PLAYING) Color.Black else Color.DarkGray)
-            }
-            
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .height(80.dp)
-                    .background(
-                        when {
-                            !sectorTimesLoaded -> Color.Gray  // B7 Fix: Gray while loading
-                            gameState == HotlapState.READY -> Color(0xFF00AA00)
-                            gameState == HotlapState.PLAYING -> Color.Black // Delta Display BG
-                            gameState == HotlapState.DNF -> Color(0xFFFFAA00)
-                            gameState == HotlapState.FINISHED -> Color(0xFF00AA00)
-                            else -> Color.Gray
-                        },
-                        RoundedCornerShape(4.dp)
-                    )
-                    .border(3.dp, Color.Black, RoundedCornerShape(4.dp))
-                    .pointerInput(gameState, sectorTimesLoaded) {  // B7 Fix: Also depend on sectorTimesLoaded
-                        awaitPointerEventScope {
-                            while (true) {
-                                val event = awaitPointerEvent()
-                                if (event.changes.any { it.pressed }) {
-                                    when (gameState) {
-                                        HotlapState.READY -> {
-                                            if (sectorTimesLoaded) {  // B7 Fix: Only start if data is loaded
-                                                // Capture reference times imperatively
-                                                originalWrSectorTimes = wrSectorTimes.toList()
-                                                originalBestSectorTimes = bestSectorTimes.toList()
-                                                gameState = HotlapState.COUNTDOWN
+                            
+                                // Engine Sound Toggle (Sub-menu)
+                                if (soundEnabled) {
+                                    Spacer(Modifier.height(8.dp))
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        modifier = Modifier
+                                            .background(
+                                                if (engineSoundEnabled) Color(0xFF008800) else Color(0xFF555555),
+                                                RoundedCornerShape(4.dp)
+                                            )
+                                            .clickable { 
+                                                engineSoundEnabled = !engineSoundEnabled
+                                                prefs.edit().putBoolean("engine_sound_enabled", engineSoundEnabled).apply()
                                             }
-                                        }
-                                        HotlapState.DNF, HotlapState.FINISHED -> {
-                                            if (sectorTimesLoaded) {  // B7 Fix: Only retry if data is loaded
-                                                carPathIndex = 0f
-                                                lapTimeMs = 0L
-                                                // Capture reference times imperatively
-                                                originalWrSectorTimes = wrSectorTimes.toList()
-                                                originalBestSectorTimes = bestSectorTimes.toList()
-                                                gameState = HotlapState.COUNTDOWN
-                                            }
-                                        }
-                                        else -> {}
+                                            .padding(horizontal = 10.dp, vertical = 6.dp)
+                                    ) {
+                                        Text(
+                                            text = "ENGINE: ${if (engineSoundEnabled) "ON" else "OFF"}",
+                                            fontFamily = pixelFont,
+                                            fontSize = 8.sp,
+                                            color = Color.White
+                                        )
                                     }
                                 }
                             }
                         }
-                    },
-                contentAlignment = Alignment.Center
+                    }
+                }
+            }
+            }
+        
+            // Action Bar: Ghost Toggles + Rank/Leaderboard + Settings
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(Color.Black)
+                    .padding(horizontal = 12.dp, vertical = 6.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                if (gameState == HotlapState.PLAYING) {
-                     val d = liveDelta ?: 0L
-                     val sign = if (d > 0) "+" else ""
-                     val deltaStr = "$sign${String.format("%.2f", d / 1000.0)}"
-                     val deltaColor = if (d < 0) Color(0xFF00E676) else Color(0xFFFF5252)
-                     
-                     Column(
-                         horizontalAlignment = Alignment.CenterHorizontally,
-                         verticalArrangement = Arrangement.Center
-                     ) {
-                         Text(
-                             text = "DELTA",
-                             fontFamily = pixelFont,
-                             fontSize = 8.sp,
-                             color = Color.Gray
-                         )
-                         if (liveDelta != null) {
-                             Text(
-                                 text = deltaStr,
-                                 fontFamily = pixelFont,
-                                 fontSize = 16.sp,
-                                 color = deltaColor
-                             )
-                         } else {
-                             Text(
-                                 text = "GO",
-                                 fontFamily = pixelFont,
-                                 fontSize = 16.sp,
-                                 color = Color.DarkGray
-                             )
-                         }
-                     }
-                } else {
+                // GHOSTS Container with ME/WR toggles inside
+                Row(
+                    modifier = Modifier
+                        .background(Color(0xFF222222), RoundedCornerShape(4.dp))
+                        .padding(4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
                     Text(
-                        text = when {
-                            !sectorTimesLoaded -> "LOADING..."
-                            gameState == HotlapState.READY -> "START"
-                            gameState == HotlapState.DNF || gameState == HotlapState.FINISHED -> "RETRY"
-                            else -> "GO"
-                        },
+                        text = "GHOSTS",
                         fontFamily = pixelFont,
-                        fontSize = if (!sectorTimesLoaded) 8.sp else 10.sp,
-                        color = Color.White
+                        fontSize = 7.sp,
+                        color = Color.Gray,
+                        modifier = Modifier.padding(start = 4.dp)
+                    )
+                
+                    // ME toggle
+                    Box(
+                        modifier = Modifier
+                            .background(
+                                if (myGhostEnabled) Color(0xFF00FF00) else Color(0xFF555555),
+                                RoundedCornerShape(3.dp)
+                            )
+                            .clickable { myGhostEnabled = !myGhostEnabled }
+                            .padding(horizontal = 8.dp, vertical = 4.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = "PB",
+                            fontFamily = pixelFont,
+                            fontSize = 8.sp,
+                            color = Color.White
+                        )
+                    }
+                
+                    // WR toggle
+                    Box(
+                        modifier = Modifier
+                            .background(
+                                if (worldGhostEnabled) Color(0xFFFFD700) else Color(0xFF555555),
+                                RoundedCornerShape(3.dp)
+                            )
+                            .clickable { worldGhostEnabled = !worldGhostEnabled }
+                            .padding(horizontal = 8.dp, vertical = 4.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = "WR",
+                            fontFamily = pixelFont,
+                            fontSize = 8.sp,
+                            color = if (worldGhostEnabled) Color.Black else Color.White
+                        )
+                    }
+                }
+            
+                Spacer(Modifier.weight(1f))
+            
+                // Settings Button
+                Box(
+                    modifier = Modifier
+                        .background(
+                            if (showSettings) Color(0xFFFF6600) else Color(0xFF444444),
+                            RoundedCornerShape(4.dp)
+                        )
+                        .clickable { 
+                            showLeaderboard = false  // Close leaderboard when opening settings
+                            showSettings = !showSettings 
+                        }
+                        .padding(horizontal = 10.dp, vertical = 6.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text("SETTINGS", fontFamily = pixelFont, fontSize = 8.sp, color = Color.White)
+                }
+            }
+        
+            // CONTROLS: a full-width GO box above two large steering pads
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(Color.Black)
+                    .padding(horizontal = 16.dp)
+                    .padding(top = 12.dp, bottom = 12.dp + extraBottom),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                val goView = LocalView.current
+                val currentStart by rememberUpdatedState { startLap() }
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(64.dp)
+                        .background(
+                            when {
+                                !dataReady -> Color.Gray  // Gray while loading
+                                gameState == HotlapState.READY -> Color(0xFF00AA00)
+                                gameState == HotlapState.PLAYING -> Color.Black // Delta Display BG
+                                gameState == HotlapState.DNF -> Color(0xFFFFAA00)
+                                gameState == HotlapState.FINISHED -> Color(0xFF00AA00)
+                                else -> Color.Gray
+                            },
+                            RoundedCornerShape(4.dp)
+                        )
+                        .border(3.dp, Color.Black, RoundedCornerShape(4.dp))
+                        .pointerInput(Unit) {
+                            awaitEachGesture {
+                                awaitFirstDown(requireUnconsumed = false)
+                                val state = currentGameState
+                                if (state == HotlapState.READY || state == HotlapState.DNF || state == HotlapState.FINISHED) {
+                                    goView.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                                    currentStart()
+                                }
+                            }
+                        },
+                    contentAlignment = Alignment.Center
+                ) {
+                    if (gameState == HotlapState.PLAYING) {
+                        val d = liveDelta ?: 0L
+                        val sign = if (d > 0) "+" else ""
+                        val deltaStr = "$sign${String.format("%.2f", d / 1000.0)}"
+                        val deltaColor = if (d < 0) Color(0xFF00E676) else Color(0xFFFF5252)
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(text = "DELTA", fontFamily = pixelFont, fontSize = 10.sp, color = Color.Gray)
+                            Spacer(Modifier.width(16.dp))
+                            Text(
+                                text = if (liveDelta != null) deltaStr else "GO",
+                                fontFamily = pixelFont,
+                                fontSize = 20.sp,
+                                color = if (liveDelta != null) deltaColor else Color.DarkGray
+                            )
+                        }
+                    } else {
+                        Text(
+                            text = when {
+                                !dataReady -> "LOADING..."
+                                gameState == HotlapState.READY -> "START"
+                                gameState == HotlapState.DNF || gameState == HotlapState.FINISHED -> "RETRY"
+                                else -> "GO"
+                            },
+                            fontFamily = pixelFont,
+                            fontSize = if (!dataReady) 12.sp else 20.sp,
+                            color = Color.White
+                        )
+                    }
+                }
+
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(padHeight),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    SteeringPad(
+                        arrow = "◀",
+                        live = gameState == HotlapState.PLAYING,
+                        pressed = leftHeld,
+                        onPress = {
+                            leftHeld = true
+                            lastPressed = -1
+                            syncSteer()
+                        },
+                        onRelease = {
+                            leftHeld = false
+                            syncSteer()
+                        },
+                        modifier = Modifier.weight(1f).fillMaxHeight()
+                    )
+                    SteeringPad(
+                        arrow = "▶",
+                        live = gameState == HotlapState.PLAYING,
+                        pressed = rightHeld,
+                        onPress = {
+                            rightHeld = true
+                            lastPressed = 1
+                            syncSteer()
+                        },
+                        onRelease = {
+                            rightHeld = false
+                            syncSteer()
+                        },
+                        modifier = Modifier.weight(1f).fillMaxHeight()
                     )
                 }
             }
-            
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .height(80.dp)
-                    .background(
-                        if (gameState == HotlapState.PLAYING) Color.White else Color.Gray,
-                        RoundedCornerShape(4.dp)
-                    )
-                    .border(3.dp, Color.Black, RoundedCornerShape(4.dp))
-                    .pointerInput(gameState) {
-                        if (gameState == HotlapState.PLAYING) {
-                            awaitPointerEventScope {
-                                while (true) {
-                                    val event = awaitPointerEvent()
-                                    steerDirection = if (event.changes.any { it.pressed }) 1 else 0
-                                }
-                            }
-                        }
-                    },
-                contentAlignment = Alignment.Center
-            ) {
-                Text("▶", fontSize = 32.sp, color = if (gameState == HotlapState.PLAYING) Color.Black else Color.DarkGray)
-            }
         }
+    }
+}
+
+/**
+ * Large hold-to-steer pad in the original grey and black style. White while a lap is running,
+ * grey otherwise, and dark grey while held. [onPress] runs when the first finger touches the pad
+ * and [onRelease] when the last finger lifts or the gesture is cancelled.
+ */
+@Composable
+private fun SteeringPad(
+    arrow: String,
+    live: Boolean,
+    pressed: Boolean,
+    onPress: () -> Unit,
+    onRelease: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val view = LocalView.current
+    val press by rememberUpdatedState(onPress)
+    val release by rememberUpdatedState(onRelease)
+    Box(
+        modifier = modifier
+            .background(
+                when {
+                    pressed -> Color.DarkGray
+                    live -> Color.White
+                    else -> Color.Gray
+                },
+                RoundedCornerShape(4.dp)
+            )
+            .border(3.dp, Color.Black, RoundedCornerShape(4.dp))
+            .pointerInput(Unit) {
+                awaitEachGesture {
+                    awaitFirstDown(requireUnconsumed = false)
+                    view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                    press()
+                    try {
+                        do {
+                            val event = awaitPointerEvent()
+                        } while (event.changes.any { it.pressed })
+                    } finally {
+                        release()
+                    }
+                }
+            },
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = arrow,
+            fontSize = 64.sp,
+            color = when {
+                pressed -> Color.White
+                live -> Color.Black
+                else -> Color.DarkGray
+            }
+        )
     }
 }
 
@@ -1503,7 +1650,7 @@ private fun GameCanvas(
             style = Stroke(width = trackWidth * canvasSize * 0.2f, cap = StrokeCap.Square, join = StrokeJoin.Miter))
         
         // Draw colored sector overlays
-        // B5 Fix: Calculate indices based on distance
+        // Calculate indices based on distance
         val s1End = if (track.totalDistance > 0 && track.pointDistances.isNotEmpty()) 
             track.pointDistances.indexOfFirst { it >= track.totalDistance * 0.33f }.let { if (it == -1) screenPoints.size / 3 else it }
             else screenPoints.size / 3
@@ -1774,7 +1921,7 @@ private fun loadGhostData(prefs: android.content.SharedPreferences, trackId: Str
 
 private fun saveGhostData(prefs: android.content.SharedPreferences, trackId: String, data: List<GhostFrame>) {
     val array = JSONArray()
-    // Sample every 5th frame to reduce storage - B3 Fix: Match Firebase upload rate (5)
+    // Sample every 5th frame to reduce storage, matching the Firebase upload rate
     data.filterIndexed { index, _ -> index % 5 == 0 }.forEach { frame ->
         val obj = JSONObject()
         obj.put("x", frame.x)
@@ -1840,7 +1987,7 @@ private fun loadRandomTrack(context: Context): TrackData? {
             Offset((point.x - minX) / maxRange, 1f - (point.y - minY) / maxRange)
         }
         
-        // B5 Fix: Calculate cumulative distances
+        // Calculate cumulative distances
         val pointDistances = mutableListOf<Float>()
         var currentDist = 0f
         pointDistances.add(0f)

@@ -8,7 +8,6 @@ from datetime import datetime
 # Page Config
 st.set_page_config(
     page_title="BOXBOXBOX Notification Center",
-    page_icon="🏎️",
     layout="centered"
 )
 
@@ -38,7 +37,7 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 # Header
-st.title("🏎️ BOXBOXBOX Command Center")
+st.title("BOX BOX BOX notification console")
 st.markdown("Send manual notifications with **custom sound** guarantee.")
 
 # --- Firebase Init ---
@@ -56,12 +55,12 @@ if not firebase_admin._apps:
             cred_dict = json.loads(cred_json)
             cred = credentials.Certificate(cred_dict)
             firebase_admin.initialize_app(cred)
-            st.sidebar.success("Firebase Connected ✅")
+            st.sidebar.success("Firebase connected")
         except Exception as e:
             st.error(f"Firebase Init Error: {e}")
             st.stop()
     else:
-        st.warning("⚠️ No credentials found.")
+        st.warning("No credentials found.")
         st.info("Please set `FIREBASE_CREDENTIALS` env var or place `firebase_credentials.json` in this directory.")
         
         # Allow pasting credentials
@@ -116,7 +115,7 @@ with st.form("notify_form"):
         if image_url:
             st.image(image_url, width=300)
     
-    submitted = st.form_submit_button("🚀 SEND NOTIFICATION")
+    submitted = st.form_submit_button("Send notification")
 
 # --- Logic ---
 if submitted:

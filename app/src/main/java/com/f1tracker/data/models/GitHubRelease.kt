@@ -12,5 +12,6 @@ data class GitHubRelease(
 
 data class ReleaseAsset(
     @SerializedName("name") val name: String,                  // "app-debug.apk"
-    @SerializedName("browser_download_url") val browserDownloadUrl: String
+    @SerializedName("browser_download_url") val browserDownloadUrl: String,
+    @SerializedName("size") val size: Long = 0
 )

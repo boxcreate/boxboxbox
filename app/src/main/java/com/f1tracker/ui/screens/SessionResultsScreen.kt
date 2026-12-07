@@ -293,7 +293,7 @@ private fun PodiumDriverCard(
                     modifier = Modifier
                         .fillMaxWidth()
                         .scale(2.2f)
-                        .offset(y = 60.dp), // Increased offset to shift headshot down
+                        .offset(y = 60.dp), // Offset to shift headshot down
                     contentScale = ContentScale.FillWidth,
                     alignment = Alignment.TopCenter
                 )

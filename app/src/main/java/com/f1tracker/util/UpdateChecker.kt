@@ -21,6 +21,8 @@ class UpdateChecker @Inject constructor(
         private const val KEY_CACHED_RELEASE_TAG = "cached_release_tag"
         private const val KEY_CACHED_RELEASE_BODY = "cached_release_body"
         private const val KEY_CACHED_DOWNLOAD_URL = "cached_download_url"
+        private const val KEY_CACHED_PUBLISHED_AT = "cached_published_at"
+        private const val KEY_CACHED_SIZE = "cached_size"
         private const val CHECK_INTERVAL_MS = 12 * 60 * 60 * 1000L // 12 hours
     }
 
@@ -37,20 +39,19 @@ class UpdateChecker @Inject constructor(
             if (cachedTag != null) {
                 val cachedVersion = parseVersion(cachedTag)
                 if (cachedVersion > currentVersion) {
-                    // We have a known update. Return it immediately.
-                    // We still might want to refresh if cache is old, but for UI purposes, we know an update exists.
-                    // If cache is expired, we'll try to refresh in background, but for now return available.
+                    // A newer cached update exists. Return it while the cache is within the check interval;
+                    // otherwise fall through and refresh from the API.
                     
                     if (now - lastCheck < CHECK_INTERVAL_MS) {
                          return@withContext createCachedUpdateStatus()
                     }
                 } else {
-                    // Cached version is same or older (user updated). Clear cache.
+                    // Cached version is the same or older than the installed version. Clear cache.
                     clearCachedRelease()
                 }
             }
 
-            // 2. If we are here, either no cache, cache is old, or cache is invalid.
+            // 2. No valid cache, or the cache is older than the check interval.
             // Check rate limit for API call
             android.util.Log.d("UpdateChecker", "Checking for updates... Last check: $lastCheck, Now: $now, Interval: $CHECK_INTERVAL_MS")
             
@@ -73,11 +74,12 @@ class UpdateChecker @Inject constructor(
                 
                 if (apkAsset != null) {
                     // Cache the new release
-                    cacheRelease(latestRelease, apkAsset.browserDownloadUrl)
-                    
+                    cacheRelease(latestRelease, apkAsset.browserDownloadUrl, apkAsset.size)
+
                     UpdateStatus.UpdateAvailable(
                         release = latestRelease,
-                        downloadUrl = apkAsset.browserDownloadUrl
+                        downloadUrl = apkAsset.browserDownloadUrl,
+                        sizeBytes = apkAsset.size
                     )
                 } else {
                     android.util.Log.w("UpdateChecker", "Update available but no APK asset found")
@@ -99,11 +101,13 @@ class UpdateChecker @Inject constructor(
         }
     }
 
-    private fun cacheRelease(release: GitHubRelease, downloadUrl: String) {
+    private fun cacheRelease(release: GitHubRelease, downloadUrl: String, sizeBytes: Long) {
         prefs.edit()
             .putString(KEY_CACHED_RELEASE_TAG, release.tagName)
             .putString(KEY_CACHED_RELEASE_BODY, release.body)
             .putString(KEY_CACHED_DOWNLOAD_URL, downloadUrl)
+            .putString(KEY_CACHED_PUBLISHED_AT, release.publishedAt)
+            .putLong(KEY_CACHED_SIZE, sizeBytes)
             .apply()
     }
 
@@ -112,6 +116,8 @@ class UpdateChecker @Inject constructor(
             .remove(KEY_CACHED_RELEASE_TAG)
             .remove(KEY_CACHED_RELEASE_BODY)
             .remove(KEY_CACHED_DOWNLOAD_URL)
+            .remove(KEY_CACHED_PUBLISHED_AT)
+            .remove(KEY_CACHED_SIZE)
             .apply()
     }
 
@@ -119,10 +125,13 @@ class UpdateChecker @Inject constructor(
         val tag = prefs.getString(KEY_CACHED_RELEASE_TAG, "") ?: ""
         val body = prefs.getString(KEY_CACHED_RELEASE_BODY, "") ?: ""
         val url = prefs.getString(KEY_CACHED_DOWNLOAD_URL, "") ?: ""
-        
+        val publishedAt = prefs.getString(KEY_CACHED_PUBLISHED_AT, "") ?: ""
+        val size = prefs.getLong(KEY_CACHED_SIZE, 0)
+
         return UpdateStatus.UpdateAvailable(
-            release = GitHubRelease(tag, tag, body, "", emptyList()), // Reconstruct minimal object
+            release = GitHubRelease(tag, tag, body, publishedAt, emptyList()), // Reconstruct minimal object
             downloadUrl = url,
+            sizeBytes = size,
             shouldShowDialog = false // Don't show dialog for cached updates (header only)
         )
     }
@@ -162,6 +171,7 @@ sealed class UpdateStatus {
     data class UpdateAvailable(
         val release: GitHubRelease,
         val downloadUrl: String,
+        val sizeBytes: Long = 0,
         val shouldShowDialog: Boolean = true
     ) : UpdateStatus()
     data class Error(val message: String) : UpdateStatus()

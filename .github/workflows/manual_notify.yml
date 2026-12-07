@@ -1,4 +1,4 @@
-name: 🚀 Manual Notification
+name: Manual Notification
 
 on:
   workflow_dispatch:

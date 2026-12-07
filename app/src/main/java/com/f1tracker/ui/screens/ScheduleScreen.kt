@@ -145,8 +145,7 @@ fun ScheduleScreen(
                                 onClick = { onRaceClick(race) }
                             )
                         } else {
-                            // Use CompletedRaceCard for completed races (if available) or fallback to UpcomingRaceCard
-                            // For now reusing UpcomingRaceCard but logic might differ
+                            // Completed races also use UpcomingRaceCard
                             UpcomingRaceCard(
                                 race = race,
                                 michromaFont = michromaFont,

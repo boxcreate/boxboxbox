@@ -2,15 +2,27 @@ package com.f1tracker.ui.viewmodels
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.f1tracker.data.instagram.InstagramCuration
 import com.f1tracker.data.models.InstagramPost
 import com.f1tracker.data.repository.F1Repository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.time.Instant
 import javax.inject.Inject
 
+/**
+ * Reels for the reels player.
+ *
+ * The list combines the reels file with the videos of the mixed feed file, so every reel shown on
+ * the Social page can be opened here, and is curated by [InstagramCuration.curateReels]: reels
+ * that play in the app first, newest first, then reels that only open in Instagram.
+ */
 @HiltViewModel
 class ReelsViewModel @Inject constructor(
     private val repository: F1Repository
@@ -19,125 +31,68 @@ class ReelsViewModel @Inject constructor(
     private val _reels = MutableStateFlow<List<InstagramPost>>(emptyList())
     val reels: StateFlow<List<InstagramPost>> = _reels.asStateFlow()
 
-    private val _isLoading = MutableStateFlow(false)
+    private val _isLoading = MutableStateFlow(true)
     val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
-    
+
     private val _isRefreshing = MutableStateFlow(false)
     val isRefreshing: StateFlow<Boolean> = _isRefreshing.asStateFlow()
+
+    /** True when the last load returned nothing because both feed files failed to load. */
+    private val _loadFailed = MutableStateFlow(false)
+    val loadFailed: StateFlow<Boolean> = _loadFailed.asStateFlow()
 
     init {
         fetchReels()
     }
 
     /**
-     * Fetch reels with optional force refresh.
-     * 
-     * @param forceRefresh If true, bypasses cache and fetches fresh data.
-     *                     Use this for pull-to-refresh actions.
+     * Loads both feed files and curates them into the reel list.
+     *
+     * @param forceRefresh Bypasses the repository and HTTP caches, for pull-to-refresh and retries.
      */
     fun fetchReels(forceRefresh: Boolean = false) {
         viewModelScope.launch {
-            if (forceRefresh) {
-                _isRefreshing.value = true
+            if (forceRefresh) _isRefreshing.value = true
+            if (_reels.value.isEmpty()) _isLoading.value = true
+
+            val reelsResult = async { repository.getInstagramReels(forceRefresh = forceRefresh) }
+            val feedResult = async { repository.getInstagramFeed(forceRefresh = forceRefresh) }
+            val reelPosts = reelsResult.await()
+            val feedPosts = feedResult.await()
+
+            if (reelPosts.isFailure && feedPosts.isFailure) {
+                android.util.Log.e("ReelsViewModel", "Failed to fetch reels", reelPosts.exceptionOrNull())
+                _loadFailed.value = _reels.value.isEmpty()
             } else {
-                _isLoading.value = true
+                // The reels file comes first so its entries win when both files list a reel.
+                val combined = reelPosts.getOrDefault(emptyList()) + feedPosts.getOrDefault(emptyList())
+                val curated = withContext(Dispatchers.Default) { InstagramCuration.curateReels(combined, Instant.now()) }
+                if (curated.isNotEmpty() || _reels.value.isEmpty()) _reels.value = curated
+                _loadFailed.value = false
             }
-            
-            repository.getInstagramReels(forceRefresh = forceRefresh)
-                .onSuccess { posts ->
-                    _reels.value = sortByEngagement(posts)
-                }
-                .onFailure {
-                    // Handle error (maybe retry or show empty state)
-                    android.util.Log.e("ReelsViewModel", "Failed to fetch reels", it)
-                }
-            
+
             _isLoading.value = false
             _isRefreshing.value = false
         }
     }
-    
-    /**
-     * Score posts by engagement (likes + comments*3) with time decay.
-     * Formula: (likes + comments*3) / (hours_ago + 2)^1.5
-     * Also applies author diversity (max 2 consecutive from same author for reels).
-     */
-    private fun sortByEngagement(posts: List<InstagramPost>): List<InstagramPost> {
-        val now = java.time.Instant.now()
-        
-        fun getScore(post: InstagramPost): Double {
-            val likes = post.like_count.toDouble()
-            val comments = post.comments_count.toDouble()
-            val engagement = likes + (comments * 3) // Comments worth 3x likes
-            
-            val hoursAgo = try {
-                val postTime = java.time.Instant.parse(post.timestamp)
-                java.time.Duration.between(postTime, now).toHours().toDouble()
-            } catch (e: Exception) { 100.0 }
-            
-            // Time decay: older posts score lower
-            val timeDecay = Math.pow(hoursAgo + 2.0, 1.5)
-            var score = engagement / timeDecay
-            
-            // Debuff F1 official account - they have massive follower advantage
-            // This balances their likes to give smaller accounts a fair chance
-            if (post.author == "f1") {
-                score *= 0.4
-            }
-            
-            // Add slight randomization (±15%) so refresh feels fresh
-            val randomFactor = 0.85 + (Math.random() * 0.30)
-            return score * randomFactor
-        }
-        
-        // Sort by score
-        val scoredPosts = posts.sortedByDescending { getScore(it) }
-        
-        // Apply author diversity: no more than 2 consecutive from same author (stricter for reels)
-        val diversified = mutableListOf<InstagramPost>()
-        val remaining = scoredPosts.toMutableList()
-        
-        while (remaining.isNotEmpty()) {
-            // Count consecutive from last author
-            val lastAuthor = diversified.lastOrNull()?.author
-            val consecutiveCount = if (lastAuthor != null) {
-                diversified.takeLastWhile { it.author == lastAuthor }.size
-            } else 0
-            
-            // Find next post that doesn't exceed 2 consecutive from same author
-            val nextPost = if (consecutiveCount >= 2) {
-                remaining.firstOrNull { it.author != lastAuthor } ?: remaining.first()
-            } else {
-                remaining.first()
-            }
-            
-            diversified.add(nextPost)
-            remaining.remove(nextPost)
-        }
-        
-        return diversified
-    }
-    
-    /**
-     * Refresh reels, bypassing cache.
-     * Call this from pull-to-refresh UI.
-     */
+
+    /** Reloads both feed files, bypassing caches. */
     fun refresh() {
         fetchReels(forceRefresh = true)
     }
-    
-    // Throttle error-triggered refreshes to once per 2 minutes
+
+    // Error-triggered refreshes run at most once every two minutes.
     private var lastErrorRefresh: Long = 0
-    private val ERROR_REFRESH_COOLDOWN = 2 * 60 * 1000L // 2 minutes
-    
+    private val errorRefreshCooldownMs = 2 * 60 * 1000L
+
     /**
-     * Called when a video fails to play. Triggers a refresh if cooldown has passed.
-     * This handles expired Instagram CDN URLs by fetching fresh data.
+     * Called when a video fails to play. Reloads the feed files, whose URLs are signed again on every
+     * update, unless a reload ran in the last two minutes.
      */
     fun onVideoError() {
         val now = System.currentTimeMillis()
-        if (now - lastErrorRefresh > ERROR_REFRESH_COOLDOWN && !_isRefreshing.value) {
-            android.util.Log.d("ReelsViewModel", "Video error detected, refreshing reels data...")
+        if (now - lastErrorRefresh > errorRefreshCooldownMs && !_isRefreshing.value) {
+            android.util.Log.d("ReelsViewModel", "Video error detected, refreshing reels data")
             lastErrorRefresh = now
             fetchReels(forceRefresh = true)
         }

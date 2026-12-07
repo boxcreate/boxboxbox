@@ -189,7 +189,7 @@ fun MainAppScreen(
         )
     } else {
     Column(modifier = Modifier.fillMaxSize()) {
-        // Top header (reduced height inside the composable)
+        // Top header
         AnimatedHeader(
             isUpdateAvailable = updateStatus is com.f1tracker.util.UpdateStatus.UpdateAvailable,
             onUpdateClick = { onShowUpdateDialogChange(true) }
@@ -345,32 +345,15 @@ fun MainAppScreen(
             }
         }
 
-        // Secret Notification State
-        var liveTabClickCount by remember { androidx.compose.runtime.mutableIntStateOf(0) }
-        var lastLiveTabClickTime by remember { mutableLongStateOf(0L) }
-
         // Fixed bottom navigation bar
         BottomNavBar(
             currentDestination = currentDestination,
-            onNavigate = { destination -> 
+            onNavigate = { destination ->
                 // Clear overlay screens when navigating via navbar
                 selectedRace = null
                 selectedSessionResult = null
-                
-                if (destination == NavDestination.LIVE) {
-                    val currentTime = System.currentTimeMillis()
-                    if (currentTime - lastLiveTabClickTime > 2000) {
-                        liveTabClickCount = 0 // Reset if too slow
-                    }
-                    liveTabClickCount++
-                    lastLiveTabClickTime = currentTime
-                    
-                    if (liveTabClickCount == 5) {
-                        liveTabClickCount = 0
-                        Toast.makeText(context, "🏎️ Secret Test Notification Sent!", Toast.LENGTH_SHORT).show()
-                        sendTestNotification(context)
-                    }
-                } else if (destination == NavDestination.FEED) {
+
+                if (destination == NavDestination.FEED) {
                     if (currentDestination == NavDestination.FEED) {
                          // User clicked Feed while already on Feed -> Trigger Refresh
                         feedRefreshTrigger = System.currentTimeMillis()
@@ -379,13 +362,9 @@ fun MainAppScreen(
                         reelsRefreshTrigger = System.currentTimeMillis()
                         // Stay on REELS, just refresh
                         return@BottomNavBar
-                    } else {
-                         liveTabClickCount = 0 // Reset if switched tab
                     }
-                } else {
-                    liveTabClickCount = 0 // Reset if switched tab
                 }
-                currentDestination = destination 
+                currentDestination = destination
             }
         )
         
@@ -412,52 +391,6 @@ fun MainAppScreen(
         )
         }
     }
-}
-
-private fun sendTestNotification(context: android.content.Context) {
-    val channelId = "f1_updates_channel_v3" // Use same channel to test sound/icon
-    val notificationManager = context.getSystemService(android.content.Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
-    
-    // Ensure channel exists (it should, but good practice)
-    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
-        val existingChannel = notificationManager.getNotificationChannel(channelId)
-        if (existingChannel == null) {
-            // Re-create if missing (simplified version of Service logic)
-            val soundUri = android.net.Uri.parse("android.resource://" + context.packageName + "/" + R.raw.notification_sound)
-            val audioAttributes = android.media.AudioAttributes.Builder()
-                .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                .setUsage(android.media.AudioAttributes.USAGE_NOTIFICATION)
-                .build()
-                
-            val channel = android.app.NotificationChannel(
-                channelId,
-                "F1 Updates",
-                android.app.NotificationManager.IMPORTANCE_DEFAULT
-            ).apply {
-                setSound(soundUri, audioAttributes)
-                enableLights(true)
-                lightColor = android.graphics.Color.RED
-                enableVibration(true)
-            }
-            notificationManager.createNotificationChannel(channel)
-        }
-    }
-
-    val largeIcon = android.graphics.BitmapFactory.decodeResource(context.resources, R.drawable.ic_notification_large)
-    val soundUri = android.net.Uri.parse("android.resource://" + context.packageName + "/" + R.raw.notification_sound)
-
-    val notificationBuilder = androidx.core.app.NotificationCompat.Builder(context, channelId)
-        .setSmallIcon(R.drawable.ic_notification_small)
-        .setLargeIcon(largeIcon)
-        .setColor(android.graphics.Color.parseColor("#FF0080"))
-        .setContentTitle("Hello World")
-        .setContentText("Surprise! You found the secret button. Now get back to watching the race, you nerd! 🏎️💨")
-        .setStyle(androidx.core.app.NotificationCompat.BigTextStyle().bigText("Surprise! You found the secret button. Now get back to watching the race, you nerd! 🏎️💨"))
-        .setAutoCancel(true)
-        .setSound(soundUri)
-        .setPriority(androidx.core.app.NotificationCompat.PRIORITY_DEFAULT)
-
-    notificationManager.notify(999, notificationBuilder.build())
 }
 
 @Composable

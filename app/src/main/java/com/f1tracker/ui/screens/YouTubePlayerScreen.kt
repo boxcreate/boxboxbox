@@ -233,7 +233,7 @@ fun YouTubePlayerScreen(
                                                     // Apply styles initially
                                                     setTimeout(applyFullscreenStyles, 500);
                                                     
-                                                    // Keep reapplying styles every 500ms to fight YouTube's changes
+                                                    // Reapply styles every 500ms to override YouTube's style changes
                                                     setInterval(applyFullscreenStyles, 500);
                                                     
                                                     // Also use MutationObserver to reapply when DOM changes

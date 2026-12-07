@@ -33,8 +33,12 @@ object RetrofitClient {
         val cacheSize = 50L * 1024 * 1024 // 50 MB
         val cache = okhttp3.Cache(context.cacheDir.resolve("http_cache"), cacheSize)
         
+        val debuggable = context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0
+        loggingInterceptor.level = if (debuggable) HttpLoggingInterceptor.Level.BODY else HttpLoggingInterceptor.Level.NONE
+
         okHttpClient = OkHttpClient.Builder()
             .cache(cache)
+            .addInterceptor(RateLimitRetryInterceptor())
             .addInterceptor(loggingInterceptor)
             .addNetworkInterceptor { chain ->
                 val response = chain.proceed(chain.request())
@@ -160,5 +164,19 @@ object RetrofitClient {
 
     val motorsportApiService: MotorsportApiService by lazy {
         motorsportRetrofit.create(MotorsportApiService::class.java)
+    }
+
+    private const val FORMULA1_RSS_BASE_URL = "https://www.formula1.com/"
+
+    private val formula1RssRetrofit by lazy {
+        Retrofit.Builder()
+            .baseUrl(FORMULA1_RSS_BASE_URL)
+            .client(client)
+            .addConverterFactory(SimpleXmlConverterFactory.createNonStrict(Persister()))
+            .build()
+    }
+
+    val formula1RssApiService: Formula1RssApiService by lazy {
+        formula1RssRetrofit.create(Formula1RssApiService::class.java)
     }
 }

@@ -3,7 +3,7 @@ package com.f1tracker
 import android.app.Application
 import coil.ImageLoaderFactory
 import coil.ImageLoader
-import com.f1tracker.data.api.RetrofitClient // Added import
+import com.f1tracker.data.api.RetrofitClient
 import com.f1tracker.ui.util.ExoPlayerPool
 import com.f1tracker.ui.util.F1ImageLoader
 import dagger.hilt.android.HiltAndroidApp

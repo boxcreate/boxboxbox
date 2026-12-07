@@ -1,0 +1,1685 @@
+{
+ "Heartbeat": {
+  "Utc": "2026-12-05T15:29:51.3597066Z",
+  "_kf": true
+ },
+ "ExtrapolatedClock": {
+  "Utc": "2026-12-05T18:50:30.8139463Z",
+  "Remaining": "00:00:00",
+  "Extrapolating": false,
+  "_kf": true
+ },
+ "TopThree": {
+  "SessionPart": 3,
+  "Withheld": false,
+  "Lines": [
+   {
+    "Position": "1",
+    "ShowPosition": true,
+    "RacingNumber": "6",
+    "Tla": "HAD",
+    "BroadcastName": "I HADJAR",
+    "FullName": "Isack HADJAR",
+    "FirstName": "Isack",
+    "LastName": "Hadjar",
+    "Reference": "ISAHAD01",
+    "Team": "Red Bull Racing",
+    "TeamColour": "4781D7",
+    "LapTime": "1:23.956",
+    "LapState": 1107,
+    "DiffToAhead": "",
+    "DiffToLeader": "",
+    "OverallFastest": true,
+    "PersonalFastest": true
+   },
+   {
+    "Position": "2",
+    "ShowPosition": true,
+    "RacingNumber": "12",
+    "Tla": "ANT",
+    "BroadcastName": "K ANTONELLI",
+    "FullName": "Kimi ANTONELLI",
+    "FirstName": "Kimi",
+    "LastName": "Antonelli",
+    "Reference": "ANDANT01",
+    "Team": "Mercedes",
+    "TeamColour": "00D7B6",
+    "LapTime": "1:24.073",
+    "LapState": 1105,
+    "DiffToAhead": "+0.117",
+    "DiffToLeader": "+0.117",
+    "OverallFastest": false,
+    "PersonalFastest": true
+   },
+   {
+    "Position": "3",
+    "ShowPosition": true,
+    "RacingNumber": "63",
+    "Tla": "RUS",
+    "BroadcastName": "G RUSSELL",
+    "FullName": "George RUSSELL",
+    "FirstName": "George",
+    "LastName": "Russell",
+    "Reference": "GEORUS01",
+    "Team": "Mercedes",
+    "TeamColour": "00D7B6",
+    "LapTime": "1:24.160",
+    "LapState": 1105,
+    "DiffToAhead": "+0.087",
+    "DiffToLeader": "+0.204",
+    "OverallFastest": false,
+    "PersonalFastest": true
+   }
+  ],
+  "_kf": true
+ },
+ "TimingStats": {
+  "Withheld": false,
+  "Lines": {
+   "1": {
+    "Line": 1,
+    "RacingNumber": "1",
+    "PersonalBestLapTime": {
+     "Value": "1:24.309",
+     "Lap": 16,
+     "Position": 7
+    },
+    "BestSectors": [
+     {
+      "Value": "17.253",
+      "Position": 7
+     },
+     {
+      "Value": "35.883",
+      "Position": 3
+     },
+     {
+      "Value": "31.173",
+      "Position": 8
+     }
+    ],
+    "BestSpeeds": {
+     "I1": {
+      "Value": "290",
+      "Position": 6
+     },
+     "I2": {
+      "Value": "310",
+      "Position": 8
+     },
+     "FL": {
+      "Value": "220",
+      "Position": 14
+     },
+     "ST": {
+      "Value": "309",
+      "Position": 14
+     }
+    }
+   },
+   "6": {
+    "Line": 4,
+    "RacingNumber": "6",
+    "PersonalBestLapTime": {
+     "Value": "1:23.956",
+     "Lap": 11,
+     "Position": 1
+    },
+    "BestSectors": [
+     {
+      "Value": "17.196",
+      "Position": 6
+     },
+     {
+      "Value": "35.882",
+      "Position": 2
+     },
+     {
+      "Value": "30.878",
+      "Position": 1
+     }
+    ],
+    "BestSpeeds": {
+     "I1": {
+      "Value": "290",
+      "Position": 4
+     },
+     "I2": {
+      "Value": "306",
+      "Position": 11
+     },
+     "FL": {
+      "Value": "229",
+      "Position": 4
+     },
+     "ST": {
+      "Value": "312",
+      "Position": 9
+     }
+    }
+   },
+   "11": {
+    "Line": 6,
+    "RacingNumber": "11",
+    "PersonalBestLapTime": {
+     "Value": "1:26.994",
+     "Lap": 8,
+     "Position": 22
+    },
+    "BestSectors": [
+     {
+      "Value": "17.827",
+      "Position": 22
+     },
+     {
+      "Value": "36.723",
+      "Position": 19
+     },
+     {
+      "Value": "32.425",
+      "Position": 22
+     }
+    ],
+    "BestSpeeds": {
+     "I1": {
+      "Value": "288",
+      "Position": 11
+     },
+     "I2": {
+      "Value": "309",
+      "Position": 9
+     },
+     "FL": {
+      "Value": "230",
+      "Position": 2
+     },
+     "ST": {
+      "Value": "307",
+      "Position": 15
+     }
+    }
+   },
+   "12": {
+    "Line": 7,
+    "RacingNumber": "12",
+    "PersonalBestLapTime": {
+     "Value": "1:24.073",
+     "Lap": 19,
+     "Position": 2
+    },
+    "BestSectors": [
+     {
+      "Value": "17.171",
+      "Position": 3
+     },
+     {
+      "Value": "35.913",
+      "Position": 6
+     },
+     {
+      "Value": "30.989",
+      "Position": 2
+     }
+    ],
+    "BestSpeeds": {
+     "I1": {
+      "Value": "287",
+      "Position": 12
+     },
+     "I2": {
+      "Value": "312",
+      "Position": 6
+     },
+     "FL": {
+      "Value": "219",
+      "Position": 16
+     },
+     "ST": {
+      "Value": "314",
+      "Position": 6
+     }
+    }
+   }
+  },
+  "SessionType": "Qualifying",
+  "_kf": true
+ },
+ "TimingAppData": {
+  "Lines": {
+   "1": {
+    "RacingNumber": "1",
+    "Stints": [
+     {
+      "LapFlags": 0,
+      "Compound": "SOFT",
+      "New": "true",
+      "TyresNotChanged": "0",
+      "TotalLaps": 3,
+      "StartLaps": 0,
+      "LapTime": "1:25.303",
+      "LapNumber": 3
+     },
+     {
+      "LapFlags": 0,
+      "Compound": "SOFT",
+      "New": "false",
+      "TyresNotChanged": "1",
+      "TotalLaps": 6,
+      "StartLaps": 3,
+      "LapTime": "1:25.352",
+      "LapNumber": 6
+     },
+     {
+      "LapFlags": 0,
+      "Compound": "SOFT",
+      "New": "true",
+      "TyresNotChanged": "0",
+      "TotalLaps": 1,
+      "StartLaps": 0
+     },
+     {
+      "LapFlags": 0,
+      "Compound": "SOFT",
+      "New": "true",
+      "TyresNotChanged": "0",
+      "TotalLaps": 6,
+      "StartLaps": 0,
+      "LapTime": "1:24.534",
+      "LapNumber": 11
+     },
+     {
+      "LapFlags": 1,
+      "Compound": "SOFT",
+      "New": "true",
+      "TyresNotChanged": "1",
+      "TotalLaps": 3,
+      "StartLaps": 0,
+      "LapTime": "1:24.309",
+      "LapNumber": 17
+     },
+     {
+      "LapFlags": 0,
+      "Compound": "SOFT",
+      "New": "true",
+      "TyresNotChanged": "0",
+      "TotalLaps": 2,
+      "StartLaps": 0,
+      "LapTime": "1:24.465",
+      "LapNumber": 20
+     }
+    ],
+    "Line": 7
+   },
+   "6": {
+    "RacingNumber": "6",
+    "Stints": [
+     {
+      "LapFlags": 0,
+      "Compound": "SOFT",
+      "New": "true",
+      "TyresNotChanged": "0",
+      "TotalLaps": 3,
+      "StartLaps": 0,
+      "LapTime": "1:24.544",
+      "LapNumber": 3
+     },
+     {
+      "LapFlags": 0,
+      "Compound": "SOFT",
+      "New": "false",
+      "TyresNotChanged": "1",
+      "TotalLaps": 5,
+      "StartLaps": 3,
+      "LapTime": "1:24.611",
+      "LapNumber": 7
+     },
+     {
+      "LapFlags": 0,
+      "Compound": "SOFT",
+      "New": "true",
+      "TyresNotChanged": "0",
+      "TotalLaps": 3,
+      "StartLaps": 0,
+      "LapTime": "1:24.110",
+      "LapNumber": 9
+     },
+     {
+      "LapFlags": 3,
+      "Compound": "SOFT",
+      "New": "true",
+      "TyresNotChanged": "0",
+      "TotalLaps": 3,
+      "StartLaps": 0,
+      "LapTime": "1:23.956",
+      "LapNumber": 12
+     },
+     {
+      "LapFlags": 0,
+      "Compound": "SOFT",
+      "New": "true",
+      "TyresNotChanged": "0",
+      "TotalLaps": 3,
+      "StartLaps": 0,
+      "LapTime": "1:24.101",
+      "LapNumber": 15
+     }
+    ],
+    "Line": 1
+   },
+   "11": {
+    "RacingNumber": "11",
+    "Stints": [
+     {
+      "LapFlags": 0,
+      "Compound": "SOFT",
+      "New": "true",
+      "TyresNotChanged": "0",
+      "TotalLaps": 3,
+      "StartLaps": 0,
+      "LapTime": "1:27.561",
+      "LapNumber": 3
+     },
+     {
+      "LapFlags": 0,
+      "Compound": "SOFT",
+      "New": "true",
+      "TyresNotChanged": "0",
+      "TotalLaps": 3,
+      "StartLaps": 0,
+      "LapTime": "1:27.210",
+      "LapNumber": 6
+     },
+     {
+      "LapFlags": 1,
+      "Compound": "SOFT",
+      "New": "true",
+      "TyresNotChanged": "0",
+      "TotalLaps": 3,
+      "StartLaps": 0,
+      "LapTime": "1:26.994",
+      "LapNumber": 9
+     }
+    ],
+    "Line": 22
+   },
+   "12": {
+    "RacingNumber": "12",
+    "Stints": [
+     {
+      "LapFlags": 0,
+      "Compound": "SOFT",
+      "New": "true",
+      "TyresNotChanged": "0",
+      "TotalLaps": 3,
+      "StartLaps": 0,
+      "LapTime": "1:25.142",
+      "LapNumber": 3
+     },
+     {
+      "LapFlags": 0,
+      "Compound": "SOFT",
+      "New": "false",
+      "TyresNotChanged": "1",
+      "TotalLaps": 6,
+      "StartLaps": 3,
+      "LapTime": "1:24.940",
+      "LapNumber": 6
+     },
+     {
+      "LapFlags": 0,
+      "Compound": "SOFT",
+      "New": "true",
+      "TyresNotChanged": "0",
+      "TotalLaps": 1,
+      "StartLaps": 0
+     },
+     {
+      "LapFlags": 0,
+      "Compound": "SOFT",
+      "New": "true",
+      "TyresNotChanged": "0",
+      "TotalLaps": 3,
+      "StartLaps": 0,
+      "LapTime": "1:24.692",
+      "LapNumber": 11
+     },
+     {
+      "LapFlags": 0,
+      "Compound": "SOFT",
+      "New": "false",
+      "TyresNotChanged": "0",
+      "TotalLaps": 5,
+      "StartLaps": 2,
+      "LapTime": "1:24.860",
+      "LapNumber": 14
+     },
+     {
+      "LapFlags": 0,
+      "Compound": "SOFT",
+      "New": "true",
+      "TyresNotChanged": "0",
+      "TotalLaps": 3,
+      "StartLaps": 0,
+      "LapTime": "1:24.306",
+      "LapNumber": 17
+     },
+     {
+      "LapFlags": 1,
+      "Compound": "SOFT",
+      "New": "true",
+      "TyresNotChanged": "0",
+      "TotalLaps": 3,
+      "StartLaps": 0,
+      "LapTime": "1:24.073",
+      "LapNumber": 20
+     }
+    ],
+    "Line": 2
+   }
+  },
+  "_kf": true
+ },
+ "WeatherData": {
+  "AirTemp": "24.8",
+  "Humidity": "69.7",
+  "Pressure": "1015.3",
+  "Rainfall": "0",
+  "TrackTemp": "27.8",
+  "WindDirection": "169",
+  "WindSpeed": "1.0",
+  "_kf": true
+ },
+ "TrackStatus": {
+  "Status": "1",
+  "Message": "AllClear",
+  "_kf": true
+ },
+ "SessionStatus": {
+  "Status": "Ends",
+  "Started": "Finished",
+  "_kf": true
+ },
+ "DriverList": {
+  "1": {
+   "RacingNumber": "1",
+   "BroadcastName": "L NORRIS",
+   "FullName": "Lando NORRIS",
+   "Tla": "NOR",
+   "Line": 7,
+   "TeamName": "McLaren",
+   "TeamColour": "F47600",
+   "FirstName": "Lando",
+   "LastName": "Norris",
+   "Reference": "LANNOR01",
+   "HeadshotUrl": "https://media.formula1.com/d_driver_fallback_image.png/content/dam/fom-website/drivers/L/LANNOR01_Lando_Norris/lannor01.png.transform/1col/image.png",
+   "PublicIdRight": "common/f1/2026/mclaren/lannor01/2026mclarenlannor01right"
+  },
+  "6": {
+   "RacingNumber": "6",
+   "BroadcastName": "I HADJAR",
+   "FullName": "Isack HADJAR",
+   "Tla": "HAD",
+   "Line": 1,
+   "TeamName": "Red Bull Racing",
+   "TeamColour": "4781D7",
+   "FirstName": "Isack",
+   "LastName": "Hadjar",
+   "Reference": "ISAHAD01",
+   "HeadshotUrl": "https://media.formula1.com/d_driver_fallback_image.png/content/dam/fom-website/drivers/I/ISAHAD01_Isack_Hadjar/isahad01.png.transform/1col/image.png",
+   "PublicIdRight": "common/f1/2026/redbullracing/isahad01/2026redbullracingisahad01right"
+  },
+  "11": {
+   "RacingNumber": "11",
+   "BroadcastName": "S PEREZ",
+   "FullName": "Sergio PEREZ",
+   "Tla": "PER",
+   "Line": 22,
+   "TeamName": "Cadillac",
+   "TeamColour": "909090",
+   "FirstName": "Sergio",
+   "LastName": "Perez",
+   "Reference": "SERPER01",
+   "HeadshotUrl": "https://media.formula1.com/d_driver_fallback_image.png/content/dam/fom-website/drivers/S/SERPER01_Sergio_Perez/serper01.png.transform/1col/image.png",
+   "PublicIdRight": "common/f1/2026/cadillac/serper01/2026cadillacserper01right"
+  },
+  "12": {
+   "RacingNumber": "12",
+   "BroadcastName": "K ANTONELLI",
+   "FullName": "Kimi ANTONELLI",
+   "Tla": "ANT",
+   "Line": 2,
+   "TeamName": "Mercedes",
+   "TeamColour": "00D7B6",
+   "FirstName": "Kimi",
+   "LastName": "Antonelli",
+   "Reference": "ANDANT01",
+   "HeadshotUrl": "https://media.formula1.com/d_driver_fallback_image.png/content/dam/fom-website/drivers/K/ANDANT01_Kimi_Antonelli/andant01.png.transform/1col/image.png",
+   "PublicIdRight": "common/f1/2026/mercedes/andant01/2026mercedesandant01right"
+  },
+  "_kf": true
+ },
+ "RaceControlMessages": {
+  "Messages": [
+   {
+    "Utc": "2026-12-05T14:50:48",
+    "Category": "Flag",
+    "Flag": "CLEAR",
+    "Scope": "Sector",
+    "Sector": 18,
+    "Message": "CLEAR IN TRACK SECTOR 18"
+   },
+   {
+    "Utc": "2026-12-05T14:54:00",
+    "Category": "Flag",
+    "Flag": "GREEN",
+    "Scope": "Track",
+    "Message": "GREEN LIGHT - PIT EXIT OPEN"
+   },
+   {
+    "Utc": "2026-12-05T15:06:23",
+    "Category": "Other",
+    "Message": "CAR 6 (HAD) TIME 1:24.101 DELETED - TRACK LIMITS AT TURN 1 LAP 15 19:05:02"
+   },
+   {
+    "Utc": "2026-12-05T15:07:00",
+    "Category": "Flag",
+    "Flag": "CHEQUERED",
+    "Scope": "Track",
+    "Message": "CHEQUERED FLAG"
+   },
+   {
+    "Utc": "2026-12-05T15:07:29",
+    "Category": "Other",
+    "Message": "FIRST CAR TO TAKE THE FLAG - CAR 12 (ANT)"
+   },
+   {
+    "Utc": "2026-12-05T15:10:04",
+    "Category": "Other",
+    "Message": "FIA STEWARDS: Q1 INCIDENT INVOLVING CAR 81 (PIA) NO FURTHER ACTION - FAILING TO FOLLOW RACE DIRECTORS INSTRUCTIONS - MAXIMUM DELTA TIME"
+   }
+  ],
+  "_kf": true
+ },
+ "SessionInfo": {
+  "Meeting": {
+   "Key": 1302,
+   "Name": "Abu Dhabi Grand Prix",
+   "OfficialName": "FORMULA 1 ETIHAD AIRWAYS ABU DHABI GRAND PRIX 2026",
+   "Location": "Yas Marina",
+   "Number": 23,
+   "Country": {
+    "Key": 21,
+    "Code": "UAE",
+    "Name": "United Arab Emirates"
+   },
+   "Circuit": {
+    "Key": 70,
+    "ShortName": "Yas Marina Circuit"
+   }
+  },
+  "SessionStatus": "Finalised",
+  "ArchiveStatus": {
+   "Status": "Complete"
+  },
+  "Key": 11432,
+  "Type": "Qualifying",
+  "Name": "Qualifying",
+  "StartDate": "2026-12-05T18:00:00",
+  "EndDate": "2026-12-05T19:00:00",
+  "GmtOffset": "04:00:00",
+  "Path": "2026/2026-12-06_Abu_Dhabi_Grand_Prix/2026-12-05_Qualifying/",
+  "_kf": true
+ },
+ "TimingData": {
+  "NoEntries": [
+   22,
+   16,
+   10
+  ],
+  "SessionPart": 3,
+  "Lines": {
+   "1": {
+    "KnockedOut": false,
+    "Cutoff": false,
+    "BestLapTimes": [
+     {
+      "Value": "1:25.303",
+      "Lap": 2
+     },
+     {
+      "Value": "1:24.534",
+      "Lap": 10
+     },
+     {
+      "Value": "1:24.309",
+      "Lap": 16
+     }
+    ],
+    "Stats": [
+     {
+      "TimeDiffToFastest": "+0.759",
+      "TimeDifftoPositionAhead": "+0.132"
+     },
+     {
+      "TimeDiffToFastest": "+0.424",
+      "TimeDifftoPositionAhead": "+0.039"
+     },
+     {
+      "TimeDiffToFastest": "+0.353",
+      "TimeDifftoPositionAhead": "+0.084"
+     }
+    ],
+    "Line": 7,
+    "Position": "7",
+    "ShowPosition": true,
+    "RacingNumber": "1",
+    "Retired": false,
+    "InPit": true,
+    "PitOut": false,
+    "Stopped": false,
+    "Status": 80,
+    "Sectors": [
+     {
+      "Stopped": false,
+      "Value": "23.448",
+      "Status": 0,
+      "OverallFastest": false,
+      "PersonalFastest": false,
+      "Segments": [
+       {
+        "Status": 2048
+       },
+       {
+        "Status": 2048
+       },
+       {
+        "Status": 2048
+       },
+       {
+        "Status": 2048
+       },
+       {
+        "Status": 2048
+       }
+      ],
+      "PreviousValue": "23.448"
+     },
+     {
+      "Stopped": false,
+      "Value": "45.473",
+      "Status": 0,
+      "OverallFastest": false,
+      "PersonalFastest": false,
+      "Segments": [
+       {
+        "Status": 2048
+       },
+       {
+        "Status": 2048
+       },
+       {
+        "Status": 2048
+       },
+       {
+        "Status": 2048
+       },
+       {
+        "Status": 2048
+       },
+       {
+        "Status": 2048
+       },
+       {
+        "Status": 2048
+       },
+       {
+        "Status": 2048
+       },
+       {
+        "Status": 2048
+       }
+      ],
+      "PreviousValue": "45.473"
+     },
+     {
+      "Stopped": false,
+      "Value": "",
+      "Status": 0,
+      "OverallFastest": false,
+      "PersonalFastest": false,
+      "Segments": [
+       {
+        "Status": 2048
+       },
+       {
+        "Status": 2048
+       },
+       {
+        "Status": 2048
+       },
+       {
+        "Status": 2048
+       },
+       {
+        "Status": 2048
+       },
+       {
+        "Status": 2048
+       },
+       {
+        "Status": 2048
+       },
+       {
+        "Status": 2048
+       },
+       {
+        "Status": 2064
+       },
+       {
+        "Status": 2064
+       }
+      ],
+      "PreviousValue": "31.280"
+     }
+    ],
+    "Speeds": {
+     "I1": {
+      "Value": "216",
+      "Status": 0,
+      "OverallFastest": false,
+      "PersonalFastest": false
+     },
+     "I2": {
+      "Value": "200",
+      "Status": 0,
+      "OverallFastest": false,
+      "PersonalFastest": false
+     },
+     "FL": {
+      "Value": "",
+      "Status": 0,
+      "OverallFastest": false,
+      "PersonalFastest": false
+     },
+     "ST": {
+      "Value": "208",
+      "Status": 0,
+      "OverallFastest": false,
+      "PersonalFastest": false
+     }
+    },
+    "BestLapTime": {
+     "Value": "1:24.309",
+     "Lap": 16
+    },
+    "LastLapTime": {
+     "Value": "1:24.465",
+     "Status": 0,
+     "OverallFastest": false,
+     "PersonalFastest": false
+    },
+    "NumberOfLaps": 20,
+    "NumberOfPitStops": 5
+   },
+   "6": {
+    "KnockedOut": false,
+    "Cutoff": false,
+    "BestLapTimes": [
+     {
+      "Value": "1:24.544",
+      "Lap": 2
+     },
+     {
+      "Value": "1:24.110",
+      "Lap": 8
+     },
+     {
+      "Value": "1:23.956",
+      "Lap": 11
+     }
+    ],
+    "Stats": [
+     {
+      "TimeDiffToFastest": "",
+      "TimeDifftoPositionAhead": ""
+     },
+     {
+      "TimeDiffToFastest": "",
+      "TimeDifftoPositionAhead": ""
+     },
+     {
+      "TimeDiffToFastest": "",
+      "TimeDifftoPositionAhead": ""
+     }
+    ],
+    "Line": 1,
+    "Position": "1",
+    "ShowPosition": true,
+    "RacingNumber": "6",
+    "Retired": false,
+    "InPit": true,
+    "PitOut": false,
+    "Stopped": false,
+    "Status": 1104,
+    "Sectors": [
+     {
+      "Stopped": false,
+      "Value": "19.796",
+      "Status": 0,
+      "OverallFastest": false,
+      "PersonalFastest": false,
+      "Segments": [
+       {
+        "Status": 2048
+       },
+       {
+        "Status": 2048
+       },
+       {
+        "Status": 2048
+       },
+       {
+        "Status": 2048
+       },
+       {
+        "Status": 2048
+       }
+      ],
+      "PreviousValue": "19.796"
+     },
+     {
+      "Stopped": false,
+      "Value": "41.255",
+      "Status": 0,
+      "OverallFastest": false,
+      "PersonalFastest": false,
+      "Segments": [
+       {
+        "Status": 2048
+       },
+       {
+        "Status": 2048
+       },
+       {
+        "Status": 2048
+       },
+       {
+        "Status": 2048
+       },
+       {
+        "Status": 2048
+       },
+       {
+        "Status": 2048
+       },
+       {
+        "Status": 2048
+       },
+       {
+        "Status": 2048
+       },
+       {
+        "Status": 2048
+       }
+      ],
+      "PreviousValue": "41.255"
+     },
+     {
+      "Stopped": false,
+      "Value": "41.344",
+      "Status": 0,
+      "OverallFastest": false,
+      "PersonalFastest": false,
+      "Segments": [
+       {
+        "Status": 2048
+       },
+       {
+        "Status": 2048
+       },
+       {
+        "Status": 2048
+       },
+       {
+        "Status": 2048
+       },
+       {
+        "Status": 2048
+       },
+       {
+        "Status": 2048
+       },
+       {
+        "Status": 2048
+       },
+       {
+        "Status": 2048
+       },
+       {
+        "Status": 2064
+       },
+       {
+        "Status": 2064
+       }
+      ],
+      "PreviousValue": "41.344"
+     }
+    ],
+    "Speeds": {
+     "I1": {
+      "Value": "261",
+      "Status": 0,
+      "OverallFastest": false,
+      "PersonalFastest": false
+     },
+     "I2": {
+      "Value": "269",
+      "Status": 0,
+      "OverallFastest": false,
+      "PersonalFastest": false
+     },
+     "FL": {
+      "Value": "",
+      "Status": 0,
+      "OverallFastest": false,
+      "PersonalFastest": false
+     },
+     "ST": {
+      "Value": "261",
+      "Status": 0,
+      "OverallFastest": false,
+      "PersonalFastest": false
+     }
+    },
+    "BestLapTime": {
+     "Value": "1:23.956",
+     "Lap": 11
+    },
+    "LastLapTime": {
+     "Value": "1:42.395",
+     "Status": 0,
+     "OverallFastest": false,
+     "PersonalFastest": false
+    },
+    "NumberOfLaps": 15,
+    "NumberOfPitStops": 4
+   },
+   "11": {
+    "KnockedOut": true,
+    "Cutoff": false,
+    "BestLapTimes": [
+     {
+      "Value": "1:26.994",
+      "Lap": 8
+     },
+     {},
+     {}
+    ],
+    "Stats": [
+     {
+      "TimeDiffToFastest": "+2.450",
+      "TimeDifftoPositionAhead": "+0.143"
+     },
+     {
+      "TimeDiffToFastest": "",
+      "TimeDifftoPositionAhead": ""
+     },
+     {
+      "TimeDiffToFastest": "",
+      "TimeDifftoPositionAhead": ""
+     }
+    ],
+    "Line": 22,
+    "Position": "22",
+    "ShowPosition": true,
+    "RacingNumber": "11",
+    "Retired": false,
+    "InPit": true,
+    "PitOut": false,
+    "Stopped": false,
+    "Status": 208,
+    "Sectors": [
+     {
+      "Stopped": false,
+      "Value": "",
+      "Status": 0,
+      "OverallFastest": false,
+      "PersonalFastest": false,
+      "Segments": [
+       {
+        "Status": 0
+       },
+       {
+        "Status": 0
+       },
+       {
+        "Status": 0
+       },
+       {
+        "Status": 0
+       },
+       {
+        "Status": 0
+       }
+      ],
+      "PreviousValue": "23.771"
+     },
+     {
+      "Stopped": false,
+      "Value": "",
+      "Status": 0,
+      "OverallFastest": false,
+      "PersonalFastest": false,
+      "Segments": [
+       {
+        "Status": 0
+       },
+       {
+        "Status": 0
+       },
+       {
+        "Status": 0
+       },
+       {
+        "Status": 0
+       },
+       {
+        "Status": 0
+       },
+       {
+        "Status": 0
+       },
+       {
+        "Status": 0
+       },
+       {
+        "Status": 0
+       },
+       {
+        "Status": 0
+       }
+      ],
+      "PreviousValue": "46.553"
+     },
+     {
+      "Stopped": false,
+      "Value": "",
+      "Status": 0,
+      "OverallFastest": false,
+      "PersonalFastest": false,
+      "Segments": [
+       {
+        "Status": 0
+       },
+       {
+        "Status": 0
+       },
+       {
+        "Status": 0
+       },
+       {
+        "Status": 0
+       },
+       {
+        "Status": 0
+       },
+       {
+        "Status": 0
+       },
+       {
+        "Status": 0
+       },
+       {
+        "Status": 0
+       },
+       {
+        "Status": 0
+       },
+       {
+        "Status": 0
+       }
+      ],
+      "PreviousValue": "44.851"
+     }
+    ],
+    "Speeds": {
+     "I1": {
+      "Value": "",
+      "Status": 0,
+      "OverallFastest": false,
+      "PersonalFastest": false
+     },
+     "I2": {
+      "Value": "",
+      "Status": 0,
+      "OverallFastest": false,
+      "PersonalFastest": false
+     },
+     "FL": {
+      "Value": "",
+      "Status": 0,
+      "OverallFastest": false,
+      "PersonalFastest": false
+     },
+     "ST": {
+      "Value": "216",
+      "Status": 0,
+      "OverallFastest": false,
+      "PersonalFastest": false
+     }
+    },
+    "BestLapTime": {
+     "Value": "1:26.994",
+     "Lap": 8
+    },
+    "LastLapTime": {
+     "Value": "",
+     "Status": 0,
+     "OverallFastest": false,
+     "PersonalFastest": false
+    },
+    "NumberOfLaps": 9,
+    "NumberOfPitStops": 3
+   },
+   "12": {
+    "KnockedOut": false,
+    "Cutoff": false,
+    "BestLapTimes": [
+     {
+      "Value": "1:25.142",
+      "Lap": 5
+     },
+     {
+      "Value": "1:24.692",
+      "Lap": 10
+     },
+     {
+      "Value": "1:24.073",
+      "Lap": 19
+     }
+    ],
+    "Stats": [
+     {
+      "TimeDiffToFastest": "+0.598",
+      "TimeDifftoPositionAhead": "+0.114"
+     },
+     {
+      "TimeDiffToFastest": "+0.582",
+      "TimeDifftoPositionAhead": "+0.044"
+     },
+     {
+      "TimeDiffToFastest": "+0.117",
+      "TimeDifftoPositionAhead": "+0.117"
+     }
+    ],
+    "Line": 2,
+    "Position": "2",
+    "ShowPosition": true,
+    "RacingNumber": "12",
+    "Retired": false,
+    "InPit": true,
+    "PitOut": false,
+    "Stopped": false,
+    "Status": 1104,
+    "Sectors": [
+     {
+      "Stopped": false,
+      "Value": "21.428",
+      "Status": 0,
+      "OverallFastest": false,
+      "PersonalFastest": false,
+      "Segments": [
+       {
+        "Status": 2048
+       },
+       {
+        "Status": 2048
+       },
+       {
+        "Status": 2048
+       },
+       {
+        "Status": 2048
+       },
+       {
+        "Status": 2048
+       }
+      ],
+      "PreviousValue": "21.428"
+     },
+     {
+      "Stopped": false,
+      "Value": "48.494",
+      "Status": 0,
+      "OverallFastest": false,
+      "PersonalFastest": false,
+      "Segments": [
+       {
+        "Status": 2048
+       },
+       {
+        "Status": 2048
+       },
+       {
+        "Status": 2048
+       },
+       {
+        "Status": 2048
+       },
+       {
+        "Status": 2048
+       },
+       {
+        "Status": 2048
+       },
+       {
+        "Status": 2048
+       },
+       {
+        "Status": 2048
+       },
+       {
+        "Status": 2048
+       }
+      ],
+      "PreviousValue": "48.494"
+     },
+     {
+      "Stopped": false,
+      "Value": "44.938",
+      "Status": 0,
+      "OverallFastest": false,
+      "PersonalFastest": false,
+      "Segments": [
+       {
+        "Status": 2048
+       },
+       {
+        "Status": 2048
+       },
+       {
+        "Status": 2048
+       },
+       {
+        "Status": 2048
+       },
+       {
+        "Status": 2048
+       },
+       {
+        "Status": 2048
+       },
+       {
+        "Status": 2048
+       },
+       {
+        "Status": 2048
+       },
+       {
+        "Status": 2064
+       },
+       {
+        "Status": 2064
+       }
+      ],
+      "PreviousValue": "44.938"
+     }
+    ],
+    "Speeds": {
+     "I1": {
+      "Value": "241",
+      "Status": 0,
+      "OverallFastest": false,
+      "PersonalFastest": false
+     },
+     "I2": {
+      "Value": "207",
+      "Status": 0,
+      "OverallFastest": false,
+      "PersonalFastest": false
+     },
+     "FL": {
+      "Value": "",
+      "Status": 0,
+      "OverallFastest": false,
+      "PersonalFastest": false
+     },
+     "ST": {
+      "Value": "215",
+      "Status": 0,
+      "OverallFastest": false,
+      "PersonalFastest": false
+     }
+    },
+    "BestLapTime": {
+     "Value": "1:24.073",
+     "Lap": 19
+    },
+    "LastLapTime": {
+     "Value": "1:54.860",
+     "Status": 0,
+     "OverallFastest": false,
+     "PersonalFastest": false
+    },
+    "NumberOfLaps": 20,
+    "NumberOfPitStops": 6
+   }
+  },
+  "Withheld": false,
+  "_kf": true,
+  "CutOffTime": "1:30.462",
+  "CutOffPercentage": "107"
+ },
+ "TeamRadio": {
+  "Captures": [
+   {
+    "Utc": "2026-12-05T15:10:04.329Z",
+    "RacingNumber": "6",
+    "Path": "TeamRadio/HAD_6_20261205_191144.mp3"
+   },
+   {
+    "Utc": "2026-12-05T15:10:04.329Z",
+    "RacingNumber": "12",
+    "Path": "TeamRadio/ANT_12_20261205_191145.mp3"
+   },
+   {
+    "Utc": "2026-12-05T15:10:04.329Z",
+    "RacingNumber": "41",
+    "Path": "TeamRadio/LIN_41_20261205_191302.mp3"
+   }
+  ],
+  "_kf": true
+ },
+ "PitLaneTimeCollection": {
+  "PitTimes": {},
+  "_kf": true
+ },
+ "TyreStintSeries": {
+  "Stints": {
+   "1": [
+    {
+     "Compound": "SOFT",
+     "New": "true",
+     "TyresNotChanged": "0",
+     "TotalLaps": 3,
+     "StartLaps": 0
+    },
+    {
+     "Compound": "SOFT",
+     "New": "false",
+     "TyresNotChanged": "1",
+     "TotalLaps": 6,
+     "StartLaps": 3
+    },
+    {
+     "Compound": "SOFT",
+     "New": "true",
+     "TyresNotChanged": "0",
+     "TotalLaps": 1,
+     "StartLaps": 0
+    },
+    {
+     "Compound": "SOFT",
+     "New": "true",
+     "TyresNotChanged": "0",
+     "TotalLaps": 6,
+     "StartLaps": 0
+    },
+    {
+     "Compound": "SOFT",
+     "New": "true",
+     "TyresNotChanged": "1",
+     "TotalLaps": 3,
+     "StartLaps": 0
+    },
+    {
+     "Compound": "SOFT",
+     "New": "true",
+     "TyresNotChanged": "0",
+     "TotalLaps": 2,
+     "StartLaps": 0
+    }
+   ],
+   "6": [
+    {
+     "Compound": "SOFT",
+     "New": "true",
+     "TyresNotChanged": "0",
+     "TotalLaps": 3,
+     "StartLaps": 0
+    },
+    {
+     "Compound": "SOFT",
+     "New": "false",
+     "TyresNotChanged": "1",
+     "TotalLaps": 5,
+     "StartLaps": 3
+    },
+    {
+     "Compound": "SOFT",
+     "New": "true",
+     "TyresNotChanged": "0",
+     "TotalLaps": 3,
+     "StartLaps": 0
+    },
+    {
+     "Compound": "SOFT",
+     "New": "true",
+     "TyresNotChanged": "0",
+     "TotalLaps": 3,
+     "StartLaps": 0
+    },
+    {
+     "Compound": "SOFT",
+     "New": "true",
+     "TyresNotChanged": "0",
+     "TotalLaps": 3,
+     "StartLaps": 0
+    }
+   ],
+   "11": [
+    {
+     "Compound": "SOFT",
+     "New": "true",
+     "TyresNotChanged": "0",
+     "TotalLaps": 3,
+     "StartLaps": 0
+    },
+    {
+     "Compound": "SOFT",
+     "New": "true",
+     "TyresNotChanged": "0",
+     "TotalLaps": 3,
+     "StartLaps": 0
+    },
+    {
+     "Compound": "SOFT",
+     "New": "true",
+     "TyresNotChanged": "0",
+     "TotalLaps": 3,
+     "StartLaps": 0
+    }
+   ],
+   "12": [
+    {
+     "Compound": "SOFT",
+     "New": "true",
+     "TyresNotChanged": "0",
+     "TotalLaps": 3,
+     "StartLaps": 0
+    },
+    {
+     "Compound": "SOFT",
+     "New": "false",
+     "TyresNotChanged": "1",
+     "TotalLaps": 6,
+     "StartLaps": 3
+    },
+    {
+     "Compound": "SOFT",
+     "New": "true",
+     "TyresNotChanged": "0",
+     "TotalLaps": 1,
+     "StartLaps": 0
+    },
+    {
+     "Compound": "SOFT",
+     "New": "true",
+     "TyresNotChanged": "0",
+     "TotalLaps": 3,
+     "StartLaps": 0
+    },
+    {
+     "Compound": "SOFT",
+     "New": "false",
+     "TyresNotChanged": "0",
+     "TotalLaps": 5,
+     "StartLaps": 2
+    },
+    {
+     "Compound": "SOFT",
+     "New": "true",
+     "TyresNotChanged": "0",
+     "TotalLaps": 3,
+     "StartLaps": 0
+    },
+    {
+     "Compound": "SOFT",
+     "New": "true",
+     "TyresNotChanged": "0",
+     "TotalLaps": 3,
+     "StartLaps": 0
+    }
+   ]
+  },
+  "_kf": true
+ },
+ "LapSeries": {
+  "1": {
+   "RacingNumber": "1",
+   "LapPosition": [
+    "1",
+    "8",
+    "7",
+    "5",
+    "8",
+    "8",
+    "9",
+    "6",
+    "6",
+    "10",
+    "10",
+    "2",
+    "3",
+    "3",
+    "4",
+    "3",
+    "3",
+    "3",
+    "6",
+    "6",
+    "7"
+   ]
+  },
+  "6": {
+   "RacingNumber": "6",
+   "LapPosition": [
+    "6",
+    "13",
+    "12",
+    "1",
+    "1",
+    "1",
+    "1",
+    "5",
+    "5",
+    "5",
+    "1",
+    "1",
+    "1",
+    "1",
+    "1",
+    "1"
+   ]
+  },
+  "11": {
+   "RacingNumber": "11",
+   "LapPosition": [
+    "22",
+    "22",
+    "22",
+    "1",
+    "8",
+    "20",
+    "22",
+    "22",
+    "22",
+    "22"
+   ]
+  },
+  "12": {
+   "RacingNumber": "12",
+   "LapPosition": [
+    "5",
+    "12",
+    "11",
+    "7",
+    "7",
+    "7",
+    "3",
+    "7",
+    "8",
+    "9",
+    "9",
+    "6",
+    "8",
+    "8",
+    "8",
+    "8",
+    "8",
+    "5",
+    "5",
+    "5",
+    "2"
+   ]
+  }
+ },
+ "CurrentTyres": {
+  "Tyres": {
+   "1": {
+    "Compound": "SOFT",
+    "New": true
+   },
+   "6": {
+    "Compound": "SOFT",
+    "New": true
+   },
+   "11": {
+    "Compound": "SOFT",
+    "New": true
+   },
+   "12": {
+    "Compound": "SOFT",
+    "New": true
+   }
+  },
+  "_kf": true
+ },
+ "TlaRcm": {
+  "Timestamp": "2026-12-05T19:10:04",
+  "Message": "FIA STEWARDS: Q1 INCIDENT INVOLVING CAR 81 (PIA) NO FURTHER ACTION - FAILING TO FOLLOW RACE DIRECTORS INSTRUCTIONS - MAXIMUM DELTA TIME",
+  "_kf": true
+ },
+ "AudioStreams": {
+  "Streams": [
+   {
+    "Name": "Live coverage (EN)",
+    "Language": "en",
+    "Uri": "https://rdio.formula1.com/rdio-prod/livetimingts/hls.m3u8",
+    "Path": "Live_coverage_(EN)-en/stream.m3u8",
+    "Utc": "2026-12-05T13:47:47.61Z"
+   }
+  ],
+  "_kf": true
+ }
+}

@@ -24,11 +24,10 @@ STATE_SCHEMA_VERSION = 3
 # --- Scoring Constants ---
 NUCLEAR_SCORE = 999
 NUCLEAR_THRESHOLD = NUCLEAR_SCORE
-MAJOR_THRESHOLD = 60   # Lowered from 95 for broader matching
-DIGEST_THRESHOLD = 25  # Lowered from 40 for broader matching
-DIGEST_COMBINED_THRESHOLD = 100  # Lowered from 150
-MINIMUM_SCORE = 15  # Auto-ignore below this
-GEMINI_MAX_DAILY_CALLS = 5  # Conservative cap for free tier (20 RPD)
+MAJOR_THRESHOLD = 60
+DIGEST_THRESHOLD = 25
+DIGEST_COMBINED_THRESHOLD = 100
+MINIMUM_SCORE = 15  # Items scoring below this are ignored
 
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY")
 GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash")
@@ -156,7 +155,7 @@ MEDIUM_PATTERNS = [
     (35, r'\b(verstappen|norris|hamilton|leclerc|piastri|russell|hadjar|alonso|bearman|antonelli|colapinto)\b.*\b(says|admits|reveals|warns|slams|fumes|blasts)\b'),
 ]
 
-# --- NEW: Broad Single-Keyword Patterns ---
+# --- Broad single-keyword patterns ---
 BROAD_PATTERNS = [
     # Race weekend activity
     (30, r'\b(qualifying|quali)\b'),
@@ -199,7 +198,7 @@ BROAD_PATTERNS = [
     (15, r'\b(paddock|grid|pit\s+lane|cockpit)\b'),
 ]
 
-# --- Negative Patterns (Softened) ---
+# --- Negative patterns ---
 NEGATIVE_PATTERNS = [
     (-30, r'\b(caption\s+competition|round-?up)\b'),
     (-25, r'\b(pictures?\s+only|photos?\s+only|gallery)\b'),
@@ -292,8 +291,7 @@ def migrate_v1_to_v2(state):
 
 def migrate_v2_to_v3(state):
     """Migrate v2 state to v3 (scoring overhaul with broad patterns)"""
-    # Clear ignored_items — they were scored with the old broken patterns
-    # and need to be re-evaluated with the new broad keyword matching
+    # Clear ignored_items so they are re-scored with the v3 patterns.
     old_ignored_count = len(state.get('ignored_items', []))
     state['ignored_items'] = []
     
@@ -302,7 +300,7 @@ def migrate_v2_to_v3(state):
     state['digest_items'] = []
     state['digest_sent'] = False
     
-    # Reset daily slots so we can test immediately
+    # Reset the daily notification slots.
     state['slot1_remaining'] = 1
     state['slot2_remaining'] = 2
     
@@ -567,7 +565,7 @@ def validate_nuclear_event(title, summary):
             "demote_to": "major",
         }
 
-    # Option B: Gemini API validation
+    # Model-based validation (Gemini API)
     if not GEMINI_API_KEY:
         return {
             "confirmed": True,
