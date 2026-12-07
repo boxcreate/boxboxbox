@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -10,6 +12,15 @@ kotlin {
     jvmToolchain(17)
 }
 
+// Release signing values are read from local.properties or environment variables
+// and are never stored in this file.
+val localProperties = Properties().apply {
+    val file = rootProject.file("local.properties")
+    if (file.exists()) file.inputStream().use { load(it) }
+}
+
+fun signingValue(key: String): String? = localProperties.getProperty(key) ?: System.getenv(key)
+
 android {
     namespace = "com.f1tracker"
     compileSdk = 34
@@ -18,8 +29,8 @@ android {
         applicationId = "com.boxboxbox.f1tracker.live"
         minSdk = 26
         targetSdk = 34
-        versionCode = 49
-        versionName = "2.0.1"
+        versionCode = 50
+        versionName = "3.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -29,17 +40,24 @@ android {
 
     signingConfigs {
         create("release") {
-            storeFile = file("../boxboxbox-release.keystore")
-            storePassword = "REDACTED"
-            keyAlias = "boxboxbox"
-            keyPassword = "REDACTED"
+            val storePath = signingValue("RELEASE_STORE_FILE")
+            if (storePath != null) {
+                storeFile = file(storePath)
+                storePassword = signingValue("RELEASE_STORE_PASSWORD")
+                keyAlias = signingValue("RELEASE_KEY_ALIAS")
+                keyPassword = signingValue("RELEASE_KEY_PASSWORD")
+            }
         }
     }
 
     buildTypes {
         release {
             isMinifyEnabled = false
-            signingConfig = signingConfigs.getByName("release")
+            signingConfig = if (signingValue("RELEASE_STORE_FILE") != null) {
+                signingConfigs.getByName("release")
+            } else {
+                null
+            }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -129,6 +147,8 @@ dependencies {
     implementation("androidx.media3:media3-exoplayer:1.2.0")
     implementation("androidx.media3:media3-ui:1.2.0")
     implementation("androidx.media3:media3-session:1.2.0")
+    // HLS support for the live commentary stream
+    implementation("androidx.media3:media3-exoplayer-hls:1.2.0")
 
     // Testing
     testImplementation("junit:junit:4.13.2")
