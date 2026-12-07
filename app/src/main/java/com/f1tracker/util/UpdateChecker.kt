@@ -23,7 +23,8 @@ class UpdateChecker @Inject constructor(
         private const val KEY_CACHED_DOWNLOAD_URL = "cached_download_url"
         private const val KEY_CACHED_PUBLISHED_AT = "cached_published_at"
         private const val KEY_CACHED_SIZE = "cached_size"
-        private const val CHECK_INTERVAL_MS = 12 * 60 * 60 * 1000L // 12 hours
+        // At most one GitHub request an hour; GitHub allows 60 an hour per address without a token.
+        private const val CHECK_INTERVAL_MS = 60 * 60 * 1000L
     }
 
     private val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
