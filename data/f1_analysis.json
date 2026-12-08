@@ -1,8 +1,40 @@
 [
   {
+    "id": "lP9d7RiQ3OM",
+    "title": "Where Did Hamilton Lose Time to Russell? Abu Dhabi Lap Data Explained",
+    "description": "Where did Lewis Hamilton lose time to George Russell at the 2026 Abu Dhabi Grand Prix? In this F1 News Lab Reloaded breakdown we use the official qualifying times, reported race gaps and Hamilton's own comments to find out where a 0.065 second qualifying deficit turned into a 6.269 second race deficit.\nWe start with qualifying: Hamilton's sixth place on 1:24.225, Russell's third on 1:24.160, and why Russell's lap, set on a first run before a final run lock-up, makes the comparison more complicat",
+    "thumbnail": "https://i.ytimg.com/vi/lP9d7RiQ3OM/maxresdefault.jpg",
+    "publishedAt": "2026-12-08T13:15:49Z",
+    "channelTitle": "F1 NewsLab Reloaded",
+    "channelScore": 0.5,
+    "viewCount": "20",
+    "likeCount": "2",
+    "durationSec": 931,
+    "tags": [
+      "ANALYSIS"
+    ],
+    "url": "https://www.youtube.com/watch?v=lP9d7RiQ3OM"
+  },
+  {
+    "id": "UeQ2VtcEreM",
+    "title": "Abu Dhabi GP start explained: the first half lap | 2026 F1",
+    "description": "The 2026 Abu Dhabi Grand Prix start, slowed down where it matters: lights out to Turn 7.\n\n1. Who moves first, every car on one graph. The front row moves together: Antonelli's car moves at 0.25 s and Hadjar's at 0.26 s by our timing, and F1's reaction time is 0.23 s for both.\n2. The launch: Antonelli gains 1 m on Hadjar in the first 3 seconds.\n3. Turn 1: Antonelli takes the lead, Hadjar 0.16 s behind and Verstappen third at the timing loop after Turn 1. Verstappen goes from P4 to P3, past Russel",
+    "thumbnail": "https://i.ytimg.com/vi/UeQ2VtcEreM/maxresdefault.jpg",
+    "publishedAt": "2026-12-08T11:24:19Z",
+    "channelTitle": "Race Strategist",
+    "channelScore": 0.5,
+    "viewCount": "3",
+    "likeCount": "1",
+    "durationSec": 78,
+    "tags": [
+      "ANALYSIS"
+    ],
+    "url": "https://www.youtube.com/watch?v=UeQ2VtcEreM"
+  },
+  {
     "id": "Gf0M_dUfByU",
     "title": "Precision, Recall and F1 Explained: How to Read a Confusion Matrix, Made Simple!!!",
-    "description": "Precision, Recall & F1, Made Simple!!!\n\nHow can a spam filter score 90% accuracy and catch zero spam? In this lesson we expose the 90% lie with a 100-email example, build the confusion matrix, and grade one real model: precision 8/12 (about 67%), recall 8/10 (80%), accuracy 94/100 (94%) — then roll both into the F1 score (0.73) and learn when each metric rules, from spam filters to cancer screening. Next lesson: the bias-variance tradeoff.\n\nChapters:\n0:00 Hello and welcome\n0:26 The puzzle: 90% a",
+    "description": "Precision, Recall & F1, Made Simple!!!\n\nHow can a spam filter score 90% accuracy and catch zero spam? In this lesson we expose the 90% lie with a 100-email example, build the confusion matrix, and grade one real model: precision 8/12 (about 67%), recall 8/10 (80%), accuracy 94/100 (94%) — then roll both into the F1 score (0.73) and learn when each metric rules, from spam filters to cancer screening. Next lesson: the bias-variance tradeoff.\n\nChapters:\n0:00 Norm's question: what is wrong with accu",
     "thumbnail": "https://i.ytimg.com/vi/Gf0M_dUfByU/maxresdefault.jpg",
     "publishedAt": "2026-12-04T15:00:38Z",
     "channelTitle": "Practical Data Science",
@@ -23,8 +55,8 @@
     "publishedAt": "2026-12-01T17:02:08Z",
     "channelTitle": "FORMULA 1",
     "channelScore": 1,
-    "viewCount": "361141",
-    "likeCount": "2558",
+    "viewCount": "362277",
+    "likeCount": "2561",
     "durationSec": 1151,
     "tags": [
       "ANALYSIS"
@@ -39,8 +71,8 @@
     "publishedAt": "2026-12-01T11:53:53Z",
     "channelTitle": "WilfratF1",
     "channelScore": 0.5,
-    "viewCount": "109435",
-    "likeCount": "3826",
+    "viewCount": "110310",
+    "likeCount": "3853",
     "durationSec": 72,
     "tags": [
       "ANALYSIS"
@@ -55,7 +87,7 @@
     "publishedAt": "2026-11-29T22:00:30Z",
     "channelTitle": "F1 Apex Moments",
     "channelScore": 0.5,
-    "viewCount": "1234",
+    "viewCount": "1235",
     "likeCount": "10",
     "durationSec": 83,
     "tags": [
@@ -71,8 +103,8 @@
     "publishedAt": "2026-11-24T18:03:52Z",
     "channelTitle": "FORMULA 1",
     "channelScore": 1,
-    "viewCount": "559670",
-    "likeCount": "5747",
+    "viewCount": "560045",
+    "likeCount": "5745",
     "durationSec": 867,
     "tags": [
       "ANALYSIS"
@@ -87,7 +119,7 @@
     "publishedAt": "2026-11-22T11:25:50Z",
     "channelTitle": "Peter Windsor",
     "channelScore": 0.5,
-    "viewCount": "174532",
+    "viewCount": "174554",
     "likeCount": "3559",
     "durationSec": 1559,
     "tags": [
@@ -103,7 +135,7 @@
     "publishedAt": "2026-11-22T06:52:15Z",
     "channelTitle": "lowerlaptime",
     "channelScore": 0.5,
-    "viewCount": "24297",
+    "viewCount": "24311",
     "likeCount": "406",
     "durationSec": 975,
     "tags": [
@@ -119,7 +151,7 @@
     "publishedAt": "2026-11-21T11:14:08Z",
     "channelTitle": "Peter Windsor",
     "channelScore": 0.5,
-    "viewCount": "66215",
+    "viewCount": "66218",
     "likeCount": "1089",
     "durationSec": 1159,
     "tags": [
@@ -136,30 +168,13 @@
     "publishedAt": "2026-11-16T12:18:04Z",
     "channelTitle": "The Race F1 Podcast",
     "channelScore": 0.5,
-    "viewCount": "48984",
+    "viewCount": "48999",
     "likeCount": "515",
     "durationSec": 4336,
     "tags": [
       "ANALYSIS"
     ],
     "url": "https://www.youtube.com/watch?v=6ComOzvQ31g"
-  },
-  {
-    "id": "NW_DV7MWfpM",
-    "title": "2026 F1 Brazilian GP QUALIFYING Analysis",
-    "description": "2026 F1 Brazilian GP QUALIFYING Analysis \n\nCHAPTERS:\n00:00 Introduction & Thoughts\n00:18 FP3 Insights \n05:00 Wet Quali Q1 Discussion\n06:46 Wet Lines\n09:51 Camara Crash & BB\n11:00 Mercedes Q3 & RUS v NOR\n14:33 Your Comments\n-------------------------------------------------------------------------\n❓ Have a question or thought? Drop it in the comments for me!\n👍 Like the video? Give it a thumbs up!\n🔔 Like this content and insight? Subscribe to my channel and turn the bell icon on!\n----------------",
-    "thumbnail": "https://i.ytimg.com/vi/NW_DV7MWfpM/maxresdefault.jpg",
-    "publishedAt": "2026-11-08T00:29:33Z",
-    "channelTitle": "lowerlaptime",
-    "channelScore": 0.5,
-    "viewCount": "7582",
-    "likeCount": "176",
-    "durationSec": 898,
-    "tags": [
-      "QUALI",
-      "ANALYSIS"
-    ],
-    "url": "https://www.youtube.com/watch?v=NW_DV7MWfpM"
   },
   {
     "id": "wKV4OT-JWYg",
@@ -169,62 +184,13 @@
     "publishedAt": "2026-11-03T17:30:08Z",
     "channelTitle": "FORMULA 1",
     "channelScore": 1,
-    "viewCount": "526129",
+    "viewCount": "526305",
     "likeCount": "5493",
     "durationSec": 861,
     "tags": [
       "ANALYSIS"
     ],
     "url": "https://www.youtube.com/watch?v=wKV4OT-JWYg"
-  },
-  {
-    "id": "mimS5PUEKJU",
-    "title": "Kimi Antonelli Is WORLD CHAMPION! 2026 F1 Mexican GP RACE Analysis",
-    "description": "Kimi Antonelli Is WORLD CHAMPION! 2026 F1 Mexican GP RACE Analysis\n\nCHAPTERS:\n00:00 Introduction\n00:44 Word on Kimi - 2026 F1 World Champion \n03:50 Lewis' Start and T1/T2\n07:00 Turn 4 Lap 1 & Penalties\n09:03 LEC Pace, Ferrari Strategy with 5s Penalty\n11:11 Max's Key Laps\n11:49 Red Flag & Max's Start\n13:10 PIA v LIN\n14:21 Max's Restart\n17:16 Your Comments\n-------------------------------------------------------------------------\n❓ Have a question or thought? Drop it in the comments for me!\n👍 Like",
-    "thumbnail": "https://i.ytimg.com/vi/mimS5PUEKJU/maxresdefault.jpg",
-    "publishedAt": "2026-11-02T02:26:02Z",
-    "channelTitle": "lowerlaptime",
-    "channelScore": 0.5,
-    "viewCount": "15694",
-    "likeCount": "259",
-    "durationSec": 1061,
-    "tags": [
-      "ANALYSIS"
-    ],
-    "url": "https://www.youtube.com/watch?v=mimS5PUEKJU"
-  },
-  {
-    "id": "WViE8T1aRQo",
-    "title": "2026 F1 Mexican GP race analysis by Peter Windsor",
-    "description": "SPOILER ALERT: Peter Windsor details the key elements of a dramatic, compelling and often emotional day in Mexico. Watchable in 4k.\nBecome a channel member to enjoy our live race chats and other premium content:\nhttps//www.youtube.com/@peterwindsor/join\nAlternative race stats courtesy of Aleš Norskŷ:\nwww.GPfactsandnumbers.com \nWith thanks to Jetcraft, the world's largest buyer and seller of executive jets: https://jetcraft.com\nTo TrackNinja, a lap-timer and data app designed to help users improv",
-    "thumbnail": "https://i.ytimg.com/vi/WViE8T1aRQo/maxresdefault.jpg",
-    "publishedAt": "2026-11-02T02:09:33Z",
-    "channelTitle": "Peter Windsor",
-    "channelScore": 0.5,
-    "viewCount": "132491",
-    "likeCount": "2738",
-    "durationSec": 1706,
-    "tags": [
-      "ANALYSIS"
-    ],
-    "url": "https://www.youtube.com/watch?v=WViE8T1aRQo"
-  },
-  {
-    "id": "gVjKUVNzCGc",
-    "title": "2026 F1 Mexican GP Qualifying analysis by Peter Windsor",
-    "description": "It's Sir Lewis Hamilton on the pole in Mexico for Ferrari!  The seven-times World Champion drove a superlative lap of the Autódromo Hermanos Rodríguez to set fastest lap in the closing seconds of Q3, beating Mercedes' George Russell into P2 and Lewis' Ferrari, team-mate, Charles Leclerc, into P3.  Red Bull's Max Verstappen was fourth fastest (and quickest in terms of combined best sector times) but will actually line up P5 (with a grid penalty), behind Kimi Antonelli in the other Merc. McLaren-M",
-    "thumbnail": "https://i.ytimg.com/vi/gVjKUVNzCGc/maxresdefault.jpg",
-    "publishedAt": "2026-11-01T00:54:40Z",
-    "channelTitle": "Peter Windsor",
-    "channelScore": 0.5,
-    "viewCount": "75929",
-    "likeCount": "1329",
-    "durationSec": 929,
-    "tags": [
-      "QUALI",
-      "ANALYSIS"
-    ],
-    "url": "https://www.youtube.com/watch?v=gVjKUVNzCGc"
   },
   {
     "id": "5j0TQxXXNdY",
@@ -250,7 +216,7 @@
     "publishedAt": "2026-10-13T16:00:10Z",
     "channelTitle": "FORMULA 1",
     "channelScore": 1,
-    "viewCount": "405280",
+    "viewCount": "405316",
     "likeCount": "3033",
     "durationSec": 959,
     "tags": [
@@ -273,5 +239,22 @@
       "ANALYSIS"
     ],
     "url": "https://www.youtube.com/watch?v=0B_7ZA_t0Ns"
+  },
+  {
+    "id": "NW_DV7MWfpM",
+    "title": "2026 F1 Brazilian GP QUALIFYING Analysis",
+    "description": "2026 F1 Brazilian GP QUALIFYING Analysis \n\nCHAPTERS:\n00:00 Introduction & Thoughts\n00:18 FP3 Insights \n05:00 Wet Quali Q1 Discussion\n06:46 Wet Lines\n09:51 Camara Crash & BB\n11:00 Mercedes Q3 & RUS v NOR\n14:33 Your Comments\n-------------------------------------------------------------------------\n❓ Have a question or thought? Drop it in the comments for me!\n👍 Like the video? Give it a thumbs up!\n🔔 Like this content and insight? Subscribe to my channel and turn the bell icon on!\n----------------",
+    "thumbnail": "https://i.ytimg.com/vi/NW_DV7MWfpM/maxresdefault.jpg",
+    "publishedAt": "2026-11-08T00:29:33Z",
+    "channelTitle": "lowerlaptime",
+    "channelScore": 0.5,
+    "viewCount": "7583",
+    "likeCount": "176",
+    "durationSec": 898,
+    "tags": [
+      "QUALI",
+      "ANALYSIS"
+    ],
+    "url": "https://www.youtube.com/watch?v=NW_DV7MWfpM"
   }
 ]
