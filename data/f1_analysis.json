@@ -7,7 +7,7 @@
     "publishedAt": "2026-12-08T13:15:49Z",
     "channelTitle": "F1 NewsLab Reloaded",
     "channelScore": 0.5,
-    "viewCount": "70",
+    "viewCount": "104",
     "likeCount": "2",
     "durationSec": 931,
     "tags": [
@@ -23,7 +23,7 @@
     "publishedAt": "2026-12-08T11:24:19Z",
     "channelTitle": "Race Strategist",
     "channelScore": 0.5,
-    "viewCount": "33",
+    "viewCount": "57",
     "likeCount": "1",
     "durationSec": 78,
     "tags": [
@@ -39,7 +39,7 @@
     "publishedAt": "2026-12-04T15:00:38Z",
     "channelTitle": "Practical Data Science",
     "channelScore": 0.5,
-    "viewCount": "5",
+    "viewCount": "6",
     "likeCount": "0",
     "durationSec": 363,
     "tags": [
@@ -55,8 +55,8 @@
     "publishedAt": "2026-12-01T17:02:08Z",
     "channelTitle": "FORMULA 1",
     "channelScore": 1,
-    "viewCount": "362924",
-    "likeCount": "2564",
+    "viewCount": "363895",
+    "likeCount": "2569",
     "durationSec": 1151,
     "tags": [
       "ANALYSIS"
@@ -71,7 +71,7 @@
     "publishedAt": "2026-12-01T15:00:04Z",
     "channelTitle": "F1 NewsLab Reloaded",
     "channelScore": 0.5,
-    "viewCount": "2661",
+    "viewCount": "2664",
     "likeCount": "18",
     "durationSec": 880,
     "tags": [
@@ -87,8 +87,8 @@
     "publishedAt": "2026-12-01T11:53:53Z",
     "channelTitle": "WilfratF1",
     "channelScore": 0.5,
-    "viewCount": "110632",
-    "likeCount": "3867",
+    "viewCount": "111052",
+    "likeCount": "3879",
     "durationSec": 72,
     "tags": [
       "ANALYSIS"
@@ -103,7 +103,7 @@
     "publishedAt": "2026-11-29T22:00:30Z",
     "channelTitle": "F1 Apex Moments",
     "channelScore": 0.5,
-    "viewCount": "1235",
+    "viewCount": "1237",
     "likeCount": "10",
     "durationSec": 83,
     "tags": [
@@ -119,29 +119,13 @@
     "publishedAt": "2026-11-24T18:03:52Z",
     "channelTitle": "FORMULA 1",
     "channelScore": 1,
-    "viewCount": "560356",
-    "likeCount": "5748",
+    "viewCount": "560733",
+    "likeCount": "5750",
     "durationSec": 867,
     "tags": [
       "ANALYSIS"
     ],
     "url": "https://www.youtube.com/watch?v=llLO5hoShFs"
-  },
-  {
-    "id": "ycdAyMi_4-w",
-    "title": "2026 F1 Las Vegas GP race analysis by Peter Windsor",
-    "description": "Peter Windsor unpacks the key elements of a sensational 2026 Las Vegas GP.  By opting for an alternative power management strategy, Red Bull's Max Verstappen gave us a graphic demonstration of a superb high-speed cornering technique that is too often taken for granted - one that he used to phenomenal effect on the outside of a 180 mph (300 kph) left-hand kink just before the start-finish line at Vegas.  His masterclass resulted in a resounding win from the two McLaren-Mercedes drivers (Lando Nor",
-    "thumbnail": "https://i.ytimg.com/vi/ycdAyMi_4-w/maxresdefault.jpg",
-    "publishedAt": "2026-11-22T11:25:50Z",
-    "channelTitle": "Peter Windsor",
-    "channelScore": 0.5,
-    "viewCount": "174573",
-    "likeCount": "3559",
-    "durationSec": 1559,
-    "tags": [
-      "ANALYSIS"
-    ],
-    "url": "https://www.youtube.com/watch?v=ycdAyMi_4-w"
   },
   {
     "id": "5HbqE1iEdCM",
@@ -151,7 +135,7 @@
     "publishedAt": "2026-11-22T06:52:15Z",
     "channelTitle": "lowerlaptime",
     "channelScore": 0.5,
-    "viewCount": "24318",
+    "viewCount": "24329",
     "likeCount": "406",
     "durationSec": 975,
     "tags": [
@@ -160,53 +144,67 @@
     "url": "https://www.youtube.com/watch?v=5HbqE1iEdCM"
   },
   {
-    "id": "68Yc2rLjHFs",
-    "title": "2026 F1 Las Vegas GP Qualifying analysis by Peter Windsor",
-    "description": "There was no rain in Vegas on qualifying night - and it was close, very close - and tightly-bunched - as they blasted around the neon streets of the Nevada city. Kimi Antonelli was fastest for Mercedes but, with Kimi receiving a five-place grid penalty for an engine change, it'll be Red Bull's Max Verstappen who'll be lining up on the pole ahead of George Russell in the other Merc and McLaren-Mercedes' Lando Norris. Peter in this video looks back at the day's key elements and explains in detail ",
-    "thumbnail": "https://i.ytimg.com/vi/68Yc2rLjHFs/maxresdefault.jpg",
-    "publishedAt": "2026-11-21T11:14:08Z",
-    "channelTitle": "Peter Windsor",
-    "channelScore": 0.5,
-    "viewCount": "66222",
-    "likeCount": "1089",
-    "durationSec": 1159,
-    "tags": [
-      "QUALI",
-      "ANALYSIS"
-    ],
-    "url": "https://www.youtube.com/watch?v=68Yc2rLjHFs"
-  },
-  {
-    "id": "6ComOzvQ31g",
-    "title": "The biggest F1 2026 driver drop-offs explained, with James Hinchcliffe",
-    "description": "On the latest episode of The Race F1 Podcast, sponsored by Skinceuticals, Edd Straw is joined by Ben Anderson and special guest James Hinchcliffe (F1 TV, Off-track with Hinch and Rossi, IndyCar on Fox) for an in-depth look at 2026's 'lost' drivers - those drivers who thrived last year but have struggled massively to adapt to the current regulations.\n\nBut are there common threads that explain why Russell, Piastri and Albon and others have been off-colour this season, and is there any hope that th",
-    "thumbnail": "https://i.ytimg.com/vi/6ComOzvQ31g/maxresdefault.jpg",
-    "publishedAt": "2026-11-16T12:18:04Z",
-    "channelTitle": "The Race F1 Podcast",
-    "channelScore": 0.5,
-    "viewCount": "49014",
-    "likeCount": "516",
-    "durationSec": 4336,
+    "id": "wKV4OT-JWYg",
+    "title": "A Closer Look At The Ferrari Duel In Mexico | F1TV Palmer's Analysis",
+    "description": "In this episode of F1 TV's Palmer's Analysis, Jolyon Palmer breaks down the battle between Lewis Hamilton and Charles Leclerc in Mexico City. \n\nFor more F1® videos, visit: https://www.Formula1.com\n\nVisit our store: https://f1store.formula1.com/\n\nFollow F1®:\nhttps://www.instagram.com/F1\nhttps://www.facebook.com/Formula1/\nhttps://www.twitter.com/F1\nhttps://www.twitch.tv/formula1\nhttps://www.tiktok.com/@f1\n\n#F1 #MexicoGP",
+    "thumbnail": "https://i.ytimg.com/vi/wKV4OT-JWYg/maxresdefault.jpg",
+    "publishedAt": "2026-11-03T17:30:08Z",
+    "channelTitle": "FORMULA 1",
+    "channelScore": 1,
+    "viewCount": "526591",
+    "likeCount": "5495",
+    "durationSec": 861,
     "tags": [
       "ANALYSIS"
     ],
-    "url": "https://www.youtube.com/watch?v=6ComOzvQ31g"
+    "url": "https://www.youtube.com/watch?v=wKV4OT-JWYg"
   },
   {
-    "id": "NW_DV7MWfpM",
-    "title": "2026 F1 Brazilian GP QUALIFYING Analysis",
-    "description": "2026 F1 Brazilian GP QUALIFYING Analysis \n\nCHAPTERS:\n00:00 Introduction & Thoughts\n00:18 FP3 Insights \n05:00 Wet Quali Q1 Discussion\n06:46 Wet Lines\n09:51 Camara Crash & BB\n11:00 Mercedes Q3 & RUS v NOR\n14:33 Your Comments\n-------------------------------------------------------------------------\n❓ Have a question or thought? Drop it in the comments for me!\n👍 Like the video? Give it a thumbs up!\n🔔 Like this content and insight? Subscribe to my channel and turn the bell icon on!\n----------------",
-    "thumbnail": "https://i.ytimg.com/vi/NW_DV7MWfpM/maxresdefault.jpg",
-    "publishedAt": "2026-11-08T00:29:33Z",
+    "id": "5j0TQxXXNdY",
+    "title": "2026 F1 United States GP RACE Analysis (Austin)",
+    "description": "2026 F1 United States GP RACE Analysis (Austin)\n\nCHAPTERS:\n00:00 Introduction\n00:20 Start & Kimi's Drive\n01:28 Max V Charles Lap 1  \n02:41 NOR v PIA\n03:40 Track Discussion\n07:00 What happened to RB Strategy\n10:27 Lap 46 Battle - NOR VER LEC\n12:03 Lap 49 LEC v VER & Ferrari Strategy\n14:34 Summary & Next Livestream\n-------------------------------------------------------------------------\n❓ Have a question or thought? Drop it in the comments for me!\n👍 Like the video? Give it a thumbs up!\n🔔 Like t",
+    "thumbnail": "https://i.ytimg.com/vi/5j0TQxXXNdY/maxresdefault.jpg",
+    "publishedAt": "2026-10-26T03:22:08Z",
     "channelTitle": "lowerlaptime",
     "channelScore": 0.5,
-    "viewCount": "7583",
-    "likeCount": "176",
-    "durationSec": 898,
+    "viewCount": "8188",
+    "likeCount": "139",
+    "durationSec": 943,
     "tags": [
-      "QUALI",
       "ANALYSIS"
     ],
-    "url": "https://www.youtube.com/watch?v=NW_DV7MWfpM"
+    "url": "https://www.youtube.com/watch?v=5j0TQxXXNdY"
+  },
+  {
+    "id": "UjVcLXIrlkY",
+    "title": "A Closer Look At The Race Start & Strategies In Singapore | F1 TV Palmer's Analysis",
+    "description": "Join Jolyon Palmer as he breaks down the mega race start from Max Verstappen to maintain the lead into Turn 1, and takes a closer look at the team strategies across the grid.\n\nFor more F1® videos, visit: https://www.Formula1.com\n\nVisit our store: https://f1store.formula1.com/\n\nFollow F1®:\nhttps://www.instagram.com/F1\nhttps://www.facebook.com/Formula1/\nhttps://www.twitter.com/F1\nhttps://www.twitch.tv/formula1\nhttps://www.tiktok.com/@f1\n\n#F1 #SingaporeGP",
+    "thumbnail": "https://i.ytimg.com/vi/UjVcLXIrlkY/maxresdefault.jpg",
+    "publishedAt": "2026-10-13T16:00:10Z",
+    "channelTitle": "FORMULA 1",
+    "channelScore": 1,
+    "viewCount": "405387",
+    "likeCount": "3034",
+    "durationSec": 959,
+    "tags": [
+      "ANALYSIS"
+    ],
+    "url": "https://www.youtube.com/watch?v=UjVcLXIrlkY"
+  },
+  {
+    "id": "ycdAyMi_4-w",
+    "title": "2026 F1 Las Vegas GP race analysis by Peter Windsor",
+    "description": "Peter Windsor unpacks the key elements of a sensational 2026 Las Vegas GP.  By opting for an alternative power management strategy, Red Bull's Max Verstappen gave us a graphic demonstration of a superb high-speed cornering technique that is too often taken for granted - one that he used to phenomenal effect on the outside of a 180 mph (300 kph) left-hand kink just before the start-finish line at Vegas.  His masterclass resulted in a resounding win from the two McLaren-Mercedes drivers (Lando Nor",
+    "thumbnail": "https://i.ytimg.com/vi/ycdAyMi_4-w/maxresdefault.jpg",
+    "publishedAt": "2026-11-22T11:25:50Z",
+    "channelTitle": "Peter Windsor",
+    "channelScore": 0.5,
+    "viewCount": "174606",
+    "likeCount": "3559",
+    "durationSec": 1559,
+    "tags": [
+      "ANALYSIS"
+    ],
+    "url": "https://www.youtube.com/watch?v=ycdAyMi_4-w"
   }
 ]
