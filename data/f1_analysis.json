@@ -1,21 +1,5 @@
 [
   {
-    "id": "8pD8GJFt2aY",
-    "title": "F1 Movie Explained in 16 Minutes",
-    "description": "#movieexplained #movierecap #moviesexplained \n\nHe lives in a van, he races anything with wheels, and he hasn't raced in Formula 1 for thirty years. Then an old friend offers him one last seat, on a team that has never scored a single point, with nine races to save it.\n\nThis is the whole story of F1 (2025), told in order in 16 minutes: from the 24 Hours of Daytona to the last lap in Abu Dhabi, with the characters' own best lines.\n\nTurn on English subtitles (CC) to follow every line.\n\nWhich movie ",
-    "thumbnail": "https://i.ytimg.com/vi/8pD8GJFt2aY/maxresdefault.jpg",
-    "publishedAt": "2026-12-12T13:47:12Z",
-    "channelTitle": "ELI5 Movies",
-    "channelScore": 0.5,
-    "viewCount": "297",
-    "likeCount": "0",
-    "durationSec": 963,
-    "tags": [
-      "ANALYSIS"
-    ],
-    "url": "https://www.youtube.com/watch?v=8pD8GJFt2aY"
-  },
-  {
     "id": "h_ftejhIp1M",
     "title": "Behind Max Verstappen's Overtaking MASTERCLASS In Abu Dhabi | F1 TV's Palmer's Analysis",
     "description": "F1 TV's Jolyon Palmer breaks down the incredible drive from Max Verstappen, as he fought his way to victory in the final Grand Prix of the 2026 season, along with full analysis on Lando Norris' 10-second penalty.\n\nFor more F1® videos, visit: https://www.Formula1.com\n\nVisit our store: https://f1store.formula1.com/\n\nFollow F1®:\nhttps://www.instagram.com/F1\nhttps://www.facebook.com/Formula1/\nhttps://www.twitter.com/F1\nhttps://www.twitch.tv/formula1\nhttps://www.tiktok.com/@f1\n\n#F1 #AbuDhabiGP",
@@ -23,8 +7,8 @@
     "publishedAt": "2026-12-08T18:30:32Z",
     "channelTitle": "FORMULA 1",
     "channelScore": 1,
-    "viewCount": "653438",
-    "likeCount": "6543",
+    "viewCount": "662367",
+    "likeCount": "6584",
     "durationSec": 836,
     "tags": [
       "ANALYSIS"
@@ -32,20 +16,20 @@
     "url": "https://www.youtube.com/watch?v=h_ftejhIp1M"
   },
   {
-    "id": "PuC-zhxHcm4",
-    "title": "George Russell's Driving Style EXPLAINED — What Makes Him So Fast?",
-    "description": "George Russell's driving style explained. In this F1 News Lab analysis we look at what makes Russell so fast, why he earned the nickname Mr Saturday, and why the same style that won him races in 2025 struggled against Kimi Antonelli in 2026.\nWe start with his journey, from karting titles and the ART Grand Prix ladder to Williams, where he out-qualified Robert Kubica at all 21 grands prix in his rookie season. Then we break down the technique using The Race and Motor Sport: early braking, high-co",
-    "thumbnail": "https://i.ytimg.com/vi/PuC-zhxHcm4/hqdefault.jpg",
-    "publishedAt": "2026-12-04T13:18:17Z",
-    "channelTitle": "F1 NewsLab Reloaded",
+    "id": "Gf0M_dUfByU",
+    "title": "Precision, Recall and F1 Explained: How to Read a Confusion Matrix, Made Simple!!!",
+    "description": "Precision, Recall & F1, Made Simple!!!\n\nHow can a spam filter score 90% accuracy and catch zero spam? In this lesson we expose the 90% lie with a 100-email example, build the confusion matrix, and grade one real model: precision 8/12 (about 67%), recall 8/10 (80%), accuracy 94/100 (94%) — then roll both into the F1 score (0.73) and learn when each metric rules, from spam filters to cancer screening. Next lesson: the bias-variance tradeoff.\n\nChapters:\n0:00 Norm's question: what is wrong with accu",
+    "thumbnail": "https://i.ytimg.com/vi/Gf0M_dUfByU/maxresdefault.jpg",
+    "publishedAt": "2026-12-04T15:00:38Z",
+    "channelTitle": "Practical Data Science",
     "channelScore": 0.5,
-    "viewCount": "465",
-    "likeCount": "2",
-    "durationSec": 867,
+    "viewCount": "6",
+    "likeCount": "0",
+    "durationSec": 363,
     "tags": [
       "ANALYSIS"
     ],
-    "url": "https://www.youtube.com/watch?v=PuC-zhxHcm4"
+    "url": "https://www.youtube.com/watch?v=Gf0M_dUfByU"
   },
   {
     "id": "TLVUrActZaE",
@@ -55,8 +39,8 @@
     "publishedAt": "2026-12-01T17:02:08Z",
     "channelTitle": "FORMULA 1",
     "channelScore": 1,
-    "viewCount": "369960",
-    "likeCount": "2584",
+    "viewCount": "370853",
+    "likeCount": "2586",
     "durationSec": 1151,
     "tags": [
       "ANALYSIS"
@@ -71,8 +55,8 @@
     "publishedAt": "2026-12-01T11:53:53Z",
     "channelTitle": "WilfratF1",
     "channelScore": 0.5,
-    "viewCount": "112073",
-    "likeCount": "3909",
+    "viewCount": "112250",
+    "likeCount": "3913",
     "durationSec": 72,
     "tags": [
       "ANALYSIS"
@@ -103,7 +87,7 @@
     "publishedAt": "2026-11-24T18:03:52Z",
     "channelTitle": "FORMULA 1",
     "channelScore": 1,
-    "viewCount": "562725",
+    "viewCount": "562970",
     "likeCount": "5768",
     "durationSec": 867,
     "tags": [
@@ -119,8 +103,8 @@
     "publishedAt": "2026-11-24T09:27:55Z",
     "channelTitle": "The F1 Explained",
     "channelScore": 0.5,
-    "viewCount": "947686",
-    "likeCount": "4522",
+    "viewCount": "949490",
+    "likeCount": "4527",
     "durationSec": 601,
     "tags": [
       "ANALYSIS"
@@ -135,13 +119,46 @@
     "publishedAt": "2026-11-22T11:25:50Z",
     "channelTitle": "Peter Windsor",
     "channelScore": 0.5,
-    "viewCount": "174754",
+    "viewCount": "174775",
     "likeCount": "3559",
     "durationSec": 1559,
     "tags": [
       "ANALYSIS"
     ],
     "url": "https://www.youtube.com/watch?v=ycdAyMi_4-w"
+  },
+  {
+    "id": "68Yc2rLjHFs",
+    "title": "2026 F1 Las Vegas GP Qualifying analysis by Peter Windsor",
+    "description": "There was no rain in Vegas on qualifying night - and it was close, very close - and tightly-bunched - as they blasted around the neon streets of the Nevada city. Kimi Antonelli was fastest for Mercedes but, with Kimi receiving a five-place grid penalty for an engine change, it'll be Red Bull's Max Verstappen who'll be lining up on the pole ahead of George Russell in the other Merc and McLaren-Mercedes' Lando Norris. Peter in this video looks back at the day's key elements and explains in detail ",
+    "thumbnail": "https://i.ytimg.com/vi/68Yc2rLjHFs/maxresdefault.jpg",
+    "publishedAt": "2026-11-21T11:14:08Z",
+    "channelTitle": "Peter Windsor",
+    "channelScore": 0.5,
+    "viewCount": "66242",
+    "likeCount": "1089",
+    "durationSec": 1159,
+    "tags": [
+      "QUALI",
+      "ANALYSIS"
+    ],
+    "url": "https://www.youtube.com/watch?v=68Yc2rLjHFs"
+  },
+  {
+    "id": "6ComOzvQ31g",
+    "title": "The biggest F1 2026 driver drop-offs explained, with James Hinchcliffe",
+    "description": "On the latest episode of The Race F1 Podcast, sponsored by Skinceuticals, Edd Straw is joined by Ben Anderson and special guest James Hinchcliffe (F1 TV, Off-track with Hinch and Rossi, IndyCar on Fox) for an in-depth look at 2026's 'lost' drivers - those drivers who thrived last year but have struggled massively to adapt to the current regulations.\n\nBut are there common threads that explain why Russell, Piastri and Albon and others have been off-colour this season, and is there any hope that th",
+    "thumbnail": "https://i.ytimg.com/vi/6ComOzvQ31g/maxresdefault.jpg",
+    "publishedAt": "2026-11-16T12:18:04Z",
+    "channelTitle": "The Race F1 Podcast",
+    "channelScore": 0.5,
+    "viewCount": "49103",
+    "likeCount": "516",
+    "durationSec": 4336,
+    "tags": [
+      "ANALYSIS"
+    ],
+    "url": "https://www.youtube.com/watch?v=6ComOzvQ31g"
   },
   {
     "id": "wKV4OT-JWYg",
@@ -151,8 +168,8 @@
     "publishedAt": "2026-11-03T17:30:08Z",
     "channelTitle": "FORMULA 1",
     "channelScore": 1,
-    "viewCount": "528053",
-    "likeCount": "5497",
+    "viewCount": "528377",
+    "likeCount": "5496",
     "durationSec": 861,
     "tags": [
       "ANALYSIS"
@@ -183,8 +200,8 @@
     "publishedAt": "2026-10-13T16:00:10Z",
     "channelTitle": "FORMULA 1",
     "channelScore": 1,
-    "viewCount": "405653",
-    "likeCount": "3036",
+    "viewCount": "405689",
+    "likeCount": "3035",
     "durationSec": 959,
     "tags": [
       "ANALYSIS"
@@ -192,36 +209,20 @@
     "url": "https://www.youtube.com/watch?v=UjVcLXIrlkY"
   },
   {
-    "id": "0B_7ZA_t0Ns",
-    "title": "2026 F1 Singapore GP race analysis by Peter Windsor",
-    "description": "SPOILER ALERT: Peter looks behind the results of the Singapore GP at the Marina Bay circuit.  \nWatch our live race chats and other premium content:\nhttps://www.youtube.com/@UCPwy2q7BNjdLYu1kM_OEJVw/join\nWith thanks to Jetcraft, the world's largest buyer and seller of executive jets:\nhttps://jetcraft.com\nTo TrackNinja, a lap-timer and data app designed to help users improve their on-track car and driver performance through analysis and an innovative Data Garage. A lite version is free; the loaded",
-    "thumbnail": "https://i.ytimg.com/vi/0B_7ZA_t0Ns/maxresdefault.jpg",
-    "publishedAt": "2026-10-11T19:14:54Z",
-    "channelTitle": "Peter Windsor",
+    "id": "NW_DV7MWfpM",
+    "title": "2026 F1 Brazilian GP QUALIFYING Analysis",
+    "description": "2026 F1 Brazilian GP QUALIFYING Analysis \n\nCHAPTERS:\n00:00 Introduction & Thoughts\n00:18 FP3 Insights \n05:00 Wet Quali Q1 Discussion\n06:46 Wet Lines\n09:51 Camara Crash & BB\n11:00 Mercedes Q3 & RUS v NOR\n14:33 Your Comments\n-------------------------------------------------------------------------\n❓ Have a question or thought? Drop it in the comments for me!\n👍 Like the video? Give it a thumbs up!\n🔔 Like this content and insight? Subscribe to my channel and turn the bell icon on!\n----------------",
+    "thumbnail": "https://i.ytimg.com/vi/NW_DV7MWfpM/maxresdefault.jpg",
+    "publishedAt": "2026-11-08T00:29:33Z",
+    "channelTitle": "lowerlaptime",
     "channelScore": 0.5,
-    "viewCount": "120425",
-    "likeCount": "2250",
-    "durationSec": 1240,
-    "tags": [
-      "ANALYSIS"
-    ],
-    "url": "https://www.youtube.com/watch?v=0B_7ZA_t0Ns"
-  },
-  {
-    "id": "68Yc2rLjHFs",
-    "title": "2026 F1 Las Vegas GP Qualifying analysis by Peter Windsor",
-    "description": "There was no rain in Vegas on qualifying night - and it was close, very close - and tightly-bunched - as they blasted around the neon streets of the Nevada city. Kimi Antonelli was fastest for Mercedes but, with Kimi receiving a five-place grid penalty for an engine change, it'll be Red Bull's Max Verstappen who'll be lining up on the pole ahead of George Russell in the other Merc and McLaren-Mercedes' Lando Norris. Peter in this video looks back at the day's key elements and explains in detail ",
-    "thumbnail": "https://i.ytimg.com/vi/68Yc2rLjHFs/maxresdefault.jpg",
-    "publishedAt": "2026-11-21T11:14:08Z",
-    "channelTitle": "Peter Windsor",
-    "channelScore": 0.5,
-    "viewCount": "66240",
-    "likeCount": "1089",
-    "durationSec": 1159,
+    "viewCount": "7590",
+    "likeCount": "176",
+    "durationSec": 898,
     "tags": [
       "QUALI",
       "ANALYSIS"
     ],
-    "url": "https://www.youtube.com/watch?v=68Yc2rLjHFs"
+    "url": "https://www.youtube.com/watch?v=NW_DV7MWfpM"
   }
 ]
