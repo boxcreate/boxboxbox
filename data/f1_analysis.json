@@ -7,29 +7,13 @@
     "publishedAt": "2026-12-08T18:30:32Z",
     "channelTitle": "FORMULA 1",
     "channelScore": 1,
-    "viewCount": "673122",
-    "likeCount": "6654",
+    "viewCount": "674551",
+    "likeCount": "6664",
     "durationSec": 836,
     "tags": [
       "ANALYSIS"
     ],
     "url": "https://www.youtube.com/watch?v=h_ftejhIp1M"
-  },
-  {
-    "id": "Gf0M_dUfByU",
-    "title": "Precision, Recall and F1 Explained: How to Read a Confusion Matrix, Made Simple!!!",
-    "description": "Precision, Recall & F1, Made Simple!!!\n\nHow can a spam filter score 90% accuracy and catch zero spam? In this lesson we expose the 90% lie with a 100-email example, build the confusion matrix, and grade one real model: precision 8/12 (about 67%), recall 8/10 (80%), accuracy 94/100 (94%) — then roll both into the F1 score (0.73) and learn when each metric rules, from spam filters to cancer screening. Next lesson: the bias-variance tradeoff.\n\nChapters:\n0:00 Norm's question: what is wrong with accu",
-    "thumbnail": "https://i.ytimg.com/vi/Gf0M_dUfByU/maxresdefault.jpg",
-    "publishedAt": "2026-12-04T15:00:38Z",
-    "channelTitle": "Practical Data Science",
-    "channelScore": 0.5,
-    "viewCount": "6",
-    "likeCount": "0",
-    "durationSec": 363,
-    "tags": [
-      "ANALYSIS"
-    ],
-    "url": "https://www.youtube.com/watch?v=Gf0M_dUfByU"
   },
   {
     "id": "TLVUrActZaE",
@@ -39,8 +23,8 @@
     "publishedAt": "2026-12-01T17:02:08Z",
     "channelTitle": "FORMULA 1",
     "channelScore": 1,
-    "viewCount": "372546",
-    "likeCount": "2587",
+    "viewCount": "372850",
+    "likeCount": "2588",
     "durationSec": 1151,
     "tags": [
       "ANALYSIS"
@@ -55,13 +39,29 @@
     "publishedAt": "2026-12-01T11:53:53Z",
     "channelTitle": "WilfratF1",
     "channelScore": 0.5,
-    "viewCount": "112314",
+    "viewCount": "112321",
     "likeCount": "3915",
     "durationSec": 72,
     "tags": [
       "ANALYSIS"
     ],
     "url": "https://www.youtube.com/watch?v=M5F4IjfjkuY"
+  },
+  {
+    "id": "hzNT7gD5dWI",
+    "title": "F1 Track Limits Explained",
+    "description": "APEX MOMENTS | F1 stories explained in under a minute\nSubscribe for a new F1 story every week!\n\nCustom 3D animation and original music by APEX MOMENTS.\nBusiness or collabs: mail.streamsdaily@gmail.com\n\nFan-made educational content. Not affiliated with Formula 1, the FIA or any team. All team names in the animations are fictional.",
+    "thumbnail": "https://i.ytimg.com/vi/hzNT7gD5dWI/maxresdefault.jpg",
+    "publishedAt": "2026-11-29T22:00:30Z",
+    "channelTitle": "F1 Apex Moments",
+    "channelScore": 0.5,
+    "viewCount": "1238",
+    "likeCount": "10",
+    "durationSec": 83,
+    "tags": [
+      "ANALYSIS"
+    ],
+    "url": "https://www.youtube.com/watch?v=hzNT7gD5dWI"
   },
   {
     "id": "llLO5hoShFs",
@@ -71,7 +71,7 @@
     "publishedAt": "2026-11-24T18:03:52Z",
     "channelTitle": "FORMULA 1",
     "channelScore": 1,
-    "viewCount": "563614",
+    "viewCount": "563674",
     "likeCount": "5776",
     "durationSec": 867,
     "tags": [
@@ -87,8 +87,8 @@
     "publishedAt": "2026-11-24T09:27:55Z",
     "channelTitle": "The F1 Explained",
     "channelScore": 0.5,
-    "viewCount": "951341",
-    "likeCount": "4538",
+    "viewCount": "951530",
+    "likeCount": "4539",
     "durationSec": 601,
     "tags": [
       "ANALYSIS"
@@ -103,8 +103,8 @@
     "publishedAt": "2026-11-22T11:25:50Z",
     "channelTitle": "Peter Windsor",
     "channelScore": 0.5,
-    "viewCount": "174815",
-    "likeCount": "3560",
+    "viewCount": "174819",
+    "likeCount": "3559",
     "durationSec": 1559,
     "tags": [
       "ANALYSIS"
@@ -136,13 +136,30 @@
     "publishedAt": "2026-11-16T12:18:04Z",
     "channelTitle": "The Race F1 Podcast",
     "channelScore": 0.5,
-    "viewCount": "49132",
+    "viewCount": "49136",
     "likeCount": "516",
     "durationSec": 4336,
     "tags": [
       "ANALYSIS"
     ],
     "url": "https://www.youtube.com/watch?v=6ComOzvQ31g"
+  },
+  {
+    "id": "NW_DV7MWfpM",
+    "title": "2026 F1 Brazilian GP QUALIFYING Analysis",
+    "description": "2026 F1 Brazilian GP QUALIFYING Analysis \n\nCHAPTERS:\n00:00 Introduction & Thoughts\n00:18 FP3 Insights \n05:00 Wet Quali Q1 Discussion\n06:46 Wet Lines\n09:51 Camara Crash & BB\n11:00 Mercedes Q3 & RUS v NOR\n14:33 Your Comments\n-------------------------------------------------------------------------\n❓ Have a question or thought? Drop it in the comments for me!\n👍 Like the video? Give it a thumbs up!\n🔔 Like this content and insight? Subscribe to my channel and turn the bell icon on!\n----------------",
+    "thumbnail": "https://i.ytimg.com/vi/NW_DV7MWfpM/maxresdefault.jpg",
+    "publishedAt": "2026-11-08T00:29:33Z",
+    "channelTitle": "lowerlaptime",
+    "channelScore": 0.5,
+    "viewCount": "7591",
+    "likeCount": "176",
+    "durationSec": 898,
+    "tags": [
+      "QUALI",
+      "ANALYSIS"
+    ],
+    "url": "https://www.youtube.com/watch?v=NW_DV7MWfpM"
   },
   {
     "id": "wKV4OT-JWYg",
@@ -152,13 +169,61 @@
     "publishedAt": "2026-11-03T17:30:08Z",
     "channelTitle": "FORMULA 1",
     "channelScore": 1,
-    "viewCount": "528805",
+    "viewCount": "528887",
     "likeCount": "5495",
     "durationSec": 861,
     "tags": [
       "ANALYSIS"
     ],
     "url": "https://www.youtube.com/watch?v=wKV4OT-JWYg"
+  },
+  {
+    "id": "mimS5PUEKJU",
+    "title": "Kimi Antonelli Is WORLD CHAMPION! 2026 F1 Mexican GP RACE Analysis",
+    "description": "Kimi Antonelli Is WORLD CHAMPION! 2026 F1 Mexican GP RACE Analysis\n\nCHAPTERS:\n00:00 Introduction\n00:44 Word on Kimi - 2026 F1 World Champion \n03:50 Lewis' Start and T1/T2\n07:00 Turn 4 Lap 1 & Penalties\n09:03 LEC Pace, Ferrari Strategy with 5s Penalty\n11:11 Max's Key Laps\n11:49 Red Flag & Max's Start\n13:10 PIA v LIN\n14:21 Max's Restart\n17:16 Your Comments\n-------------------------------------------------------------------------\n❓ Have a question or thought? Drop it in the comments for me!\n👍 Like",
+    "thumbnail": "https://i.ytimg.com/vi/mimS5PUEKJU/maxresdefault.jpg",
+    "publishedAt": "2026-11-02T02:26:02Z",
+    "channelTitle": "lowerlaptime",
+    "channelScore": 0.5,
+    "viewCount": "15716",
+    "likeCount": "259",
+    "durationSec": 1061,
+    "tags": [
+      "ANALYSIS"
+    ],
+    "url": "https://www.youtube.com/watch?v=mimS5PUEKJU"
+  },
+  {
+    "id": "5j0TQxXXNdY",
+    "title": "2026 F1 United States GP RACE Analysis (Austin)",
+    "description": "2026 F1 United States GP RACE Analysis (Austin)\n\nCHAPTERS:\n00:00 Introduction\n00:20 Start & Kimi's Drive\n01:28 Max V Charles Lap 1  \n02:41 NOR v PIA\n03:40 Track Discussion\n07:00 What happened to RB Strategy\n10:27 Lap 46 Battle - NOR VER LEC\n12:03 Lap 49 LEC v VER & Ferrari Strategy\n14:34 Summary & Next Livestream\n-------------------------------------------------------------------------\n❓ Have a question or thought? Drop it in the comments for me!\n👍 Like the video? Give it a thumbs up!\n🔔 Like t",
+    "thumbnail": "https://i.ytimg.com/vi/5j0TQxXXNdY/maxresdefault.jpg",
+    "publishedAt": "2026-10-26T03:22:08Z",
+    "channelTitle": "lowerlaptime",
+    "channelScore": 0.5,
+    "viewCount": "8196",
+    "likeCount": "139",
+    "durationSec": 943,
+    "tags": [
+      "ANALYSIS"
+    ],
+    "url": "https://www.youtube.com/watch?v=5j0TQxXXNdY"
+  },
+  {
+    "id": "UjVcLXIrlkY",
+    "title": "A Closer Look At The Race Start & Strategies In Singapore | F1 TV Palmer's Analysis",
+    "description": "Join Jolyon Palmer as he breaks down the mega race start from Max Verstappen to maintain the lead into Turn 1, and takes a closer look at the team strategies across the grid.\n\nFor more F1® videos, visit: https://www.Formula1.com\n\nVisit our store: https://f1store.formula1.com/\n\nFollow F1®:\nhttps://www.instagram.com/F1\nhttps://www.facebook.com/Formula1/\nhttps://www.twitter.com/F1\nhttps://www.twitch.tv/formula1\nhttps://www.tiktok.com/@f1\n\n#F1 #SingaporeGP",
+    "thumbnail": "https://i.ytimg.com/vi/UjVcLXIrlkY/maxresdefault.jpg",
+    "publishedAt": "2026-10-13T16:00:10Z",
+    "channelTitle": "FORMULA 1",
+    "channelScore": 1,
+    "viewCount": "405795",
+    "likeCount": "3035",
+    "durationSec": 959,
+    "tags": [
+      "ANALYSIS"
+    ],
+    "url": "https://www.youtube.com/watch?v=UjVcLXIrlkY"
   },
   {
     "id": "WViE8T1aRQo",
@@ -168,7 +233,7 @@
     "publishedAt": "2026-11-02T02:09:33Z",
     "channelTitle": "Peter Windsor",
     "channelScore": 0.5,
-    "viewCount": "132503",
+    "viewCount": "132504",
     "likeCount": "2738",
     "durationSec": 1706,
     "tags": [
@@ -192,133 +257,5 @@
       "ANALYSIS"
     ],
     "url": "https://www.youtube.com/watch?v=gVjKUVNzCGc"
-  },
-  {
-    "id": "UjVcLXIrlkY",
-    "title": "A Closer Look At The Race Start & Strategies In Singapore | F1 TV Palmer's Analysis",
-    "description": "Join Jolyon Palmer as he breaks down the mega race start from Max Verstappen to maintain the lead into Turn 1, and takes a closer look at the team strategies across the grid.\n\nFor more F1® videos, visit: https://www.Formula1.com\n\nVisit our store: https://f1store.formula1.com/\n\nFollow F1®:\nhttps://www.instagram.com/F1\nhttps://www.facebook.com/Formula1/\nhttps://www.twitter.com/F1\nhttps://www.twitch.tv/formula1\nhttps://www.tiktok.com/@f1\n\n#F1 #SingaporeGP",
-    "thumbnail": "https://i.ytimg.com/vi/UjVcLXIrlkY/maxresdefault.jpg",
-    "publishedAt": "2026-10-13T16:00:10Z",
-    "channelTitle": "FORMULA 1",
-    "channelScore": 1,
-    "viewCount": "405777",
-    "likeCount": "3035",
-    "durationSec": 959,
-    "tags": [
-      "ANALYSIS"
-    ],
-    "url": "https://www.youtube.com/watch?v=UjVcLXIrlkY"
-  },
-  {
-    "id": "0B_7ZA_t0Ns",
-    "title": "2026 F1 Singapore GP race analysis by Peter Windsor",
-    "description": "SPOILER ALERT: Peter looks behind the results of the Singapore GP at the Marina Bay circuit.  \nWatch our live race chats and other premium content:\nhttps://www.youtube.com/@UCPwy2q7BNjdLYu1kM_OEJVw/join\nWith thanks to Jetcraft, the world's largest buyer and seller of executive jets:\nhttps://jetcraft.com\nTo TrackNinja, a lap-timer and data app designed to help users improve their on-track car and driver performance through analysis and an innovative Data Garage. A lite version is free; the loaded",
-    "thumbnail": "https://i.ytimg.com/vi/0B_7ZA_t0Ns/maxresdefault.jpg",
-    "publishedAt": "2026-10-11T19:14:54Z",
-    "channelTitle": "Peter Windsor",
-    "channelScore": 0.5,
-    "viewCount": "120430",
-    "likeCount": "2250",
-    "durationSec": 1240,
-    "tags": [
-      "ANALYSIS"
-    ],
-    "url": "https://www.youtube.com/watch?v=0B_7ZA_t0Ns"
-  },
-  {
-    "id": "SxFGiy37EhE",
-    "title": "❗️New F1 GLITCH in Singapore explained",
-    "description": "There was *another* problem with the 2026 F1 engines in Singapore. We explain all you need to know about the FIA error that caused it. \n\n#f1 #formula1 #f12026 #fia #fiaerror #singaporegp #singapore #singaporegrandprix",
-    "thumbnail": "https://i.ytimg.com/vi/SxFGiy37EhE/maxresdefault.jpg",
-    "publishedAt": "2026-10-09T18:19:00Z",
-    "channelTitle": "THE RACE",
-    "channelScore": 0.85,
-    "viewCount": "100480",
-    "likeCount": "2208",
-    "durationSec": 75,
-    "tags": [
-      "ANALYSIS"
-    ],
-    "url": "https://www.youtube.com/watch?v=SxFGiy37EhE"
-  },
-  {
-    "id": "svYHZNsU9pc",
-    "title": "Analysing Red Bull's Improvements At Sepang | Jolyon Palmer's F1 TV Analysis",
-    "description": "Jolyon Palmer talks through how Red Bull seemingly improved on their pace at Sepang, why Ferrari opted for their strategy in the opening stages of the race, and so much more from the Bahrain Grand Prix in Malaysia.\n\nFor more F1® videos, visit: https://www.Formula1.com\n\nVisit our store: https://f1store.formula1.com/\n\nFollow F1®:\nhttps://www.instagram.com/F1\nhttps://www.facebook.com/Formula1/\nhttps://www.twitter.com/F1\nhttps://www.twitch.tv/formula1\nhttps://www.tiktok.com/@f1\n\n#F1",
-    "thumbnail": "https://i.ytimg.com/vi/svYHZNsU9pc/maxresdefault.jpg",
-    "publishedAt": "2026-10-06T17:15:14Z",
-    "channelTitle": "FORMULA 1",
-    "channelScore": 1,
-    "viewCount": "414897",
-    "likeCount": "3191",
-    "durationSec": 745,
-    "tags": [
-      "ANALYSIS"
-    ],
-    "url": "https://www.youtube.com/watch?v=svYHZNsU9pc"
-  },
-  {
-    "id": "6FBOo3vuSGA",
-    "title": "Red Bull’s sudden F1 supremacy over Mercedes explained",
-    "description": "Unique F1 insight, direct to your inbox. Never miss your newsletter. Sign up now: https://theracemedia.beehiiv.com/\n\nMercedes thoroughly defeated, and Red Bull winning a race?! Just when we thought F1 2026 was about to be completely dead and buried, it goes and produces a total shock to the system.\n\nBut why was the heavily upgraded Mercedes - the car that’s won 11 of the 16 grands prix held so far and could so easily have won at least three more - so ordinary on F1’s return to Malaysia? So ordin",
-    "thumbnail": "https://i.ytimg.com/vi/6FBOo3vuSGA/maxresdefault.jpg",
-    "publishedAt": "2026-10-05T16:26:23Z",
-    "channelTitle": "THE RACE",
-    "channelScore": 0.85,
-    "viewCount": "495774",
-    "likeCount": "3954",
-    "durationSec": 614,
-    "tags": [
-      "ANALYSIS"
-    ],
-    "url": "https://www.youtube.com/watch?v=6FBOo3vuSGA"
-  },
-  {
-    "id": "JgUSPTsBPjQ",
-    "title": "Why F1’s 2026 cars failed in the rain",
-    "description": "What should have been the first wet race for F1's new-generation cars got off to an embarrassing start at the Bahrain Grand Prix in Malaysia.\n\nEdd Straw and Jon Noble explain exactly what happened to trigger the bizarre scenes of cars slowing to a crawl on the formation lap, how it was resolved, and whether it could happen again.\n\n00:00 What went wrong\n01:51 Why it happened\n03:34 How it was fixed\n05:59 Why different cars were affected in different ways\n08:47 How bad is this for F1?\n10:48 Could i",
-    "thumbnail": "https://i.ytimg.com/vi/JgUSPTsBPjQ/maxresdefault.jpg",
-    "publishedAt": "2026-10-04T18:22:30Z",
-    "channelTitle": "THE RACE",
-    "channelScore": 0.85,
-    "viewCount": "855043",
-    "likeCount": "8050",
-    "durationSec": 694,
-    "tags": [
-      "GENERAL"
-    ],
-    "url": "https://www.youtube.com/watch?v=JgUSPTsBPjQ"
-  },
-  {
-    "id": "_TxeIFUSXBo",
-    "title": "2026 F1 Bahrain GP in Malaysia race analysis by Peter Windsor",
-    "description": "Peter analyses the key elements of a hectic day at the stunning Sepang circuit, venue of the Bahrain GP in Malaysia.  After a slow start on intermediates in the wet, Max Verstappen went on to score his first win of the season for Red Bull-RBPT Ford, decisively beating the Mercedes of Kimi Antonelli.  Sir Lewis Hamilton and Ferrari chose to start on Pirelli slicks but, after sinking to P18, Lewis recovered brilliantly eventually to finish third. \nBecome a channel member to enjoy our live race cha",
-    "thumbnail": "https://i.ytimg.com/vi/_TxeIFUSXBo/maxresdefault.jpg",
-    "publishedAt": "2026-10-04T13:09:24Z",
-    "channelTitle": "Peter Windsor",
-    "channelScore": 0.5,
-    "viewCount": "167635",
-    "likeCount": "2721",
-    "durationSec": 810,
-    "tags": [
-      "ANALYSIS"
-    ],
-    "url": "https://www.youtube.com/watch?v=_TxeIFUSXBo"
-  },
-  {
-    "id": "gqn0NvVNHzA",
-    "title": "2026 F1 Bahrain GP (Sepang, Malaysia) Friday analysis by Peter Windsor",
-    "description": "Peter looks at the key elements of Friday practice in the build-up to the Bahrain GP in Malaysia at the iconic Sepang circuit.  The day was characterised by intense tropical heat and extensive, long test runs by all teams. \nEnjoy our members-only live race chat on Sunday:\nhttps://www.youtube.com/@UCPwy2q7BNjdLYu1kM_OEJVw /join\nAnd best wishes to Rob Wilson!\nWith thanks to Jetcraft, the world's largest buyer and seller of executive jets: https://jetcraft.com\nTo TrackNinja, a lap-timer and data ap",
-    "thumbnail": "https://i.ytimg.com/vi/gqn0NvVNHzA/maxresdefault.jpg",
-    "publishedAt": "2026-10-02T13:24:43Z",
-    "channelTitle": "Peter Windsor",
-    "channelScore": 0.5,
-    "viewCount": "67940",
-    "likeCount": "1094",
-    "durationSec": 740,
-    "tags": [
-      "ANALYSIS"
-    ],
-    "url": "https://www.youtube.com/watch?v=gqn0NvVNHzA"
   }
 ]
