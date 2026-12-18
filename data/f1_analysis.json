@@ -7,7 +7,7 @@
     "publishedAt": "2026-12-11T22:34:36Z",
     "channelTitle": "F1 Untold",
     "channelScore": 0.5,
-    "viewCount": "501",
+    "viewCount": "503",
     "likeCount": "3",
     "durationSec": 1336,
     "tags": [
@@ -23,8 +23,8 @@
     "publishedAt": "2026-12-08T18:30:32Z",
     "channelTitle": "FORMULA 1",
     "channelScore": 1,
-    "viewCount": "678263",
-    "likeCount": "6682",
+    "viewCount": "679414",
+    "likeCount": "6688",
     "durationSec": 836,
     "tags": [
       "ANALYSIS"
@@ -39,8 +39,8 @@
     "publishedAt": "2026-12-01T17:02:08Z",
     "channelTitle": "FORMULA 1",
     "channelScore": 1,
-    "viewCount": "373400",
-    "likeCount": "2590",
+    "viewCount": "373597",
+    "likeCount": "2591",
     "durationSec": 1151,
     "tags": [
       "ANALYSIS"
@@ -55,7 +55,7 @@
     "publishedAt": "2026-12-01T11:53:53Z",
     "channelTitle": "WilfratF1",
     "channelScore": 0.5,
-    "viewCount": "112332",
+    "viewCount": "112343",
     "likeCount": "3915",
     "durationSec": 72,
     "tags": [
@@ -104,7 +104,7 @@
     "publishedAt": "2026-11-24T18:03:52Z",
     "channelTitle": "FORMULA 1",
     "channelScore": 1,
-    "viewCount": "563974",
+    "viewCount": "564112",
     "likeCount": "5778",
     "durationSec": 867,
     "tags": [
@@ -120,8 +120,8 @@
     "publishedAt": "2026-11-24T09:27:55Z",
     "channelTitle": "The F1 Explained",
     "channelScore": 0.5,
-    "viewCount": "951934",
-    "likeCount": "4543",
+    "viewCount": "952029",
+    "likeCount": "4544",
     "durationSec": 601,
     "tags": [
       "ANALYSIS"
@@ -136,7 +136,7 @@
     "publishedAt": "2026-11-22T11:25:50Z",
     "channelTitle": "Peter Windsor",
     "channelScore": 0.5,
-    "viewCount": "174830",
+    "viewCount": "174836",
     "likeCount": "3559",
     "durationSec": 1559,
     "tags": [
@@ -185,30 +185,13 @@
     "publishedAt": "2026-11-16T12:18:04Z",
     "channelTitle": "The Race F1 Podcast",
     "channelScore": 0.5,
-    "viewCount": "49148",
+    "viewCount": "49153",
     "likeCount": "516",
     "durationSec": 4336,
     "tags": [
       "ANALYSIS"
     ],
     "url": "https://www.youtube.com/watch?v=6ComOzvQ31g"
-  },
-  {
-    "id": "NW_DV7MWfpM",
-    "title": "2026 F1 Brazilian GP QUALIFYING Analysis",
-    "description": "2026 F1 Brazilian GP QUALIFYING Analysis \n\nCHAPTERS:\n00:00 Introduction & Thoughts\n00:18 FP3 Insights \n05:00 Wet Quali Q1 Discussion\n06:46 Wet Lines\n09:51 Camara Crash & BB\n11:00 Mercedes Q3 & RUS v NOR\n14:33 Your Comments\n-------------------------------------------------------------------------\n❓ Have a question or thought? Drop it in the comments for me!\n👍 Like the video? Give it a thumbs up!\n🔔 Like this content and insight? Subscribe to my channel and turn the bell icon on!\n----------------",
-    "thumbnail": "https://i.ytimg.com/vi/NW_DV7MWfpM/maxresdefault.jpg",
-    "publishedAt": "2026-11-08T00:29:33Z",
-    "channelTitle": "LOWERLAPTIME",
-    "channelScore": 0.5,
-    "viewCount": "7593",
-    "likeCount": "176",
-    "durationSec": 898,
-    "tags": [
-      "QUALI",
-      "ANALYSIS"
-    ],
-    "url": "https://www.youtube.com/watch?v=NW_DV7MWfpM"
   },
   {
     "id": "wKV4OT-JWYg",
@@ -218,8 +201,8 @@
     "publishedAt": "2026-11-03T17:30:08Z",
     "channelTitle": "FORMULA 1",
     "channelScore": 1,
-    "viewCount": "529061",
-    "likeCount": "5495",
+    "viewCount": "529129",
+    "likeCount": "5496",
     "durationSec": 861,
     "tags": [
       "ANALYSIS"
@@ -241,6 +224,23 @@
       "ANALYSIS"
     ],
     "url": "https://www.youtube.com/watch?v=5j0TQxXXNdY"
+  },
+  {
+    "id": "NW_DV7MWfpM",
+    "title": "2026 F1 Brazilian GP QUALIFYING Analysis",
+    "description": "2026 F1 Brazilian GP QUALIFYING Analysis \n\nCHAPTERS:\n00:00 Introduction & Thoughts\n00:18 FP3 Insights \n05:00 Wet Quali Q1 Discussion\n06:46 Wet Lines\n09:51 Camara Crash & BB\n11:00 Mercedes Q3 & RUS v NOR\n14:33 Your Comments\n-------------------------------------------------------------------------\n❓ Have a question or thought? Drop it in the comments for me!\n👍 Like the video? Give it a thumbs up!\n🔔 Like this content and insight? Subscribe to my channel and turn the bell icon on!\n----------------",
+    "thumbnail": "https://i.ytimg.com/vi/NW_DV7MWfpM/maxresdefault.jpg",
+    "publishedAt": "2026-11-08T00:29:33Z",
+    "channelTitle": "LOWERLAPTIME",
+    "channelScore": 0.5,
+    "viewCount": "7593",
+    "likeCount": "176",
+    "durationSec": 898,
+    "tags": [
+      "QUALI",
+      "ANALYSIS"
+    ],
+    "url": "https://www.youtube.com/watch?v=NW_DV7MWfpM"
   },
   {
     "id": "mimS5PUEKJU",
@@ -273,22 +273,5 @@
       "ANALYSIS"
     ],
     "url": "https://www.youtube.com/watch?v=WViE8T1aRQo"
-  },
-  {
-    "id": "gVjKUVNzCGc",
-    "title": "2026 F1 Mexican GP Qualifying analysis by Peter Windsor",
-    "description": "It's Sir Lewis Hamilton on the pole in Mexico for Ferrari!  The seven-times World Champion drove a superlative lap of the Autódromo Hermanos Rodríguez to set fastest lap in the closing seconds of Q3, beating Mercedes' George Russell into P2 and Lewis' Ferrari, team-mate, Charles Leclerc, into P3.  Red Bull's Max Verstappen was fourth fastest (and quickest in terms of combined best sector times) but will actually line up P5 (with a grid penalty), behind Kimi Antonelli in the other Merc. McLaren-M",
-    "thumbnail": "https://i.ytimg.com/vi/gVjKUVNzCGc/maxresdefault.jpg",
-    "publishedAt": "2026-11-01T00:54:40Z",
-    "channelTitle": "Peter Windsor",
-    "channelScore": 0.5,
-    "viewCount": "75934",
-    "likeCount": "1329",
-    "durationSec": 929,
-    "tags": [
-      "QUALI",
-      "ANALYSIS"
-    ],
-    "url": "https://www.youtube.com/watch?v=gVjKUVNzCGc"
   }
 ]
