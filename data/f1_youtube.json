@@ -1,5 +1,21 @@
 [
   {
+    "id": "4O88xRLI1Vc",
+    "title": "Classification Metrics Explained | Accuracy, Precision, Recall & F1-Score",
+    "description": "Classification Metrics Explained | Accuracy, Precision, Recall & F1-Score\n\nHow do we measure whether a Machine Learning classification model is actually performing well?\n\nAccuracy alone doesn't always tell the complete story. Depending on the problem, Precision, Recall, F1-Score, and the Confusion Matrix can provide much more meaningful insights into model performance.\n\nIn this HackerThink tutorial, we explain the most important classification evaluation metrics using simple examples, visual exp",
+    "thumbnail": "https://i.ytimg.com/vi/4O88xRLI1Vc/maxresdefault.jpg",
+    "publishedAt": "2026-12-24T11:00:38Z",
+    "channelTitle": "HackerThink",
+    "channelScore": 0.5,
+    "viewCount": "0",
+    "likeCount": "0",
+    "durationSec": 504,
+    "tags": [
+      "ANALYSIS"
+    ],
+    "url": "https://www.youtube.com/watch?v=4O88xRLI1Vc"
+  },
+  {
     "id": "VauCbJ1lKJA",
     "title": "The F1 Grid Does Secret Santa 2026!",
     "description": "The annual tradition returns with some hilarious festive gifting throughout the grid.\n\nFor more F1® videos, visit: https://www.Formula1.com\n\nVisit our store: https://f1store.formula1.com/\n\nFollow F1®:\nhttps://www.instagram.com/F1\nhttps://www.facebook.com/Formula1/\nhttps://www.twitter.com/F1\nhttps://www.twitch.tv/formula1\nhttps://www.tiktok.com/@f1\n\n#F1",
@@ -7,8 +23,8 @@
     "publishedAt": "2026-12-23T15:00:25Z",
     "channelTitle": "FORMULA 1",
     "channelScore": 1,
-    "viewCount": "2589058",
-    "likeCount": "65080",
+    "viewCount": "2794070",
+    "likeCount": "67861",
     "durationSec": 1002,
     "tags": [
       "GENERAL"
@@ -23,8 +39,8 @@
     "publishedAt": "2026-12-22T16:00:16Z",
     "channelTitle": "FORMULA 1",
     "channelScore": 1,
-    "viewCount": "188458",
-    "likeCount": "1968",
+    "viewCount": "194548",
+    "likeCount": "2007",
     "durationSec": 4367,
     "tags": [
       "GENERAL"
@@ -39,8 +55,8 @@
     "publishedAt": "2026-12-22T11:00:04Z",
     "channelTitle": "FORMULA 1",
     "channelScore": 1,
-    "viewCount": "75642",
-    "likeCount": "753",
+    "viewCount": "76774",
+    "likeCount": "760",
     "durationSec": 1926,
     "tags": [
       "GENERAL"
@@ -55,8 +71,8 @@
     "publishedAt": "2026-12-20T15:00:29Z",
     "channelTitle": "FORMULA 1",
     "channelScore": 1,
-    "viewCount": "243125",
-    "likeCount": "2067",
+    "viewCount": "245723",
+    "likeCount": "2085",
     "durationSec": 2686,
     "tags": [
       "SPRINT"
@@ -71,8 +87,8 @@
     "publishedAt": "2026-12-19T16:00:04Z",
     "channelTitle": "FORMULA 1",
     "channelScore": 1,
-    "viewCount": "113338",
-    "likeCount": "1098",
+    "viewCount": "113764",
+    "likeCount": "1101",
     "durationSec": 581,
     "tags": [
       "GENERAL"
@@ -87,8 +103,8 @@
     "publishedAt": "2026-12-19T13:00:34Z",
     "channelTitle": "FORMULA 1",
     "channelScore": 1,
-    "viewCount": "97999",
-    "likeCount": "927",
+    "viewCount": "98356",
+    "likeCount": "931",
     "durationSec": 391,
     "tags": [
       "GENERAL"
@@ -103,8 +119,8 @@
     "publishedAt": "2026-12-18T17:00:43Z",
     "channelTitle": "FORMULA 1",
     "channelScore": 1,
-    "viewCount": "1287631",
-    "likeCount": "10010",
+    "viewCount": "1313943",
+    "likeCount": "10145",
     "durationSec": 2435,
     "tags": [
       "GENERAL"
@@ -119,8 +135,8 @@
     "publishedAt": "2026-12-16T17:30:32Z",
     "channelTitle": "FORMULA 1",
     "channelScore": 1,
-    "viewCount": "162540",
-    "likeCount": "2252",
+    "viewCount": "163032",
+    "likeCount": "2250",
     "durationSec": 4197,
     "tags": [
       "GENERAL"
@@ -135,8 +151,8 @@
     "publishedAt": "2026-12-15T15:00:18Z",
     "channelTitle": "FORMULA 1",
     "channelScore": 1,
-    "viewCount": "103109",
-    "likeCount": "927",
+    "viewCount": "103165",
+    "likeCount": "929",
     "durationSec": 558,
     "tags": [
       "GENERAL"
@@ -151,8 +167,8 @@
     "publishedAt": "2026-12-14T18:03:44Z",
     "channelTitle": "FORMULA 1",
     "channelScore": 1,
-    "viewCount": "326711",
-    "likeCount": "3587",
+    "viewCount": "326863",
+    "likeCount": "3588",
     "durationSec": 706,
     "tags": [
       "GENERAL"
@@ -167,8 +183,8 @@
     "publishedAt": "2026-12-14T14:15:35Z",
     "channelTitle": "FORMULA 1",
     "channelScore": 1,
-    "viewCount": "146624",
-    "likeCount": "1242",
+    "viewCount": "146710",
+    "likeCount": "1243",
     "durationSec": 1930,
     "tags": [
       "NEWS"
@@ -183,8 +199,8 @@
     "publishedAt": "2026-12-14T14:00:24Z",
     "channelTitle": "FORMULA 1",
     "channelScore": 1,
-    "viewCount": "91219",
-    "likeCount": "956",
+    "viewCount": "91291",
+    "likeCount": "959",
     "durationSec": 582,
     "tags": [
       "GENERAL"
@@ -199,8 +215,8 @@
     "publishedAt": "2026-12-13T17:00:24Z",
     "channelTitle": "FORMULA 1",
     "channelScore": 1,
-    "viewCount": "526892",
-    "likeCount": "9305",
+    "viewCount": "527190",
+    "likeCount": "9313",
     "durationSec": 285,
     "tags": [
       "GENERAL"
@@ -215,8 +231,8 @@
     "publishedAt": "2026-12-13T15:00:34Z",
     "channelTitle": "FORMULA 1",
     "channelScore": 1,
-    "viewCount": "1075865",
-    "likeCount": "7151",
+    "viewCount": "1090159",
+    "likeCount": "7208",
     "durationSec": 11084,
     "tags": [
       "RACE"
@@ -231,8 +247,8 @@
     "publishedAt": "2026-12-12T17:00:08Z",
     "channelTitle": "FORMULA 1",
     "channelScore": 1,
-    "viewCount": "243955",
-    "likeCount": "5575",
+    "viewCount": "244163",
+    "likeCount": "5576",
     "durationSec": 370,
     "tags": [
       "GENERAL"
@@ -247,8 +263,8 @@
     "publishedAt": "2026-12-11T18:30:28Z",
     "channelTitle": "FORMULA 1",
     "channelScore": 1,
-    "viewCount": "693674",
-    "likeCount": "10303",
+    "viewCount": "695760",
+    "likeCount": "10312",
     "durationSec": 3485,
     "tags": [
       "GENERAL"
@@ -263,8 +279,8 @@
     "publishedAt": "2026-12-10T18:00:39Z",
     "channelTitle": "FORMULA 1",
     "channelScore": 1,
-    "viewCount": "1290254",
-    "likeCount": "21398",
+    "viewCount": "1294084",
+    "likeCount": "21430",
     "durationSec": 368,
     "tags": [
       "GENERAL"
@@ -279,8 +295,8 @@
     "publishedAt": "2026-12-09T19:00:22Z",
     "channelTitle": "FORMULA 1",
     "channelScore": 1,
-    "viewCount": "120126",
-    "likeCount": "888",
+    "viewCount": "120233",
+    "likeCount": "887",
     "durationSec": 780,
     "tags": [
       "GENERAL"
@@ -295,8 +311,8 @@
     "publishedAt": "2026-12-09T17:00:05Z",
     "channelTitle": "FORMULA 1",
     "channelScore": 1,
-    "viewCount": "577465",
-    "likeCount": "8398",
+    "viewCount": "578639",
+    "likeCount": "8405",
     "durationSec": 742,
     "tags": [
       "GENERAL"
@@ -311,8 +327,8 @@
     "publishedAt": "2026-12-09T13:30:29Z",
     "channelTitle": "FORMULA 1",
     "channelScore": 1,
-    "viewCount": "178670",
-    "likeCount": "2198",
+    "viewCount": "178968",
+    "likeCount": "2197",
     "durationSec": 2274,
     "tags": [
       "GENERAL"
@@ -327,8 +343,8 @@
     "publishedAt": "2026-12-08T18:30:32Z",
     "channelTitle": "FORMULA 1",
     "channelScore": 1,
-    "viewCount": "700328",
-    "likeCount": "6816",
+    "viewCount": "701366",
+    "likeCount": "6828",
     "durationSec": 836,
     "tags": [
       "ANALYSIS"
@@ -343,8 +359,8 @@
     "publishedAt": "2026-12-08T15:00:39Z",
     "channelTitle": "FORMULA 1",
     "channelScore": 1,
-    "viewCount": "306306",
-    "likeCount": "3730",
+    "viewCount": "306613",
+    "likeCount": "3731",
     "durationSec": 763,
     "tags": [
       "ONBOARD"
@@ -359,7 +375,7 @@
     "publishedAt": "2026-12-07T18:00:16Z",
     "channelTitle": "FORMULA 1",
     "channelScore": 1,
-    "viewCount": "204770",
+    "viewCount": "204966",
     "likeCount": "2020",
     "durationSec": 4001,
     "tags": [
@@ -375,7 +391,7 @@
     "publishedAt": "2026-12-07T15:00:07Z",
     "channelTitle": "FORMULA 1",
     "channelScore": 1,
-    "viewCount": "969150",
+    "viewCount": "969583",
     "likeCount": "10296",
     "durationSec": 956,
     "tags": [
@@ -391,7 +407,7 @@
     "publishedAt": "2026-12-06T20:27:25Z",
     "channelTitle": "FORMULA 1",
     "channelScore": 1,
-    "viewCount": "498868",
+    "viewCount": "499077",
     "likeCount": "4892",
     "durationSec": 125,
     "tags": [
@@ -407,7 +423,7 @@
     "publishedAt": "2026-12-06T18:51:18Z",
     "channelTitle": "FORMULA 1",
     "channelScore": 1,
-    "viewCount": "869212",
+    "viewCount": "869416",
     "likeCount": "11865",
     "durationSec": 768,
     "tags": [
@@ -423,8 +439,8 @@
     "publishedAt": "2026-12-06T15:27:19Z",
     "channelTitle": "FORMULA 1",
     "channelScore": 1,
-    "viewCount": "10404873",
-    "likeCount": "112883",
+    "viewCount": "10414701",
+    "likeCount": "112924",
     "durationSec": 492,
     "tags": [
       "RACE"
@@ -439,8 +455,8 @@
     "publishedAt": "2026-12-06T13:10:56Z",
     "channelTitle": "FORMULA 1",
     "channelScore": 1,
-    "viewCount": "396373",
-    "likeCount": "4502",
+    "viewCount": "396557",
+    "likeCount": "4503",
     "durationSec": 496,
     "tags": [
       "RACE"
@@ -455,8 +471,8 @@
     "publishedAt": "2026-12-05T18:48:47Z",
     "channelTitle": "FORMULA 1",
     "channelScore": 1,
-    "viewCount": "511954",
-    "likeCount": "7993",
+    "viewCount": "512234",
+    "likeCount": "7997",
     "durationSec": 113,
     "tags": [
       "QUALI",
@@ -472,8 +488,8 @@
     "publishedAt": "2026-12-05T17:53:51Z",
     "channelTitle": "FORMULA 1",
     "channelScore": 1,
-    "viewCount": "587531",
-    "likeCount": "8415",
+    "viewCount": "587564",
+    "likeCount": "8412",
     "durationSec": 720,
     "tags": [
       "QUALI",
@@ -489,8 +505,8 @@
     "publishedAt": "2026-12-05T15:44:26Z",
     "channelTitle": "FORMULA 1",
     "channelScore": 1,
-    "viewCount": "5204941",
-    "likeCount": "67524",
+    "viewCount": "5205405",
+    "likeCount": "67522",
     "durationSec": 481,
     "tags": [
       "QUALI"
@@ -505,8 +521,8 @@
     "publishedAt": "2026-12-05T15:36:56Z",
     "channelTitle": "FORMULA 1",
     "channelScore": 1,
-    "viewCount": "399734",
-    "likeCount": "5046",
+    "viewCount": "399828",
+    "likeCount": "5044",
     "durationSec": 523,
     "tags": [
       "RACE"
@@ -521,7 +537,7 @@
     "publishedAt": "2026-12-05T13:17:45Z",
     "channelTitle": "FORMULA 1",
     "channelScore": 1,
-    "viewCount": "738452",
+    "viewCount": "738505",
     "likeCount": "10093",
     "durationSec": 272,
     "tags": [
@@ -537,7 +553,7 @@
     "publishedAt": "2026-12-04T17:15:31Z",
     "channelTitle": "FORMULA 1",
     "channelScore": 1,
-    "viewCount": "217830",
+    "viewCount": "217892",
     "likeCount": "2287",
     "durationSec": 1413,
     "tags": [
@@ -553,8 +569,8 @@
     "publishedAt": "2026-12-04T15:26:49Z",
     "channelTitle": "FORMULA 1",
     "channelScore": 1,
-    "viewCount": "2126875",
-    "likeCount": "21294",
+    "viewCount": "2126926",
+    "likeCount": "21292",
     "durationSec": 277,
     "tags": [
       "FP"
@@ -569,8 +585,8 @@
     "publishedAt": "2026-12-04T12:04:25Z",
     "channelTitle": "FORMULA 1",
     "channelScore": 1,
-    "viewCount": "1644735",
-    "likeCount": "21242",
+    "viewCount": "1644889",
+    "likeCount": "21241",
     "durationSec": 241,
     "tags": [
       "FP"
@@ -585,8 +601,8 @@
     "publishedAt": "2026-12-03T19:00:19Z",
     "channelTitle": "FORMULA 1",
     "channelScore": 1,
-    "viewCount": "550597",
-    "likeCount": "7539",
+    "viewCount": "551187",
+    "likeCount": "7540",
     "durationSec": 1491,
     "tags": [
       "GENERAL"
@@ -601,8 +617,8 @@
     "publishedAt": "2026-12-03T17:32:01Z",
     "channelTitle": "FORMULA 1",
     "channelScore": 1,
-    "viewCount": "355004",
-    "likeCount": "3928",
+    "viewCount": "355021",
+    "likeCount": "3926",
     "durationSec": 896,
     "tags": [
       "GENERAL"
@@ -617,8 +633,8 @@
     "publishedAt": "2026-12-03T16:45:10Z",
     "channelTitle": "FORMULA 1",
     "channelScore": 1,
-    "viewCount": "428524",
-    "likeCount": "4211",
+    "viewCount": "428547",
+    "likeCount": "4210",
     "durationSec": 1837,
     "tags": [
       "GENERAL"
@@ -633,8 +649,8 @@
     "publishedAt": "2026-12-02T19:00:35Z",
     "channelTitle": "FORMULA 1",
     "channelScore": 1,
-    "viewCount": "110554",
-    "likeCount": "764",
+    "viewCount": "110586",
+    "likeCount": "763",
     "durationSec": 783,
     "tags": [
       "GENERAL"
@@ -649,8 +665,8 @@
     "publishedAt": "2026-12-02T17:00:25Z",
     "channelTitle": "FORMULA 1",
     "channelScore": 1,
-    "viewCount": "330826",
-    "likeCount": "3160",
+    "viewCount": "330876",
+    "likeCount": "3161",
     "durationSec": 574,
     "tags": [
       "ANALYSIS"
@@ -665,8 +681,8 @@
     "publishedAt": "2026-12-02T15:00:05Z",
     "channelTitle": "FORMULA 1",
     "channelScore": 1,
-    "viewCount": "192436",
-    "likeCount": "2286",
+    "viewCount": "192708",
+    "likeCount": "2289",
     "durationSec": 2486,
     "tags": [
       "GENERAL"
@@ -681,7 +697,7 @@
     "publishedAt": "2026-12-01T17:02:08Z",
     "channelTitle": "FORMULA 1",
     "channelScore": 1,
-    "viewCount": "379520",
+    "viewCount": "379723",
     "likeCount": "2599",
     "durationSec": 1151,
     "tags": [
@@ -697,7 +713,7 @@
     "publishedAt": "2026-12-01T14:00:22Z",
     "channelTitle": "FORMULA 1",
     "channelScore": 1,
-    "viewCount": "147802",
+    "viewCount": "147843",
     "likeCount": "1278",
     "durationSec": 121,
     "tags": [
@@ -713,7 +729,7 @@
     "publishedAt": "2026-12-01T12:00:14Z",
     "channelTitle": "FORMULA 1",
     "channelScore": 1,
-    "viewCount": "189217",
+    "viewCount": "189279",
     "likeCount": "2461",
     "durationSec": 486,
     "tags": [
@@ -729,7 +745,7 @@
     "publishedAt": "2026-12-01T11:53:53Z",
     "channelTitle": "WilfratF1",
     "channelScore": 0.5,
-    "viewCount": "112494",
+    "viewCount": "112497",
     "likeCount": "3919",
     "durationSec": 72,
     "tags": [
@@ -745,7 +761,7 @@
     "publishedAt": "2026-11-30T19:00:23Z",
     "channelTitle": "FORMULA 1",
     "channelScore": 1,
-    "viewCount": "120917",
+    "viewCount": "120947",
     "likeCount": "743",
     "durationSec": 2947,
     "tags": [
@@ -761,8 +777,8 @@
     "publishedAt": "2026-11-30T18:00:40Z",
     "channelTitle": "FORMULA 1",
     "channelScore": 1,
-    "viewCount": "649533",
-    "likeCount": "6366",
+    "viewCount": "649599",
+    "likeCount": "6365",
     "durationSec": 1023,
     "tags": [
       "GENERAL"
@@ -793,7 +809,7 @@
     "publishedAt": "2026-11-29T21:58:18Z",
     "channelTitle": "FORMULA 1",
     "channelScore": 1,
-    "viewCount": "702300",
+    "viewCount": "702350",
     "likeCount": "7757",
     "durationSec": 699,
     "tags": [
@@ -809,8 +825,8 @@
     "publishedAt": "2026-11-29T18:38:49Z",
     "channelTitle": "FORMULA 1",
     "channelScore": 1,
-    "viewCount": "6985589",
-    "likeCount": "73453",
+    "viewCount": "6986552",
+    "likeCount": "73457",
     "durationSec": 490,
     "tags": [
       "RACE"
@@ -825,8 +841,8 @@
     "publishedAt": "2026-11-29T17:33:43Z",
     "channelTitle": "FORMULA 1",
     "channelScore": 1,
-    "viewCount": "351732",
-    "likeCount": "3921",
+    "viewCount": "351771",
+    "likeCount": "3922",
     "durationSec": 563,
     "tags": [
       "RACE"
@@ -841,8 +857,8 @@
     "publishedAt": "2026-11-24T18:03:52Z",
     "channelTitle": "FORMULA 1",
     "channelScore": 1,
-    "viewCount": "566643",
-    "likeCount": "5793",
+    "viewCount": "566822",
+    "likeCount": "5794",
     "durationSec": 867,
     "tags": [
       "ANALYSIS"
@@ -857,7 +873,7 @@
     "publishedAt": "2026-11-24T09:27:55Z",
     "channelTitle": "The F1 Explained",
     "channelScore": 0.5,
-    "viewCount": "954345",
+    "viewCount": "954437",
     "likeCount": "4564",
     "durationSec": 601,
     "tags": [
@@ -873,13 +889,29 @@
     "publishedAt": "2026-11-22T11:25:50Z",
     "channelTitle": "Peter Windsor",
     "channelScore": 0.5,
-    "viewCount": "174934",
+    "viewCount": "174939",
     "likeCount": "3559",
     "durationSec": 1559,
     "tags": [
       "ANALYSIS"
     ],
     "url": "https://www.youtube.com/watch?v=ycdAyMi_4-w"
+  },
+  {
+    "id": "5HbqE1iEdCM",
+    "title": "Max Verstappen Masterclass! 2026 F1 Las Vegas GP RACE Analysis",
+    "description": "Max Verstappen Masterclass! 2026 F1 Las Vegas GP RACE Analysis\n\nCHAPTERS:\n00:00 Introduction\n00:20 Vegas Is A Good Race Track\n02:22 The Start & Grip Off Line\n03:02 Leader's Mentality  \n05:05 Deployment Strategy\n06:40 Kimi Was In A Box Seat\n07:30 Lewis Hamilton 10s Penalty\n08:49 PER v CAM\n09:39 Arvid's Accident\n10:57 Max's Restart\n11:10 Chocolate Éclair - W.T.F\n12:50 RUS Lock Ups\n15:25 Summary & Your Comments\n-------------------------------------------------------------------------\n❓ Have a quest",
+    "thumbnail": "https://i.ytimg.com/vi/5HbqE1iEdCM/maxresdefault.jpg",
+    "publishedAt": "2026-11-22T06:52:15Z",
+    "channelTitle": "LOWERLAPTIME",
+    "channelScore": 0.5,
+    "viewCount": "24471",
+    "likeCount": "407",
+    "durationSec": 975,
+    "tags": [
+      "ANALYSIS"
+    ],
+    "url": "https://www.youtube.com/watch?v=5HbqE1iEdCM"
   },
   {
     "id": "68Yc2rLjHFs",
@@ -889,7 +921,7 @@
     "publishedAt": "2026-11-21T11:14:08Z",
     "channelTitle": "Peter Windsor",
     "channelScore": 0.5,
-    "viewCount": "66255",
+    "viewCount": "66258",
     "likeCount": "1089",
     "durationSec": 1159,
     "tags": [
@@ -906,7 +938,7 @@
     "publishedAt": "2026-11-16T12:18:04Z",
     "channelTitle": "The Race F1 Podcast",
     "channelScore": 0.5,
-    "viewCount": "49197",
+    "viewCount": "49199",
     "likeCount": "516",
     "durationSec": 4336,
     "tags": [
@@ -939,7 +971,7 @@
     "publishedAt": "2026-11-03T17:30:08Z",
     "channelTitle": "FORMULA 1",
     "channelScore": 1,
-    "viewCount": "530907",
+    "viewCount": "531021",
     "likeCount": "5495",
     "durationSec": 861,
     "tags": [
@@ -964,22 +996,6 @@
     "url": "https://www.youtube.com/watch?v=mimS5PUEKJU"
   },
   {
-    "id": "WViE8T1aRQo",
-    "title": "2026 F1 Mexican GP race analysis by Peter Windsor",
-    "description": "SPOILER ALERT: Peter Windsor details the key elements of a dramatic, compelling and often emotional day in Mexico. Watchable in 4k.\nBecome a channel member to enjoy our live race chats and other premium content:\nhttps//www.youtube.com/@peterwindsor/join\nAlternative race stats courtesy of Aleš Norskŷ:\nwww.GPfactsandnumbers.com \nWith thanks to Jetcraft, the world's largest buyer and seller of executive jets: https://jetcraft.com\nTo TrackNinja, a lap-timer and data app designed to help users improv",
-    "thumbnail": "https://i.ytimg.com/vi/WViE8T1aRQo/maxresdefault.jpg",
-    "publishedAt": "2026-11-02T02:09:33Z",
-    "channelTitle": "Peter Windsor",
-    "channelScore": 0.5,
-    "viewCount": "132513",
-    "likeCount": "2738",
-    "durationSec": 1706,
-    "tags": [
-      "ANALYSIS"
-    ],
-    "url": "https://www.youtube.com/watch?v=WViE8T1aRQo"
-  },
-  {
     "id": "5j0TQxXXNdY",
     "title": "2026 F1 United States GP RACE Analysis (Austin)",
     "description": "2026 F1 United States GP RACE Analysis (Austin)\n\nCHAPTERS:\n00:00 Introduction\n00:20 Start & Kimi's Drive\n01:28 Max V Charles Lap 1  \n02:41 NOR v PIA\n03:40 Track Discussion\n07:00 What happened to RB Strategy\n10:27 Lap 46 Battle - NOR VER LEC\n12:03 Lap 49 LEC v VER & Ferrari Strategy\n14:34 Summary & Next Livestream\n-------------------------------------------------------------------------\n❓ Have a question or thought? Drop it in the comments for me!\n👍 Like the video? Give it a thumbs up!\n🔔 Like t",
@@ -996,20 +1012,20 @@
     "url": "https://www.youtube.com/watch?v=5j0TQxXXNdY"
   },
   {
-    "id": "UjVcLXIrlkY",
-    "title": "A Closer Look At The Race Start & Strategies In Singapore | F1 TV Palmer's Analysis",
-    "description": "Join Jolyon Palmer as he breaks down the mega race start from Max Verstappen to maintain the lead into Turn 1, and takes a closer look at the team strategies across the grid.\n\nFor more F1® videos, visit: https://www.Formula1.com\n\nVisit our store: https://f1store.formula1.com/\n\nFollow F1®:\nhttps://www.instagram.com/F1\nhttps://www.facebook.com/Formula1/\nhttps://www.twitter.com/F1\nhttps://www.twitch.tv/formula1\nhttps://www.tiktok.com/@f1\n\n#F1 #SingaporeGP",
-    "thumbnail": "https://i.ytimg.com/vi/UjVcLXIrlkY/maxresdefault.jpg",
-    "publishedAt": "2026-10-13T16:00:10Z",
+    "id": "t8HpVlineX4",
+    "title": "Race Highlights | 2026 Chinese Grand Prix",
+    "description": "Catch up on an absolute thriller in Shanghai with an emotional finish.\n\nFor more F1® videos, visit: https://www.Formula1.com\n\nVisit our store: https://f1store.formula1.com/\n\nFollow F1®:\nhttps://www.instagram.com/F1\nhttps://www.facebook.com/Formula1/\nhttps://www.twitter.com/F1\nhttps://www.twitch.tv/formula1\nhttps://www.tiktok.com/@f1\n\n#F1 #ChineseGP",
+    "thumbnail": "https://i.ytimg.com/vi/t8HpVlineX4/maxresdefault.jpg",
+    "publishedAt": "2026-03-15T09:38:15Z",
     "channelTitle": "FORMULA 1",
     "channelScore": 1,
-    "viewCount": "406073",
-    "likeCount": "3037",
-    "durationSec": 959,
+    "viewCount": "9985694",
+    "likeCount": "202819",
+    "durationSec": 494,
     "tags": [
-      "ANALYSIS"
+      "RACE"
     ],
-    "url": "https://www.youtube.com/watch?v=UjVcLXIrlkY"
+    "url": "https://www.youtube.com/watch?v=t8HpVlineX4"
   },
   {
     "id": "lL_d84cN1UY",
@@ -1019,8 +1035,8 @@
     "publishedAt": "2026-03-08T06:19:19Z",
     "channelTitle": "FORMULA 1",
     "channelScore": 1,
-    "viewCount": "12745427",
-    "likeCount": "222539",
+    "viewCount": "12745794",
+    "likeCount": "222535",
     "durationSec": 491,
     "tags": [
       "RACE"
@@ -1035,8 +1051,8 @@
     "publishedAt": "2026-02-09T19:08:30Z",
     "channelTitle": "ActuallyVen",
     "channelScore": 0.5,
-    "viewCount": "32424161",
-    "likeCount": "955784",
+    "viewCount": "32435956",
+    "likeCount": "956050",
     "durationSec": 88,
     "tags": [
       "GENERAL"
@@ -1051,8 +1067,8 @@
     "publishedAt": "2026-01-30T00:49:03Z",
     "channelTitle": "ActuallyVen",
     "channelScore": 0.5,
-    "viewCount": "51993996",
-    "likeCount": "1534154",
+    "viewCount": "52005150",
+    "likeCount": "1534398",
     "durationSec": 98,
     "tags": [
       "GENERAL"
@@ -1067,8 +1083,8 @@
     "publishedAt": "2025-06-27T00:02:45Z",
     "channelTitle": "Jasiel Nuñez - Topic",
     "channelScore": 0.5,
-    "viewCount": "22976398",
-    "likeCount": "190718",
+    "viewCount": "22982604",
+    "likeCount": "190760",
     "durationSec": 186,
     "tags": [
       "GENERAL"
@@ -1083,8 +1099,8 @@
     "publishedAt": "2025-06-26T10:04:41Z",
     "channelTitle": "Hans Zimmer - Topic",
     "channelScore": 0.5,
-    "viewCount": "39549927",
-    "likeCount": "375786",
+    "viewCount": "39559356",
+    "likeCount": "375800",
     "durationSec": 194,
     "tags": [
       "GENERAL"
@@ -1099,8 +1115,8 @@
     "publishedAt": "2025-05-29T10:02:08Z",
     "channelTitle": "Tate McRae - Topic",
     "channelScore": 0.5,
-    "viewCount": "64280586",
-    "likeCount": "446289",
+    "viewCount": "64299151",
+    "likeCount": "446366",
     "durationSec": 143,
     "tags": [
       "GENERAL"
@@ -1115,29 +1131,13 @@
     "publishedAt": "2025-05-25T15:56:03Z",
     "channelTitle": "FORMULA 1",
     "channelScore": 1,
-    "viewCount": "10043749",
+    "viewCount": "10044633",
     "likeCount": "138917",
     "durationSec": 493,
     "tags": [
       "RACE"
     ],
     "url": "https://www.youtube.com/watch?v=ajzQj7bjSWE"
-  },
-  {
-    "id": "VJxppgsHjF8",
-    "title": "Don Toliver - Lose My Mind (feat. Doja Cat) [From F1® The Movie] [Official Audio]",
-    "description": "The official audio for Don Toliver’s “Lose My Mind” (feat. Doja Cat) [From F1® The Movie], out now!\n\nStream ‘Lose My Mind’ on all platforms: https://f1thealbum.lnk.to/losemymind\n\nShop ‘F1 The Album’: http://F1TheAlbum.lnk.to/F1TA\n\n#DonToliver #DojaCat #OfficialAudio #F1TheAlbum",
-    "thumbnail": "https://i.ytimg.com/vi/VJxppgsHjF8/maxresdefault.jpg",
-    "publishedAt": "2025-05-01T16:00:54Z",
-    "channelTitle": "F1 The Album",
-    "channelScore": 0.5,
-    "viewCount": "29931332",
-    "likeCount": "137702",
-    "durationSec": 210,
-    "tags": [
-      "GENERAL"
-    ],
-    "url": "https://www.youtube.com/watch?v=VJxppgsHjF8"
   },
   {
     "id": "AVN7SJkNOR0",
@@ -1147,8 +1147,8 @@
     "publishedAt": "2025-04-30T16:02:04Z",
     "channelTitle": "Don Toliver - Topic",
     "channelScore": 0.5,
-    "viewCount": "123557452",
-    "likeCount": "674522",
+    "viewCount": "123600348",
+    "likeCount": "674681",
     "durationSec": 210,
     "tags": [
       "GENERAL"
@@ -1163,8 +1163,8 @@
     "publishedAt": "2025-04-20T18:24:40Z",
     "channelTitle": "Mat Armstrong",
     "channelScore": 0.5,
-    "viewCount": "11722328",
-    "likeCount": "261136",
+    "viewCount": "11726453",
+    "likeCount": "261140",
     "durationSec": 3294,
     "tags": [
       "GENERAL"
@@ -1179,8 +1179,8 @@
     "publishedAt": "2025-03-16T07:38:24Z",
     "channelTitle": "FORMULA 1",
     "channelScore": 1,
-    "viewCount": "15880100",
-    "likeCount": "265677",
+    "viewCount": "15880412",
+    "likeCount": "265672",
     "durationSec": 782,
     "tags": [
       "RACE"
@@ -1195,8 +1195,8 @@
     "publishedAt": "2024-12-19T16:00:39Z",
     "channelTitle": "FORMULA 1",
     "channelScore": 1,
-    "viewCount": "11595834",
-    "likeCount": "59812",
+    "viewCount": "11597913",
+    "likeCount": "59814",
     "durationSec": 11448,
     "tags": [
       "RACE"
@@ -1211,13 +1211,29 @@
     "publishedAt": "2024-11-03T18:43:53Z",
     "channelTitle": "FORMULA 1",
     "channelScore": 1,
-    "viewCount": "10233259",
-    "likeCount": "178604",
+    "viewCount": "10233573",
+    "likeCount": "178601",
     "durationSec": 490,
     "tags": [
       "RACE"
     ],
     "url": "https://www.youtube.com/watch?v=gbxJT-yBdcs"
+  },
+  {
+    "id": "WtlHPTO0VDM",
+    "title": "15 Times Opening Laps in F1 Were Pure Chaos",
+    "description": "There's an old saying in motorsport: \"You can't win the race on the first lap, but you can certainly lose it\". Take a look these 15 examples of total chaos on the first lap in F1!\n\nFor more F1® videos, visit https://www.Formula1.com\n\nFollow F1®:\nhttps://www.instagram.com/F1\nhttps://www.facebook.com/Formula1/\nhttps://www.twitter.com/F1\nhttps://www.twitch.tv/formula1\nhttps://www.tiktok.com/@f1\n\n#F1",
+    "thumbnail": "https://i.ytimg.com/vi/WtlHPTO0VDM/maxresdefault.jpg",
+    "publishedAt": "2024-10-07T15:00:30Z",
+    "channelTitle": "FORMULA 1",
+    "channelScore": 1,
+    "viewCount": "10815592",
+    "likeCount": "69429",
+    "durationSec": 714,
+    "tags": [
+      "GENERAL"
+    ],
+    "url": "https://www.youtube.com/watch?v=WtlHPTO0VDM"
   },
   {
     "id": "9z8sEadieXA",
@@ -1227,8 +1243,8 @@
     "publishedAt": "2024-03-24T06:25:42Z",
     "channelTitle": "FORMULA 1",
     "channelScore": 1,
-    "viewCount": "10919094",
-    "likeCount": "213575",
+    "viewCount": "10919475",
+    "likeCount": "213573",
     "durationSec": 495,
     "tags": [
       "RACE"
@@ -1243,7 +1259,7 @@
     "publishedAt": "2023-03-05T17:00:56Z",
     "channelTitle": "FORMULA 1",
     "channelScore": 1,
-    "viewCount": "11053202",
+    "viewCount": "11053476",
     "likeCount": "176589",
     "durationSec": 470,
     "tags": [
@@ -1259,7 +1275,7 @@
     "publishedAt": "2022-07-11T16:35:02Z",
     "channelTitle": "Xalf",
     "channelScore": 0.5,
-    "viewCount": "12462397",
+    "viewCount": "12463212",
     "likeCount": "93483",
     "durationSec": 263,
     "tags": [
@@ -1275,8 +1291,8 @@
     "publishedAt": "2021-12-12T16:58:38Z",
     "channelTitle": "FORMULA 1",
     "channelScore": 1,
-    "viewCount": "32463616",
-    "likeCount": "516546",
+    "viewCount": "32465453",
+    "likeCount": "516551",
     "durationSec": 488,
     "tags": [
       "RACE"
@@ -1291,8 +1307,8 @@
     "publishedAt": "2021-12-05T21:26:21Z",
     "channelTitle": "FORMULA 1",
     "channelScore": 1,
-    "viewCount": "10281444",
-    "likeCount": "166510",
+    "viewCount": "10281684",
+    "likeCount": "166509",
     "durationSec": 431,
     "tags": [
       "RACE"
@@ -1307,8 +1323,8 @@
     "publishedAt": "2021-11-17T07:53:17Z",
     "channelTitle": "Animagraffs",
     "channelScore": 0.5,
-    "viewCount": "10476488",
-    "likeCount": "222254",
+    "viewCount": "10476791",
+    "likeCount": "222247",
     "durationSec": 1393,
     "tags": [
       "GENERAL"
@@ -1323,8 +1339,8 @@
     "publishedAt": "2021-08-01T17:15:00Z",
     "channelTitle": "FORMULA 1",
     "channelScore": 1,
-    "viewCount": "11635131",
-    "likeCount": "181736",
+    "viewCount": "11635292",
+    "likeCount": "181734",
     "durationSec": 439,
     "tags": [
       "RACE"
@@ -1339,8 +1355,8 @@
     "publishedAt": "2021-07-18T17:15:18Z",
     "channelTitle": "FORMULA 1",
     "channelScore": 1,
-    "viewCount": "10116249",
-    "likeCount": "133708",
+    "viewCount": "10116402",
+    "likeCount": "133705",
     "durationSec": 422,
     "tags": [
       "RACE"
@@ -1355,8 +1371,8 @@
     "publishedAt": "2021-03-28T18:50:02Z",
     "channelTitle": "FORMULA 1",
     "channelScore": 1,
-    "viewCount": "11688418",
-    "likeCount": "158409",
+    "viewCount": "11689632",
+    "likeCount": "158411",
     "durationSec": 432,
     "tags": [
       "RACE"
@@ -1371,8 +1387,8 @@
     "publishedAt": "2021-01-04T20:00:11Z",
     "channelTitle": "FORMULA 1",
     "channelScore": 1,
-    "viewCount": "12194145",
-    "likeCount": "135017",
+    "viewCount": "12194475",
+    "likeCount": "135016",
     "durationSec": 1119,
     "tags": [
       "RACE"
@@ -1387,7 +1403,7 @@
     "publishedAt": "2020-01-08T17:42:54Z",
     "channelTitle": "FORMULA 1",
     "channelScore": 1,
-    "viewCount": "10160427",
+    "viewCount": "10161589",
     "likeCount": "137238",
     "durationSec": 543,
     "tags": [
@@ -1403,13 +1419,29 @@
     "publishedAt": "2019-12-17T15:02:30Z",
     "channelTitle": "FORMULA 1",
     "channelScore": 1,
-    "viewCount": "12743429",
-    "likeCount": "143386",
+    "viewCount": "12743549",
+    "likeCount": "143384",
     "durationSec": 305,
     "tags": [
       "GENERAL"
     ],
     "url": "https://www.youtube.com/watch?v=pyD1stt6LSA"
+  },
+  {
+    "id": "h-ce3gPMsGc",
+    "title": "2019 Italian Grand Prix: Race Highlights",
+    "description": "Watch the best bits from an unforgettable race at Monza.\n\nFor more F1® videos, visit http://www.Formula1.com\n\nLike F1® on Facebook: https://www.facebook.com/Formula1/\n\nFollow F1® on Twitter: http://www.twitter.com/F1\n\nFollow F1® on Instagram: http://www.instagram.com/F1\n\n#F1 #ItalianGP",
+    "thumbnail": "https://i.ytimg.com/vi/h-ce3gPMsGc/maxresdefault.jpg",
+    "publishedAt": "2019-09-08T18:37:31Z",
+    "channelTitle": "FORMULA 1",
+    "channelScore": 1,
+    "viewCount": "9965536",
+    "likeCount": "138664",
+    "durationSec": 399,
+    "tags": [
+      "RACE"
+    ],
+    "url": "https://www.youtube.com/watch?v=h-ce3gPMsGc"
   },
   {
     "id": "8AYy-BcjRXg",
@@ -1419,8 +1451,8 @@
     "publishedAt": "2018-11-25T12:44:45Z",
     "channelTitle": "Brian Tyler (ARE WE DREAMING)",
     "channelScore": 0.5,
-    "viewCount": "48200397",
-    "likeCount": "619637",
+    "viewCount": "48205898",
+    "likeCount": "619647",
     "durationSec": 208,
     "tags": [
       "GENERAL"
@@ -1435,8 +1467,8 @@
     "publishedAt": "2018-03-19T21:32:39Z",
     "channelTitle": "Brian Tyler - Topic",
     "channelScore": 0.5,
-    "viewCount": "15872300",
-    "likeCount": "143968",
+    "viewCount": "15874477",
+    "likeCount": "143978",
     "durationSec": 195,
     "tags": [
       "GENERAL"
@@ -1451,8 +1483,8 @@
     "publishedAt": "2014-03-29T13:04:54Z",
     "channelTitle": "Marchettino",
     "channelScore": 0.5,
-    "viewCount": "9969478",
-    "likeCount": "67017",
+    "viewCount": "9969826",
+    "likeCount": "67018",
     "durationSec": 239,
     "tags": [
       "GENERAL"
