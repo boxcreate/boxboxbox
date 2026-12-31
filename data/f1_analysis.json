@@ -23,7 +23,7 @@
     "publishedAt": "2026-12-30T18:57:43Z",
     "channelTitle": "Chicane Index",
     "channelScore": 0.5,
-    "viewCount": "0",
+    "viewCount": "1",
     "likeCount": "0",
     "durationSec": 901,
     "tags": [
@@ -39,7 +39,7 @@
     "publishedAt": "2026-12-29T02:00:25Z",
     "channelTitle": "Gridline F1 News",
     "channelScore": 0.5,
-    "viewCount": "31",
+    "viewCount": "30",
     "likeCount": "1",
     "durationSec": 627,
     "tags": [
@@ -55,8 +55,8 @@
     "publishedAt": "2026-12-08T18:30:32Z",
     "channelTitle": "FORMULA 1",
     "channelScore": 1,
-    "viewCount": "720472",
-    "likeCount": "6928",
+    "viewCount": "721065",
+    "likeCount": "6933",
     "durationSec": 836,
     "tags": [
       "ANALYSIS"
@@ -71,7 +71,7 @@
     "publishedAt": "2026-12-01T17:02:08Z",
     "channelTitle": "FORMULA 1",
     "channelScore": 1,
-    "viewCount": "384158",
+    "viewCount": "384345",
     "likeCount": "2599",
     "durationSec": 1151,
     "tags": [
@@ -119,8 +119,8 @@
     "publishedAt": "2026-11-24T18:03:52Z",
     "channelTitle": "FORMULA 1",
     "channelScore": 1,
-    "viewCount": "569319",
-    "likeCount": "5807",
+    "viewCount": "569460",
+    "likeCount": "5809",
     "durationSec": 867,
     "tags": [
       "ANALYSIS"
@@ -135,7 +135,7 @@
     "publishedAt": "2026-11-24T09:27:55Z",
     "channelTitle": "The F1 Explained",
     "channelScore": 0.5,
-    "viewCount": "956096",
+    "viewCount": "956163",
     "likeCount": "4574",
     "durationSec": 601,
     "tags": [
@@ -151,7 +151,7 @@
     "publishedAt": "2026-11-22T11:25:50Z",
     "channelTitle": "Peter Windsor",
     "channelScore": 0.5,
-    "viewCount": "175018",
+    "viewCount": "175023",
     "likeCount": "3558",
     "durationSec": 1559,
     "tags": [
@@ -167,7 +167,7 @@
     "publishedAt": "2026-11-22T06:52:15Z",
     "channelTitle": "LOWERLAPTIME",
     "channelScore": 0.5,
-    "viewCount": "24486",
+    "viewCount": "24489",
     "likeCount": "407",
     "durationSec": 975,
     "tags": [
@@ -183,7 +183,7 @@
     "publishedAt": "2026-11-03T17:30:08Z",
     "channelTitle": "FORMULA 1",
     "channelScore": 1,
-    "viewCount": "532393",
+    "viewCount": "532420",
     "likeCount": "5495",
     "durationSec": 861,
     "tags": [
@@ -232,29 +232,12 @@
     "publishedAt": "2026-11-16T12:18:04Z",
     "channelTitle": "The Race F1 Podcast",
     "channelScore": 0.5,
-    "viewCount": "49249",
+    "viewCount": "49250",
     "likeCount": "517",
     "durationSec": 4336,
     "tags": [
       "ANALYSIS"
     ],
     "url": "https://www.youtube.com/watch?v=6ComOzvQ31g"
-  },
-  {
-    "id": "NW_DV7MWfpM",
-    "title": "2026 F1 Brazilian GP QUALIFYING Analysis",
-    "description": "2026 F1 Brazilian GP QUALIFYING Analysis \n\nCHAPTERS:\n00:00 Introduction & Thoughts\n00:18 FP3 Insights \n05:00 Wet Quali Q1 Discussion\n06:46 Wet Lines\n09:51 Camara Crash & BB\n11:00 Mercedes Q3 & RUS v NOR\n14:33 Your Comments\n-------------------------------------------------------------------------\n❓ Have a question or thought? Drop it in the comments for me!\n👍 Like the video? Give it a thumbs up!\n🔔 Like this content and insight? Subscribe to my channel and turn the bell icon on!\n----------------",
-    "thumbnail": "https://i.ytimg.com/vi/NW_DV7MWfpM/maxresdefault.jpg",
-    "publishedAt": "2026-11-08T00:29:33Z",
-    "channelTitle": "LOWERLAPTIME",
-    "channelScore": 0.5,
-    "viewCount": "7599",
-    "likeCount": "176",
-    "durationSec": 898,
-    "tags": [
-      "QUALI",
-      "ANALYSIS"
-    ],
-    "url": "https://www.youtube.com/watch?v=NW_DV7MWfpM"
   }
 ]
